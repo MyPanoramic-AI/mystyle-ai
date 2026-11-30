@@ -30,7 +30,6 @@ import {
   MessageCircle,
   BookOpen,
   Maximize2,
-  X,
 } from 'lucide-react';
 import { savedLooksService } from '../../services/savedLooksService';
 import { familyService } from '../../services/familyService';
@@ -64,6 +63,7 @@ import {
 } from '../../data/stylistPersona';
 import { FamilyLinkInvitePanel } from '../family/FamilyLinkInvitePanel';
 import { WhatsAppConnectPanel } from './WhatsAppConnectPanel';
+import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
 
 interface ProfileDashboardProps {
   profile: UserProfile;
@@ -1110,38 +1110,14 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
             {avatarExpanded && hasStyleAvatar && photos.styleAvatarUrl && typeof document !== 'undefined'
               ? createPortal(
-                  <div
-                    className="fixed inset-0 z-[120] bg-[#242326]/92 backdrop-blur-sm flex flex-col"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Full styling avatar"
-                  >
-                    <div className="flex items-center justify-between gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-                      <p className="text-sm font-semibold text-white truncate">Your styling avatar</p>
-                      <button
-                        type="button"
-                        onClick={() => setAvatarExpanded(false)}
-                        className="inline-flex items-center gap-1.5 shrink-0 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
-                        aria-label="Close full avatar"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        Close
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      className="flex-1 min-h-0 flex items-center justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] cursor-zoom-out"
-                      onClick={() => setAvatarExpanded(false)}
-                      aria-label="Close full avatar"
-                    >
-                      <img
-                        src={photos.styleAvatarUrl}
-                        alt="Full styling avatar"
-                        className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
-                        onClick={(event) => event.stopPropagation()}
-                      />
-                    </button>
-                  </div>,
+                  <ZoomableImageViewer
+                    src={photos.styleAvatarUrl}
+                    alt="Full styling avatar"
+                    caption="Your styling avatar"
+                    fullscreenOnly
+                    maxScale={6}
+                    onClose={() => setAvatarExpanded(false)}
+                  />,
                   document.body,
                 )
               : null}
