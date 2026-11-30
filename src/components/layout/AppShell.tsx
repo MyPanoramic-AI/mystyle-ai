@@ -17,6 +17,8 @@ interface AppShellProps {
   userAvatarPhoto?: string;
   onOpenMembership?: (tab?: MembershipSubpageTab) => void;
   usesAccount?: boolean;
+  /** When true (e.g. Membership/Discover hubs), do not lock the shell even if stylist is the active tab. */
+  allowPageScroll?: boolean;
   children: React.ReactNode;
 }
 
@@ -27,10 +29,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   userAvatarPhoto,
   onOpenMembership,
   usesAccount = false,
+  allowPageScroll = false,
   children,
 }) => {
   // Chat screens need a fixed viewport height so the message list scrolls in-place.
-  const lockViewport = currentTab === 'stylist';
+  // Subpages opened from stylist (privacy, membership, etc.) must be able to scroll.
+  const lockViewport = currentTab === 'stylist' && !allowPageScroll;
 
   return (
     <div

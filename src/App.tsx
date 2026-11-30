@@ -715,6 +715,7 @@ export default function App({ account }: { account: ReadyAccount }) {
       userAvatarName={profile.personal.firstName || 'Guest'}
       userAvatarPhoto={photos.profilePhotoUrl}
       onOpenMembership={handleOpenMembership}
+      allowPageScroll={Boolean(activeSubpage)}
       usesAccount={account.mode === 'account'}
     >
       {howToActive && account.mode === 'account' ? (

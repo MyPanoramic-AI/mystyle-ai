@@ -384,7 +384,7 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
         ))}
       </div>
 
-      {usesAccount && (
+      {usesAccount && (activeTab === 'membership' || activeTab === 'plans' || activeTab === 'credits' || activeTab === 'credit-history') && (
         <section aria-label="Current membership" className="rounded-2xl border border-[#242326]/10 bg-white px-4 py-3 text-sm text-[#242326]">
           {accountError ? (
             <p>{accountError}</p>
