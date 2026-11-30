@@ -45,7 +45,7 @@ test('the mock provider styles from connected wardrobe and capsule pieces', asyn
       priorities: [],
       retailers: ['Woolworths'],
       wardrobePieces: ['navy blazer (outerwear)', 'ivory knit (tops)'],
-      capsulePieces: ['stone trousers (bottoms)'],
+      capsulePieces: ['stone trousers (bottoms) — capsule basic to get'],
       stylingSilhouette: null,
       heightCm: null,
       weightKg: null,
@@ -62,6 +62,40 @@ test('the mock provider styles from connected wardrobe and capsule pieces', asyn
   assert.match(reply?.responseText ?? '', /own/i);
   assert.doesNotMatch(reply?.responseText ?? '', /not connected/i);
   assert.doesNotMatch(reply?.responseText ?? '', /from your wardrobe and capsule/i);
+});
+
+test('the mock provider mixes wardrobe, unowned capsule, and shop pieces by default', async () => {
+  const provider = new MockTextProvider();
+  const completed = await provider.complete({
+    system: 'test',
+    messages: [{ role: 'user', text: 'Help me build three capsule outfits for daytime.' }],
+    context: {
+      consent: true,
+      styles: ['classic'],
+      favouriteColours: ['navy'],
+      avoidColours: [],
+      budgetTier: null,
+      priorities: [],
+      retailers: ['Woolworths'],
+      wardrobePieces: ['navy blazer (outerwear)', 'ivory knit (tops)'],
+      capsulePieces: ['stone trousers (bottoms) — capsule basic to get'],
+      stylingSilhouette: null,
+      heightCm: null,
+      weightKg: null,
+      sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
+    },
+  });
+  const reply = validateStylistReply(completed.reply, 'mock');
+  assert.ok(reply);
+  assert.equal(reply?.recommendationType, 'style_suggestion');
+  assert.equal(reply?.outfitOptions.length, 3);
+  const owned = reply!.outfitOptions.flatMap((option) => option.components).filter((piece) => piece.owned === true);
+  const unowned = reply!.outfitOptions.flatMap((option) => option.components).filter((piece) => piece.owned === false);
+  assert.ok(owned.length >= 1);
+  assert.ok(unowned.length >= 1);
+  assert.ok(unowned.some((piece) => /capsule|shop|Woolworths|finishing/i.test(`${piece.name} ${piece.notes ?? ''}`)));
+  assert.ok(reply?.shoppingSearchIntent);
+  assert.match(reply?.responseText ?? '', /shop|capsule|buy/i);
 });
 
 test('the mock provider stays local and does not invent a shop listing', async () => {

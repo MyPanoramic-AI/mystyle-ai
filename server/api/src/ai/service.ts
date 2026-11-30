@@ -188,11 +188,19 @@ async function produce(
 function ensureShopIntent(reply: StylistReply, context: StyleContext | null): StylistReply {
   if (reply.recommendationType !== 'style_suggestion') return reply;
   if (reply.shoppingSearchIntent && reply.shoppingSearchIntent.trim()) return reply;
+  const components = reply.outfitComponents.length
+    ? reply.outfitComponents
+    : (reply.outfitOptions[0]?.components ?? []);
+  const unowned = components.filter((piece) => piece.owned !== true);
+  // Do not invent a shop search when every piece is already owned.
+  if (components.length > 0 && unowned.length === 0) return reply;
   const bits: string[] = [];
-  if (reply.outfitTitle) bits.push(reply.outfitTitle);
-  else if (reply.outfitOptions[0]?.title) bits.push(reply.outfitOptions[0].title);
-  if (reply.occasion) bits.push(reply.occasion);
-  for (const piece of reply.outfitComponents.slice(0, 3)) bits.push(piece.name);
+  for (const piece of unowned.slice(0, 4)) bits.push(piece.name);
+  if (!bits.length) {
+    if (reply.outfitTitle) bits.push(reply.outfitTitle);
+    else if (reply.outfitOptions[0]?.title) bits.push(reply.outfitOptions[0].title);
+    if (reply.occasion) bits.push(reply.occasion);
+  }
   if (context?.retailers?.length) bits.push(context.retailers.slice(0, 3).join(' '));
   const intent = bits.join(' ').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (!intent) return reply;

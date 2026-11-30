@@ -150,47 +150,80 @@ export class MockTextProvider implements TextProvider {
     if (/wardrobe|what i own|clothes i have|capsule|already own/.test(text)) {
       const wardrobe = personal?.wardrobePieces ?? [];
       const capsule = personal?.capsulePieces ?? [];
-      if (!wardrobe.length) {
-        const capsuleHint = capsule.length
-          ? ` Your capsule checklist still lists basics to build toward (for example ${capsule[0]}), but those are not treated as owned until they are in Wardrobe.`
+      const capsuleToGet = capsule.filter((line) => !/already in wardrobe/i.test(line));
+      const retailer = personal?.retailers?.[0] ?? 'a preferred shop';
+      const pickWardrobe = (index: number) => wardrobe.length ? wardrobe[index % wardrobe.length]! : null;
+      const pickCapsule = (index: number) => capsuleToGet.length ? capsuleToGet[index % capsuleToGet.length]! : null;
+      const wardrobeOnlyAsk = /what i own|clothes i have|already own|only (my )?wardrobe|from my wardrobe/.test(text);
+
+      if (wardrobeOnlyAsk && !wardrobe.length) {
+        const capsuleHint = capsuleToGet.length
+          ? ` Your capsule checklist still lists basics to buy (for example ${capsuleToGet[0]}).`
           : '';
         return { durationMs: 0, model: null, usage: { inputTokens: null, outputTokens: null, thoughtTokens: null }, reply: reply({
           specialist: 'wardrobe',
           availability: 'ready',
           recommendationType: 'clarification',
-          responseText: `Your wardrobe is connected, but I do not see any owned pieces listed yet.${capsuleHint} Add what you already bought in Wardrobe, then ask again and I will style from what you own.`,
-          followUpQuestions: ['Show me three shop-oriented outfit ideas meanwhile.', 'Plan a daytime look once I add wardrobe pieces.'],
+          responseText: `I do not see any owned wardrobe pieces listed yet.${capsuleHint} Add what you already own in Wardrobe, or ask for shop and capsule ideas meanwhile.`,
+          followUpQuestions: ['Show me three shop and capsule outfit ideas.', 'Plan a daytime look once I add wardrobe pieces.'],
         }) };
       }
-      const pick = (index: number) => wardrobe[index % wardrobe.length];
-      const wardrobeOptions = [0, 1, 2].map((i) => {
-        const anchor = pick(i);
-        const second = pick(i + 1);
-        const third = pick(i + 2);
+
+      const mixedOptions = [0, 1, 2].map((i) => {
+        const owned = pickWardrobe(i);
+        const capsuleGap = pickCapsule(i);
+        const shopGap = `Simple finishing piece from ${retailer}`;
+        const components = [
+          owned
+            ? { name: owned.replace(/\s*[—-].*$/, '').trim(), category: 'tops' as const, colour: null, notes: 'from wardrobe', owned: true as boolean | null }
+            : { name: capsuleGap ? capsuleGap.replace(/\s*[—-].*$/, '').trim() : 'Soft knit top in a favourite colour', category: 'tops' as const, colour: null, notes: capsuleGap ? 'capsule basic to get' : 'New shop concept', owned: false as boolean | null },
+          {
+            name: wardrobeOnlyAsk && pickWardrobe(i + 1)
+              ? pickWardrobe(i + 1)!.replace(/\s*[—-].*$/, '').trim()
+              : (capsuleGap && owned ? capsuleGap.replace(/\s*[—-].*$/, '').trim() : 'Tailored trouser or skirt in a complementary colour'),
+            category: 'bottoms' as const,
+            colour: null,
+            notes: wardrobeOnlyAsk && pickWardrobe(i + 1)
+              ? 'from wardrobe'
+              : (capsuleGap && owned ? 'capsule basic to get' : 'New shop concept'),
+            owned: wardrobeOnlyAsk && pickWardrobe(i + 1) ? true : false,
+          },
+          {
+            name: shopGap,
+            category: 'shoes' as const,
+            colour: null,
+            notes: 'New shop concept',
+            owned: false,
+          },
+        ];
         return {
-          title: `Wardrobe mix ${i + 1}`,
-          whyItWorks: 'Built from pieces already in your wardrobe.',
-          components: [
-            { name: `${anchor} (from your wardrobe)`, category: 'tops' as const, colour: null, notes: 'Owned piece.' },
-            { name: `${second} (from your wardrobe)`, category: 'bottoms' as const, colour: null, notes: 'Pair with the first owned piece.' },
-            { name: i === 2 && personal?.retailers?.length ? `Simple shoe from ${personal.retailers[0]}` : `${third} (from your wardrobe)`, category: 'shoes' as const, colour: null, notes: i === 2 ? 'Gap fill from a preferred shop if needed.' : 'Owned finishing piece when available.' },
-          ],
+          title: wardrobeOnlyAsk ? `Wardrobe mix ${i + 1}` : `Mixed look ${i + 1}`,
+          whyItWorks: wardrobeOnlyAsk
+            ? 'Centred on pieces you already own.'
+            : 'Mixes owned wardrobe pieces with capsule-to-buy and shop finishing ideas.',
+          components,
         };
       });
+
+      const hasUnowned = mixedOptions.some((option) => option.components.some((piece) => piece.owned === false));
       return { durationMs: 0, model: null, usage: { inputTokens: null, outputTokens: null, thoughtTokens: null }, reply: reply({
         specialist: 'wardrobe',
         availability: 'ready',
         recommendationType: 'style_suggestion',
-        occasion: 'From your wardrobe',
-        outfitTitle: wardrobeOptions[0].title,
-        outfitComponents: wardrobeOptions[0].components,
-        outfitOptions: wardrobeOptions,
+        occasion: wardrobeOnlyAsk ? 'From your wardrobe' : 'Wardrobe, capsule & shop mix',
+        outfitTitle: mixedOptions[0].title,
+        outfitComponents: mixedOptions[0].components,
+        outfitOptions: mixedOptions,
         suggestedColours: personal?.favouriteColours?.slice(0, 3) ?? [],
-        responseText: `Here are three outfits built from your wardrobe (what you already own).${colourNote} Option 1 starts with ${pick(0)}. Option 2 leans on ${pick(1)}. Option 3 centres ${pick(2)}. Capsule basics stay separate as pieces to build toward. Which mix feels right for today?`,
+        responseText: wardrobeOnlyAsk
+          ? `Here are three outfits centred on your wardrobe (what you already own).${colourNote} I only added shop or capsule pieces where something was missing. Which mix feels right?`
+          : `Here are three looks that mix wardrobe pieces you own, capsule basics still to buy, and new shop ideas.${colourNote} Option 1, 2, and 3 each combine owned pieces with items to shop. Which direction do you like?`,
         followUpQuestions: ['Let\'s refine option 1.', 'Show me shoe and accessory ideas for that mix.'],
-        shoppingSearchIntent: personal?.retailers?.length
-          ? `wardrobe refresh finishing pieces ${personal.retailers.slice(0, 2).join(' ')}`
-          : 'wardrobe finishing shoes accessories',
+        shoppingSearchIntent: hasUnowned
+          ? (personal?.retailers?.length
+            ? `capsule and shop finishing pieces ${personal.retailers.slice(0, 2).join(' ')}`
+            : 'capsule basics shoes accessories to buy')
+          : null,
       }) };
     }
     if (/wedding/.test(text)) {
