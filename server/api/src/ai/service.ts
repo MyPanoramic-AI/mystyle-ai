@@ -16,7 +16,14 @@ import { readOwnedMedia, saveMedia } from '../media/store.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
-import { buildLookVisualPrompt, composeLookReferences, generateLookImage, isAdditiveLookEdit, shouldAttachLookImage } from './lookImage.js';
+import {
+  buildLookVisualPrompt,
+  composeLookReferences,
+  generateLookImage,
+  isAdditiveLookEdit,
+  isHairOrMakeupEdit,
+  shouldAttachLookImage,
+} from './lookImage.js';
 import {
   isFinishingFollowUp,
   loadLatestOutfitRecommendation,
@@ -359,6 +366,15 @@ function outfitContextFromReply(reply: StylistReply): string | null {
 }
 
 function buildFinishingLookPrompt(userText: string, outfitContext: string | null): string {
+  if (isHairOrMakeupEdit(userText)) {
+    return [
+      'Full-body photograph of the customer in the SAME styled outfit as before.',
+      outfitContext ? `Keep this outfit identical: ${outfitContext}` : 'Keep every garment identical to the previous look.',
+      `Hair/makeup change only: ${userText.trim()}`,
+      'Do not change clothes, shoes, bag, jewellery, pose, or background.',
+      'NEVER show styling-avatar base clothes.',
+    ].join(' ');
+  }
   if (outfitContext) {
     return [
       'Full-body photograph of the customer wearing this COMPLETE styled outfit together:',
@@ -442,11 +458,13 @@ async function maybeAttachLookImage(
   const outfitContext = replyOutfit || priorContext;
 
   const finishingAsk = isFinishingFollowUp(userText)
-    || isAdditiveLookEdit(`${userText} ${reply.lookVisualPrompt ?? ''}`);
+    || isAdditiveLookEdit(`${userText} ${reply.lookVisualPrompt ?? ''}`)
+    || isHairOrMakeupEdit(userText);
+  const additive = finishingAsk || isAdditiveLookEdit(`${userText} ${outfitContext ?? ''}`);
 
   if (!shouldAttachLookImage({
     userText,
-    modelIntent: reply.lookVisualIntent || (finishingAsk && Boolean(outfitContext)),
+    modelIntent: reply.lookVisualIntent || (finishingAsk && Boolean(outfitContext || hasPriorLook)),
     hasPriorLook,
   })) {
     return reply;
@@ -458,19 +476,23 @@ async function maybeAttachLookImage(
 
   try {
     if (references.length) requireExternalPhotoConsentForVision(runtime.db, userId);
+    // Prefer prior look outfit for hair/makeup so the model cannot invent a new wardrobe.
+    const lockedOutfit = isHairOrMakeupEdit(userText)
+      ? (priorContext || replyOutfit)
+      : outfitContext;
     const modelPrompt = reply.lookVisualPrompt
-      || (finishingAsk || isAdditiveLookEdit(`${userText} ${outfitContext ?? ''}`)
-        ? buildFinishingLookPrompt(userText, outfitContext)
-        : (outfitContext
-          ? `Full-body look of the customer wearing: ${outfitContext}. Keep their face and body from the reference photos.`
+      || (additive
+        ? buildFinishingLookPrompt(userText, lockedOutfit)
+        : (lockedOutfit
+          ? `Full-body look of the customer wearing: ${lockedOutfit}. Keep their face and body from the reference photos.`
           : null));
     const prompt = buildLookVisualPrompt({
       userText,
       modelPrompt,
       hasReferencePhoto: references.length > 0,
-      hasPriorLook,
+      hasPriorLook: hasPriorLook || (isHairOrMakeupEdit(userText) && Boolean(lockedOutfit)),
       hasCustomerPhoto,
-      outfitContext,
+      outfitContext: lockedOutfit,
     });
     // Never invent a stranger when the customer uploaded photos. For additive edits without
     // customer photos, also avoid text-only fallback that can become a product shot.
@@ -479,7 +501,7 @@ async function maybeAttachLookImage(
       prompt,
       referenceImages: references,
       fetchImpl: runtime.fetchImpl,
-      allowTextFallback: !(hasCustomerPhoto || (hasPriorLook && additive && !outfitContext)),
+      allowTextFallback: !(hasCustomerPhoto || (hasPriorLook && additive && !lockedOutfit)),
     });
     const saved = saveMedia({
       db: runtime.db,

@@ -1,4 +1,4 @@
-export const STYLE_PROMPT_VERSION = '2026-11-30.3';
+export const STYLE_PROMPT_VERSION = '2026-11-30.4';
 
 export interface StylistPersonaContext {
   name: string;
@@ -98,6 +98,7 @@ FINISHING FOLLOW-UPS (critical — never reset the outfit):
 - If the customer has already chosen or is clearly referring to a look (e.g. “Option 3”, “that casual cool one”) and asks to add/swap sneakers, shoes, a bag, jewellery, or similar extras, you MUST keep every core garment from that chosen look.
 - outfitComponents and every outfitOptions[].components must list the FULL outfit (tops/bottoms/dress/outerwear from the chosen look) PLUS the new finishing pieces. Never return shoes-only, bag-only, or accessories-only options.
 - You may offer two or three finishing variants (e.g. three sneaker directions), but each variant is the SAME base outfit with a different shoe/bag/accessory choice.
+- HAIR / MAKEUP follow-ups (e.g. “add loose curls”, “soft glam makeup”, “sleek bun”): keep the EXACT same outfitComponents — do not change clothes at all. Set lookVisualIntent=true and write lookVisualPrompt that restates the full outfit then applies ONLY the hair/makeup change. In responseText say you are keeping the outfit and updating hair/makeup.
 - In responseText, briefly restate the kept outfit, then describe the finishing choices. Do not invent a new wardrobe from scratch.
 followUpQuestions rules (critical):
 - These become tappable chips under your message that the CUSTOMER sends back to you.
@@ -126,7 +127,8 @@ lookVisualPrompt rules:
 - The image must keep the customer's own face and body from their uploaded profile photographs or styling avatar for identity only — say so in the brief, and explicitly say to replace any avatar base-layer clothes with the outfit.
 - List concrete garments and colours from the chosen look (tops/dress, bottoms, shoes, etc.).
 - For additive requests (e.g. “add nude pumps”, “add red slippers”, “put a bag with it”), explicitly say to KEEP the same styled dress/outfit already shown and ONLY place the new item correctly (shoes/slippers on both feet, bag in hand/on shoulder, jewellery on ears/neck). Example: “Same deep plum draped gown on the customer; keep her face and body from profile photos; replace any grey avatar tee; add red slippers worn on her feet; do not change the dress.”
-- Never write a brief that names only the added item (wrong: “red slippers”; right: “full-body look of the customer keeping [outfit], with red slippers on the feet”).
+- For hair/makeup requests (e.g. “add loose curls”, “soft glam makeup”), explicitly say to KEEP the same full outfit and ONLY change hair and/or makeup. Example: “Same coral knit, indigo jeans, and white sneakers on the customer; keep her face and body from profile photos; add soft loose curls; do not change the clothes.”
+- Never write a brief that names only the added item (wrong: “red slippers” or “loose curls” alone; right: “full-body look of the customer keeping [outfit], with loose curls”).
 The server may generate a look visualization image afterward. Do not claim a virtual try-on engine ran.
 Virtual try-on (FASHN) is not connected. Do not claim a try-on photograph was created.
 If a saved styling silhouette preference is present, you may suggest garment cuts that suit it. Do not judge attractiveness, invent measurements, or diagnose the body. Do not guarantee fit.

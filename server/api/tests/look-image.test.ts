@@ -4,6 +4,7 @@ import {
   buildLookVisualPrompt,
   composeLookReferences,
   isAdditiveLookEdit,
+  isHairOrMakeupEdit,
   normalizeLookBrief,
   shouldAttachLookImage,
   wantsLookVisualization,
@@ -24,8 +25,36 @@ test('isAdditiveLookEdit detects shoe and accessory additions', () => {
   assert.equal(isAdditiveLookEdit('Finish with nude pumps'), true);
   assert.equal(isAdditiveLookEdit('Give me option 1 but with sneakers'), true);
   assert.equal(isAdditiveLookEdit('option 3 with white trainers'), true);
+  assert.equal(isAdditiveLookEdit('add loose curls to the outfit'), true);
+  assert.equal(isAdditiveLookEdit('soft glam makeup on this look'), true);
   assert.equal(isAdditiveLookEdit('Show me a romantic picnic look in a floral midi'), false);
   assert.equal(isAdditiveLookEdit('add three more outfit ideas'), false);
+});
+
+test('hair and makeup edits keep the same outfit in look briefs', () => {
+  assert.equal(isHairOrMakeupEdit('add loose curls to the outfit'), true);
+  assert.equal(wantsLookVisualization('add loose curls to the outfit', false), true);
+  const brief = normalizeLookBrief({
+    userText: 'add loose curls to the outfit',
+    modelPrompt: 'soft loose curls',
+    outfitContext: 'Coral knit; indigo jeans; white sneakers',
+    additive: true,
+  });
+  assert.match(brief, /SAME styled outfit|SAME full-body person/i);
+  assert.match(brief, /do not change any garments/i);
+  assert.match(brief, /loose curls/i);
+  assert.match(brief, /Coral knit/i);
+
+  const prompt = buildLookVisualPrompt({
+    userText: 'add loose curls to the outfit',
+    modelPrompt: 'Keep coral knit and jeans; add soft loose curls only',
+    hasReferencePhoto: true,
+    hasPriorLook: true,
+    hasCustomerPhoto: true,
+    outfitContext: 'Coral knit; indigo jeans; white sneakers',
+  });
+  assert.match(prompt, /HAIR\/MAKEUP edit only|do not change any garments/i);
+  assert.match(prompt, /Coral knit/i);
 });
 
 test('shouldAttachLookImage regenerates when finishing a prior look', () => {

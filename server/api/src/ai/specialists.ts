@@ -44,8 +44,14 @@ export function beautyUnavailable(): StylistReply {
 export function routeSpecialist(text: string): 'style' | 'shopping' | 'try_on' | 'beauty' | 'wardrobe' {
   const value = text.toLowerCase();
   if (/\b(try-on|try on|virtual try)\b/.test(value)) return 'try_on';
-  // Look visualizations (hair/accessories on a photo) stay on the style path.
-  const lookVisual = /\b(generate|visuali[sz]e|show me|create an? image|style my hair|change my hair|restyle|add accessories|with accessories|make me look|show (me )?how (it|this) (would|could) look)\b/.test(value);
+  // Hair/makeup applied to an existing outfit/look stays on the style path (look image edit).
+  const hairMakeupOnLook = /\b(curls?|waves?|bun|braid|ponytail|updo|hairstyle|makeup|lipstick|blush|mascara)\b/.test(value)
+    && /\b(add|with|to (?:the|this|my)|on (?:the|this|my)|look|outfit|option)\b/.test(value);
+  if (hairMakeupOnLook) return 'style';
+  // Look visualizations (hair/accessories on a photo) stay on the style path — but do not
+  // short-circuit shopping intents that also say “show me”.
+  const lookVisual = /\b(generate|visuali[sz]e|create an? image|style my hair|change my hair|restyle|add accessories|with accessories|make me look|show (me )?how (it|this) (would|could) look)\b/.test(value)
+    || (/\bshow me\b/.test(value) && !/\b(in stock|product link|buy|purchase|add to cart)\b/.test(value));
   if (!lookVisual && /\b(makeup|hairstyle|nail polish|nails|beauty studio)\b/.test(value)) return 'beauty';
   if (/\b(buy|purchase|in stock|product link|add to cart|shop this)\b/.test(value) || /\bretailers?\b/.test(value)) return 'shopping';
   if (/\b(my wardrobe|saved wardrobe|clothes i (own|have)|already own|from my (wardrobe|capsule)|my capsule|what i own)\b/.test(value)) return 'wardrobe';

@@ -123,6 +123,30 @@ test('mergeFinishingIntoPriorOutfit keeps the chosen look and adds sneakers', ()
   }
 });
 
+test('mergeFinishingIntoPriorOutfit locks clothes for loose curls', () => {
+  const prior = {
+    outfitTitle: 'Casual Cool with Colour',
+    occasion: 'Bar night',
+    outfitComponents: priorOption3.components,
+    outfitOptions: [priorOption3],
+  };
+  const changedClothes = baseReply({
+    responseText: 'Here is a new look with curls.',
+    outfitTitle: 'Different outfit',
+    outfitComponents: [
+      { name: 'Black slip dress', category: 'dresses', colour: 'black', notes: null, owned: false },
+      { name: 'Strappy heel', category: 'shoes', colour: 'nude', notes: null, owned: false },
+    ],
+    outfitOptions: [],
+  });
+  const merged = mergeFinishingIntoPriorOutfit(changedClothes, prior, 'add loose curls to the outfit', []);
+  assert.ok(merged.outfitComponents.some((piece) => piece.name === 'Coral knit'));
+  assert.ok(!merged.outfitComponents.some((piece) => piece.name === 'Black slip dress'));
+  assert.equal(merged.lookVisualIntent, true);
+  assert.match(merged.lookVisualPrompt ?? '', /curls/i);
+  assert.match(merged.lookVisualPrompt ?? '', /Coral knit/i);
+});
+
 test('synthesizeFinishingReply rebuilds option 1 with sneakers', () => {
   const prior = {
     outfitTitle: 'Casual Cool with Colour',

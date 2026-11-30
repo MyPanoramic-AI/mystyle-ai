@@ -22,9 +22,18 @@ function contentTypeFromFormat(format: string | undefined): LookImageResult['con
   return 'image/png';
 }
 
+const HAIR_MAKEUP_CUE = String.raw`hair|hairstyle|hairdo|curls?|curly|waves?|wavy|bun|braid|ponytail|updo|blowout|fringe|bangs|parting|makeup|make-up|lipstick|lip gloss|blush|mascara|eyeliner|eyeshadow|contour|highlighter|soft glam|natural makeup|smokey eye`;
+
+export function isHairOrMakeupEdit(text: string): boolean {
+  return new RegExp(String.raw`\b(?:${HAIR_MAKEUP_CUE})\b`, 'i').test(text);
+}
+
 export function wantsLookVisualization(text: string, modelIntent: boolean): boolean {
   if (modelIntent) return true;
   const value = text.toLowerCase();
+  if (isHairOrMakeupEdit(value) && /\b(add|adds|adding|with|change|restyle|style|do|give|show|soft|loose|glam|natural)\b/.test(value)) {
+    return true;
+  }
   return /\b(generate|visuali[sz]e|show me|give me|send me|can you show|can you give|i want (to see|the picture|a picture|a photo|a look)|i just want the picture|show me what|create (an? )?(image|picture|look|photo)|render|picture of|photo of|image of|a picture|a photo|picture of me|photo of me|style my hair|change my hair|restyle( my hair)?|add accessories|with accessories|make me look|show (me )?how (it|this) (would|could) look|what (this|it|that|you) (would|are) look|what you are imagining)\b/.test(value);
 }
 
@@ -33,10 +42,17 @@ const FINISHING_ITEM = String.raw`(?:nude )?pumps?|heels?|sandals?|slippers?|mul
 /** True when the brief is mainly adding/swapping one finishing piece rather than a whole new outfit. */
 export function isAdditiveLookEdit(text: string): boolean {
   const value = text.toLowerCase();
+  if (isHairOrMakeupEdit(value)) {
+    // “loose curls”, “add soft waves”, “glam makeup on this look” — keep garments, change hair/makeup only.
+    if (/\b(add|adds|adding|with|change|restyle|style|do my|soft|loose|give me|on (?:this|the|my) (?:look|outfit)|to (?:this|the|my) (?:look|outfit))\b/.test(value)) {
+      return true;
+    }
+    if (/\b(curls?|waves?|bun|braid|ponytail|updo|makeup|lipstick|blush|mascara)\b/.test(value)) return true;
+  }
   if (/\b(add|adds|adding|put on|put onto|swap in|swap out|finish with|finish(?:ed)? by|and then add)\b/.test(value)) {
     // “add three outfits” is not a finishing edit; require a finishing item or footwear/accessory cue nearby.
     if (new RegExp(String.raw`\b(?:${FINISHING_ITEM})\b`).test(value)) return true;
-    if (/\b(accessories|jewellery|jewelry|makeup|hair|waves|bun)\b/.test(value)) return true;
+    if (/\b(accessories|jewellery|jewelry)\b/.test(value)) return true;
   }
   // “option 1 but with sneakers” / “give me that look with trainers”
   if (new RegExp(String.raw`\b(?:with|wearing|in|but with)\b.{0,40}\b(?:${FINISHING_ITEM})\b`).test(value)) return true;
@@ -71,8 +87,9 @@ const LOOK_COMPOSITION_RULES = [
   'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, redesigning the whole look into a single item, or keeping avatar base clothes.',
   NEVER_AVATAR_OUTFIT_RULES,
   'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other styled garment unchanged — but if the baseline is still avatar base clothes, replace them with the planned outfit first, then apply the finishing piece.',
+  'HAIR / MAKEUP EDITS: change only hair and/or makeup. Do NOT change dress, top, bottoms, outerwear, shoes, bag, jewellery, pose, or background unless the brief explicitly asks.',
   'When a complete garment list is provided, dress the person in ALL of those pieces together — tops, bottoms/dress, outerwear, and shoes — not footwear alone.',
-  'Place additions correctly on the person: shoes laced/worn on both feet, bag held or worn, jewellery on ears/neck/wrists, jacket worn on the body.',
+  'Place additions correctly on the person: shoes laced/worn on both feet, bag held or worn, jewellery on ears/neck/wrists, jacket worn on the body; hair on the head; makeup on the face.',
 ].join(' ');
 
 /** Rewrite short “add X” briefs so image models cannot treat the item as the whole subject. */
@@ -84,11 +101,22 @@ export function normalizeLookBrief(input: {
 }): string {
   const raw = (input.modelPrompt || input.userText).trim().slice(0, 700);
   const context = (input.outfitContext || '').trim().slice(0, 400);
+  const hairMakeup = isHairOrMakeupEdit(`${input.userText} ${input.modelPrompt ?? ''}`);
   if (!input.additive) {
     const dressed = context
       ? `${raw} Dress them in this complete outfit (never avatar base clothes): ${context}`
       : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
     return dressed.slice(0, 900);
+  }
+  if (hairMakeup) {
+    const parts = [
+      'Show the SAME full-body person in the SAME styled outfit as before (never avatar base clothes).',
+      'CRITICAL: do not change any garments — same dress/top/bottom/outerwear/shoes/bag/jewellery.',
+      `Only change hair and/or makeup as requested: ${raw}`,
+      'Hair must sit naturally on the head; makeup on the face only. Keep pose and framing.',
+    ];
+    if (context) parts.push(`Outfit that must stay identical: ${context}`);
+    return parts.join(' ').slice(0, 900);
   }
   const parts = [
     'Show the SAME full-body outfitted person as before in a REAL styled outfit (never avatar base clothes).',
@@ -163,9 +191,12 @@ export function buildLookVisualPrompt(input: {
     outfitContext: input.outfitContext,
     additive: additive || Boolean(input.hasPriorLook),
   });
-  const additiveHint = additive || input.hasPriorLook
-    ? 'This is an additive edit of an existing look: preserve the existing outfit and only apply the requested addition or swap. Do not invent a new outfit concept.'
-    : '';
+  const hairMakeup = isHairOrMakeupEdit(combined);
+  const additiveHint = hairMakeup
+    ? 'This is a HAIR/MAKEUP edit only: preserve every garment of the existing styled outfit exactly. Change only hair and/or makeup. Do not invent a new outfit.'
+    : (additive || input.hasPriorLook
+      ? 'This is an additive edit of an existing look: preserve the existing outfit and only apply the requested addition or swap. Do not invent a new outfit concept.'
+      : '');
   const identity = input.hasCustomerPhoto || input.hasReferencePhoto ? CUSTOMER_IDENTITY_RULES : '';
 
   if (input.hasPriorLook && (input.hasCustomerPhoto || input.hasReferencePhoto)) {

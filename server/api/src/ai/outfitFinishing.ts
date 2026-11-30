@@ -10,10 +10,14 @@ import type { GarmentCategory, OutfitComponent, OutfitOption, StylistReply } fro
 const CORE_CATEGORIES = new Set<GarmentCategory>(['tops', 'bottoms', 'dresses', 'outerwear']);
 const FINISHING_CATEGORIES = new Set<GarmentCategory>(['shoes', 'bags', 'accessories']);
 
-const FINISHING_ASK = /\b(sneakers?|trainers?|shoes?|loafers?|heels?|pumps?|sandals?|boots?|footwear|bags?|handbags?|totes?|clutches?|jewell?ery|earrings?|necklaces?|bracelets?|belts?|accessories|finishing|finish the look|swap (?:the )?(?:shoes?|sneakers?|trainers?)|with sneakers?|add (?:a |the |some )?(?:shoes?|sneakers?|trainers?|bags?|accessories))\b/i;
+const FINISHING_ASK = /\b(sneakers?|trainers?|shoes?|loafers?|heels?|pumps?|sandals?|boots?|footwear|bags?|handbags?|totes?|clutches?|jewell?ery|earrings?|necklaces?|bracelets?|belts?|accessories|finishing|finish the look|swap (?:the )?(?:shoes?|sneakers?|trainers?)|with sneakers?|add (?:a |the |some )?(?:shoes?|sneakers?|trainers?|bags?|accessories)|curls?|curly|waves?|wavy|bun|braid|ponytail|updo|hairstyle|hairdo|makeup|make-up|lipstick|blush|mascara|eyeliner)\b/i;
 
 export function isFinishingFollowUp(text: string): boolean {
   return FINISHING_ASK.test(text);
+}
+
+export function isHairMakeupFollowUp(text: string): boolean {
+  return /\b(curls?|curly|waves?|wavy|bun|braid|ponytail|updo|hairstyle|hairdo|\bhair\b|makeup|make-up|lipstick|blush|mascara|eyeliner|eyeshadow|soft glam|natural makeup)\b/i.test(text);
 }
 
 function sneakerVariants(): OutfitComponent[] {
@@ -53,6 +57,48 @@ export function synthesizeFinishingReply(
   if (!isFinishingFollowUp(userText)) return null;
   const base = resolvePriorComponents(prior, [userText, ...recentUserTexts]);
   if (coreGarmentCount(base) === 0) return null;
+
+  // Hair/makeup: keep the exact prior outfit and only change the look brief.
+  if (isHairMakeupFollowUp(userText)) {
+    const outfitList = base
+      .map((piece) => [piece.colour, piece.name].filter(Boolean).join(' ').trim())
+      .filter(Boolean)
+      .join('; ');
+    const title = prior.outfitTitle ?? 'Your look';
+    const lookVisualPrompt = [
+      `Same complete outfit as before: ${outfitList}.`,
+      `Hair/makeup only: ${userText.trim()}.`,
+      'Do not change any garments, shoes, bag, or jewellery.',
+      'Keep face and body identity from profile photos; never avatar base clothes.',
+    ].join(' ').slice(0, 700);
+    const option: OutfitOption = {
+      title: `${title} + hair/makeup`.slice(0, 80),
+      whyItWorks: 'Same outfit with the hair or makeup finish you asked for.',
+      components: base,
+    };
+    return {
+      responseText: `Keeping your outfit exactly as planned and updating hair/makeup only: ${userText.trim()}.`,
+      recommendationType: 'style_suggestion',
+      specialist: 'style',
+      availability: 'ready',
+      source,
+      outfitTitle: option.title,
+      outfitComponents: base,
+      outfitOptions: [option, { ...option, title: `${title} (same clothes)`.slice(0, 80) }, { ...option, title: `${title} (unchanged garments)`.slice(0, 80) }],
+      suggestedColours: [],
+      accessories: [],
+      budgetGuidance: null,
+      occasion: prior.occasion ?? 'Hair & makeup finish',
+      followUpQuestions: ['Try a softer makeup finish.', 'Show me this with a sleek bun instead.'],
+      shoppingSearchIntent: null,
+      tryOnIntent: false,
+      savedLookIntent: false,
+      lookVisualIntent: true,
+      lookVisualPrompt,
+      generatedMediaId: null,
+    };
+  }
+
   const variants = finishingVariantsFor(userText);
   const withoutShoesOrTouched = withoutCategories(
     base,
@@ -163,6 +209,38 @@ export function mergeFinishingIntoPriorOutfit(
 
   const priorBase = resolvePriorComponents(prior, [userText, ...recentUserTexts]);
   if (coreGarmentCount(priorBase) === 0) return reply;
+
+  // Hair/makeup must never replace the chosen clothes — lock garments from prior look.
+  if (isHairMakeupFollowUp(userText)) {
+    const outfitList = priorBase
+      .map((piece) => [piece.colour, piece.name].filter(Boolean).join(' ').trim())
+      .filter(Boolean)
+      .join('; ');
+    const lookVisualPrompt = [
+      `Same complete outfit: ${outfitList}.`,
+      `Hair/makeup only: ${userText.trim()}.`,
+      'Do not change any garments.',
+      'Keep face and body from profile photos; never avatar base clothes.',
+    ].join(' ').slice(0, 700);
+    const option: OutfitOption = {
+      title: (prior.outfitTitle ?? reply.outfitTitle ?? 'Your look').slice(0, 80),
+      whyItWorks: 'Same outfit with the hair or makeup finish you asked for.',
+      components: priorBase,
+    };
+    return {
+      ...reply,
+      occasion: reply.occasion ?? prior.occasion ?? 'Hair & makeup finish',
+      outfitTitle: option.title,
+      outfitComponents: priorBase,
+      outfitOptions: reply.outfitOptions.length
+        ? reply.outfitOptions.map((entry) => ({ ...entry, components: priorBase }))
+        : [option, option, option],
+      lookVisualIntent: true,
+      lookVisualPrompt: reply.lookVisualPrompt && /same|keep|outfit/i.test(reply.lookVisualPrompt)
+        ? reply.lookVisualPrompt
+        : lookVisualPrompt,
+    };
+  }
 
   const replyComponents = reply.outfitComponents.length
     ? reply.outfitComponents
