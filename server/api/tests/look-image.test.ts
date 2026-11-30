@@ -96,7 +96,8 @@ test('buildLookVisualPrompt treats prior looks as additive edits with customer i
   });
   assert.match(prior, /customer photograph/i);
   assert.match(prior, /IDENTITY LOCK/i);
-  assert.match(prior, /ONLY the requested addition/i);
+  assert.match(prior, /requested addition or change/i);
+  assert.match(prior, /NEVER output the styling-avatar base outfit/i);
   assert.match(prior, /additive edit/i);
   assert.match(prior, /shoes on both feet|shoes clearly on their feet/i);
   assert.match(prior, /never the added accessory alone/i);
