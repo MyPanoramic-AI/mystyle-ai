@@ -9,7 +9,7 @@ import { GeminiTextProvider } from './geminiProvider.js';
 import { OpenAiTextProvider } from './openaiProvider.js';
 import { assertLiveAllowed } from './guards.js';
 import { MockTextProvider, type ProviderMessage, type ProviderUsage, type TextProvider } from './mockProvider.js';
-import { validateStylistReply, type StylistReply } from './schema.js';
+import { validateStylistReply, validateStylistReplyReason, type StylistReply } from './schema.js';
 import { beautyUnavailable, routeSpecialist, shoppingUnavailable, tryOnUnavailable } from './specialists.js';
 import { wardrobeLabelsFor } from './wardrobeContext.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
@@ -17,7 +17,12 @@ import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
 import { buildLookVisualPrompt, composeLookReferences, generateLookImage, isAdditiveLookEdit, shouldAttachLookImage } from './lookImage.js';
-import { loadLatestOutfitRecommendation, mergeFinishingIntoPriorOutfit } from './outfitFinishing.js';
+import {
+  isFinishingFollowUp,
+  loadLatestOutfitRecommendation,
+  mergeFinishingIntoPriorOutfit,
+  synthesizeFinishingReply,
+} from './outfitFinishing.js';
 
 export interface StylistRuntime {
   db: Sql;
@@ -159,10 +164,18 @@ async function produce(
       ? { role: 'user', text, images }
       : { role: 'user', text };
     const completed = await provider.complete({ system, messages: [...history, userTurn], context });
+    const recentUserTexts = history
+      .filter((message) => message.role === 'user')
+      .map((message) => message.text)
+      .slice(-4);
+    const priorOutfit = loadLatestOutfitRecommendation(runtime.db, conversationId);
     const validated = validateStylistReply(completed.reply, runtime.config.provider === 'mock' ? 'mock' : 'live');
     if (!validated) {
+      const reason = validateStylistReplyReason(completed.reply)
+        ?? (completed.reply && typeof completed.reply === 'object' ? 'shop_listing_or_parse' : 'empty');
       logEvent('stylist_reply_invalid', {
         provider: provider.id,
+        reason,
         hasObject: Boolean(completed.reply && typeof completed.reply === 'object'),
         recommendationType: completed.reply && typeof completed.reply === 'object'
           ? String((completed.reply as { recommendationType?: unknown }).recommendationType ?? '')
@@ -171,15 +184,28 @@ async function produce(
           ? String((completed.reply as { specialist?: unknown }).specialist ?? '')
           : '',
       }, 'warn');
+      // Finishing asks should never strand the customer on the generic fallback.
+      if (priorOutfit && isFinishingFollowUp(text)) {
+        const recovered = synthesizeFinishingReply(
+          priorOutfit,
+          text,
+          recentUserTexts,
+          runtime.config.provider === 'mock' ? 'mock' : 'live',
+        );
+        if (recovered) {
+          logEvent('stylist_finishing_recovered', { provider: provider.id }, 'info');
+          const withShop = ensureShopIntent(recovered, context);
+          if (isLive(runtime.config.provider)) {
+            const priced = liveCost(runtime.config, completed.usage);
+            return { reply: withShop, draft: { status: 'succeeded', provider: provider.id, model: completed.model, usage: completed.usage, durationMs: completed.durationMs, ...priced } };
+          }
+          return { reply: { ...withShop, source: 'mock' }, draft: { status: 'succeeded', provider: 'mock', model: null, usage: completed.usage, costUsd: 0, costStatus: 'zero' } };
+        }
+      }
       return { reply: safeFallback(), draft: { status: 'failed', provider: provider.id, model: completed.model, usage: completed.usage, costUsd: null, costStatus: 'unpriced' } };
     }
     let merged = validated;
     try {
-      const priorOutfit = loadLatestOutfitRecommendation(runtime.db, conversationId);
-      const recentUserTexts = history
-        .filter((message) => message.role === 'user')
-        .map((message) => message.text)
-        .slice(-4);
       merged = mergeFinishingIntoPriorOutfit(validated, priorOutfit, text, recentUserTexts);
     } catch (mergeError) {
       logEvent('stylist_finishing_merge_failed', {

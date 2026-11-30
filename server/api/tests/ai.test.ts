@@ -128,18 +128,27 @@ test('structured replies reject prices, links, and incomplete output', () => {
     outfitComponents: [{ name: 'Shirt', category: 'tops', colour: 'navy', notes: 'https://shop.example/item' }],
   }, 'mock'), null);
   assert.equal(validateStylistReply({ specialist: 'style' }, 'live'), null);
-  // Normal styling language must not trip the shop-listing guard (curl/retailer/shop).
+  // Prose about prices / retailers / curls must not collapse the whole reply.
   const allowed = validateStylistReply({
-    responseText: 'Soft curls with a shop-friendly sneaker finish.',
+    responseText: 'Option 1 with sneakers — soft curls, no live price invented.',
     recommendationType: 'style_suggestion',
     specialist: 'style',
     outfitComponents: [
       { name: 'Coral knit', category: 'tops', colour: 'coral', notes: 'from wardrobe', owned: true },
-      { name: 'White sneaker', category: 'shoes', colour: 'white', notes: 'New shop concept for preferred retailer', owned: false },
+      { name: 'White sneaker', category: 'shoes', colour: 'white', notes: 'New shop concept, no live price', owned: false },
     ],
+    outfitOptions: [{
+      title: 'Priceless casual ease',
+      whyItWorks: 'Keeps option 1 and swaps in sneakers without a price.',
+      components: [
+        { name: 'Coral knit', category: 'tops', colour: 'coral', notes: 'from wardrobe', owned: true },
+        { name: 'White sneaker', category: 'shoes', colour: 'white', notes: 'preferred retailer search idea', owned: false },
+      ],
+    }],
   }, 'mock');
   assert.ok(allowed);
   assert.equal(allowed?.outfitComponents.length, 2);
+  assert.match(allowed?.outfitOptions[0]?.title ?? '', /casual ease/i);
 });
 
 test('profile context keeps consent off and drops identifying fields', () => {

@@ -16,6 +16,78 @@ export function isFinishingFollowUp(text: string): boolean {
   return FINISHING_ASK.test(text);
 }
 
+function sneakerVariants(): OutfitComponent[] {
+  return [
+    { name: 'Clean white sneaker', category: 'shoes', colour: 'white', notes: 'Relaxed finish for the same outfit.', owned: false },
+    { name: 'Gum-sole trainer', category: 'shoes', colour: 'cream', notes: 'Softer casual take on the same look.', owned: false },
+    { name: 'Retro court sneaker', category: 'shoes', colour: 'navy', notes: 'Sporty colour link for the same outfit.', owned: false },
+  ];
+}
+
+function finishingVariantsFor(userText: string): OutfitComponent[] {
+  if (/\b(sneakers?|trainers?)\b/i.test(userText)) return sneakerVariants();
+  if (/\b(bag|tote|clutch|handbag)\b/i.test(userText)) {
+    return [
+      { name: 'Slim crossbody bag', category: 'bags', colour: 'ivory', notes: 'Hands-free finish.', owned: false },
+      { name: 'Mini structured tote', category: 'bags', colour: 'stone', notes: 'Neat daytime finish.', owned: false },
+      { name: 'Soft clutch', category: 'bags', colour: 'black', notes: 'Evening-ready finish.', owned: false },
+    ];
+  }
+  return [
+    { name: 'Clean white sneaker', category: 'shoes', colour: 'white', notes: 'Casual finish for the same outfit.', owned: false },
+    { name: 'Leather loafer', category: 'shoes', colour: 'navy', notes: 'Polished flat finish.', owned: false },
+    { name: 'Low block heel', category: 'shoes', colour: 'neutral', notes: 'Light lift without a stiletto.', owned: false },
+  ];
+}
+
+/**
+ * When the model reply is unusable but the customer clearly asked to finish a
+ * prior look, rebuild three full options from that look + finishing variants.
+ */
+export function synthesizeFinishingReply(
+  prior: Pick<StylistReply, 'outfitTitle' | 'outfitComponents' | 'outfitOptions' | 'occasion'>,
+  userText: string,
+  recentUserTexts: string[] = [],
+  source: 'mock' | 'live' = 'live',
+): StylistReply | null {
+  if (!isFinishingFollowUp(userText)) return null;
+  const base = resolvePriorComponents(prior, [userText, ...recentUserTexts]);
+  if (coreGarmentCount(base) === 0) return null;
+  const variants = finishingVariantsFor(userText);
+  const withoutShoesOrTouched = withoutCategories(
+    base,
+    new Set(variants.map((piece) => piece.category)),
+  );
+  const outfitOptions: OutfitOption[] = variants.map((finish, index) => ({
+    title: `${prior.outfitTitle ?? 'Your look'} + ${finish.name}`.slice(0, 80),
+    whyItWorks: 'Keeps your chosen outfit and updates the finishing pieces you asked for.',
+    components: [...withoutShoesOrTouched, finish].slice(0, 8),
+  }));
+  const primary = outfitOptions[0]!;
+  const label = /\b(sneakers?|trainers?)\b/i.test(userText) ? 'sneakers' : 'finishing pieces';
+  return {
+    responseText: `Keeping your chosen look and adding ${label}. Option 1, 2, and 3 keep the same garments — only the finish changes.`,
+    recommendationType: 'style_suggestion',
+    specialist: 'style',
+    availability: 'ready',
+    source,
+    outfitTitle: primary.title,
+    outfitComponents: primary.components,
+    outfitOptions,
+    suggestedColours: [],
+    accessories: [],
+    budgetGuidance: null,
+    occasion: prior.occasion ?? 'Finishing your look',
+    followUpQuestions: ['Show me jewellery ideas too.', 'Visualize this finished look.'],
+    shoppingSearchIntent: `${label} ${variants.map((piece) => piece.name).join(' ')}`.slice(0, 160),
+    tryOnIntent: false,
+    savedLookIntent: false,
+    lookVisualIntent: false,
+    lookVisualPrompt: null,
+    generatedMediaId: null,
+  };
+}
+
 export function coreGarmentCount(components: OutfitComponent[]): number {
   return components.filter((piece) => CORE_CATEGORIES.has(piece.category)).length;
 }

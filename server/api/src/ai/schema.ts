@@ -100,27 +100,68 @@ function parseOutfitOptions(value: unknown): OutfitOption[] {
   return options;
 }
 
-/** Reject only invented checkout signals in garment fields — not words like curl, retailer, or shop. */
+/**
+ * Hard reject invented product listings: price* fields or raw product URLs.
+ * Do NOT match prose like "no price", "Priceless", "retailer", "shop", or "curly".
+ */
 export function outfitFieldsLookLikeShopListing(componentsBlob: string): boolean {
-  return /https?:\/\/|\bwww\.|\bpricezar\b|\bprice_?[a-z]*\b|\bsku\b|\bin stock\b|\bout of stock\b|\bR\s?\d{2,}|\£\s?\d|\$\s?\d/i.test(componentsBlob);
+  return /"price[a-z_]*"\s*:|https?:\/\/|\bwww\./i.test(componentsBlob);
 }
 
-export function validateStylistReply(value: unknown, source: 'mock' | 'live'): StylistReply | null {
-  if (!value || typeof value !== 'object') return null;
+/** Strip currency/stock chatter from notes so soft mentions do not kill a valid outfit. */
+function scrubListingLanguage<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((item) => scrubListingLanguage(item)) as T;
+  if (!value || typeof value !== 'object') return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (/^price/i.test(key)) continue;
+    if (typeof entry === 'string') {
+      const next = entry
+        .replace(/\b(?:in|out of) stock\b/gi, '')
+        .replace(/\bsku\b[:\s#-]*[a-z0-9-]+/gi, '')
+        .replace(/\bR\s?\d{2,}\b/gi, '')
+        .replace(/\£\s?\d+(?:[.,]\d+)?/gi, '')
+        .replace(/\$\s?\d+(?:[.,]\d+)?/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      out[key] = next || null;
+      continue;
+    }
+    out[key] = scrubListingLanguage(entry);
+  }
+  return out as T;
+}
+
+export function validateStylistReplyReason(value: unknown): string | null {
+  if (!value || typeof value !== 'object') return 'not_object';
   const raw = value as Record<string, unknown>;
   const responseText = text(raw.responseText, 5000);
-  const recommendationType = raw.recommendationType;
-  const specialist = raw.specialist;
-  if (!responseText || typeof recommendationType !== 'string' || !TYPES.has(recommendationType as RecommendationType)) return null;
-  if (typeof specialist !== 'string' || !SPECIALISTS.has(specialist as SpecialistId)) return null;
+  if (!responseText) return 'missing_response_text';
+  if (typeof raw.recommendationType !== 'string' || !TYPES.has(raw.recommendationType as RecommendationType)) {
+    return 'bad_recommendation_type';
+  }
+  if (typeof raw.specialist !== 'string' || !SPECIALISTS.has(raw.specialist as SpecialistId)) {
+    return 'bad_specialist';
+  }
   const componentsBlob = JSON.stringify({
     outfitComponents: raw.outfitComponents ?? '',
     outfitOptions: raw.outfitOptions ?? '',
   });
-  // Block product URLs / sale prices / SKUs. Do NOT reject "retailer", "shop", or "curl(y)" — those are normal styling language.
-  if (outfitFieldsLookLikeShopListing(componentsBlob)) return null;
-  const outfitOptions = parseOutfitOptions(raw.outfitOptions);
-  let outfitComponents = parseComponents(raw.outfitComponents);
+  if (outfitFieldsLookLikeShopListing(componentsBlob)) return 'shop_listing_fields';
+  return null;
+}
+
+export function validateStylistReply(value: unknown, source: 'mock' | 'live'): StylistReply | null {
+  if (validateStylistReplyReason(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const scrubbed = scrubListingLanguage({
+    outfitComponents: raw.outfitComponents ?? [],
+    outfitOptions: raw.outfitOptions ?? [],
+  }) as { outfitComponents: unknown; outfitOptions: unknown };
+
+  const responseText = text(raw.responseText, 5000)!;
+  const outfitOptions = parseOutfitOptions(scrubbed.outfitOptions);
+  let outfitComponents = parseComponents(scrubbed.outfitComponents);
   let outfitTitle = text(raw.outfitTitle, 80);
   // Prefer structured options; keep primary fields aligned with option 1 for older clients.
   if (outfitOptions.length) {
@@ -129,8 +170,8 @@ export function validateStylistReply(value: unknown, source: 'mock' | 'live'): S
   }
   return {
     responseText,
-    recommendationType: recommendationType as RecommendationType,
-    specialist: specialist as SpecialistId,
+    recommendationType: raw.recommendationType as RecommendationType,
+    specialist: raw.specialist as SpecialistId,
     availability: raw.availability === 'not_connected' ? 'not_connected' : 'ready',
     source,
     outfitTitle,

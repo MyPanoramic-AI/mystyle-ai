@@ -5,6 +5,7 @@ import {
   isFinishingOnlyOutfit,
   mergeFinishingIntoPriorOutfit,
   resolvePriorComponents,
+  synthesizeFinishingReply,
 } from '../src/ai/outfitFinishing.js';
 import type { StylistReply } from '../src/ai/schema.js';
 
@@ -120,6 +121,21 @@ test('mergeFinishingIntoPriorOutfit keeps the chosen look and adds sneakers', ()
     assert.ok(option.components.some((piece) => piece.category === 'tops'));
     assert.ok(option.components.some((piece) => piece.category === 'shoes'));
   }
+});
+
+test('synthesizeFinishingReply rebuilds option 1 with sneakers', () => {
+  const prior = {
+    outfitTitle: 'Casual Cool with Colour',
+    occasion: 'Bar night',
+    outfitComponents: priorOption3.components,
+    outfitOptions: [priorOption3, priorOption3, priorOption3],
+  };
+  const recovered = synthesizeFinishingReply(prior, 'Give me option 1 but with sneakers', []);
+  assert.ok(recovered);
+  assert.equal(recovered?.recommendationType, 'style_suggestion');
+  assert.ok(recovered!.outfitComponents.some((piece) => piece.name === 'Coral knit'));
+  assert.ok(recovered!.outfitComponents.some((piece) => piece.category === 'shoes'));
+  assert.equal(recovered?.outfitOptions.length, 3);
 });
 
 test('mergeFinishingIntoPriorOutfit leaves complete outfits alone', () => {
