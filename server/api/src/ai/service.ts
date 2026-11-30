@@ -14,7 +14,7 @@ import { beautyUnavailable, routeSpecialist, shoppingUnavailable, tryOnUnavailab
 import { wardrobeLabelsFor } from './wardrobeContext.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
-import { readProfilePhotoSlots } from '../domain/profilePhotos.js';
+import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
 import { buildLookVisualPrompt, composeLookReferences, generateLookImage, isAdditiveLookEdit, shouldAttachLookImage } from './lookImage.js';
 
@@ -246,10 +246,8 @@ function loadProfileReferenceImages(runtime: StylistRuntime, userId: string): Pr
   if (!runtime.mediaDir) return [];
   try {
     const slots = readProfilePhotoSlots(runtime.db, userId);
-    // Full-body first for outfit likeness, then portrait for face lock.
-    const ids = [slots.fullBodyFrontMediaId, slots.portraitMediaId, slots.fullBodyBackMediaId]
-      .filter((id): id is string => Boolean(id))
-      .slice(0, 2);
+    // Prefer baked style avatar; otherwise full-body then portrait (max 2 raw slots).
+    const ids = identityMediaIdsForLooks(slots);
     const images: ProviderImagePart[] = [];
     for (const id of ids) {
       const ownedMedia = readOwnedMedia(runtime.db, runtime.mediaDir, userId, id);

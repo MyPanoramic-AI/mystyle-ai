@@ -27,7 +27,7 @@
     "test:beauty": "tsx --test server/api/tests/beauty.test.ts",
     "test:family": "tsx --test server/api/tests/family.test.ts server/api/tests/family-links.test.ts",
     "test:wardrobe": "tsx --test server/api/tests/wardrobe.test.ts server/api/tests/wardrobe-basics.test.ts",
-    "test:ai": "tsx --test server/api/tests/ai.test.ts server/api/tests/stylist-vision.test.ts server/api/tests/look-image.test.ts",
+    "test:ai": "tsx --test server/api/tests/ai.test.ts server/api/tests/stylist-vision.test.ts server/api/tests/look-image.test.ts server/api/tests/style-avatar.test.ts",
     "test:account": "tsx --test server/api/tests/account-client.test.ts",
     "test:e2e": "playwright test",
     "api": "tsx server/api/src/index.ts",

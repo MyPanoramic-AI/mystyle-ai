@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
 import { getProfile } from '../domain/profiles.js';
-import { readProfilePhotoSlots } from '../domain/profilePhotos.js';
+import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
 import type { AiConfig } from './aiConfig.js';
@@ -88,9 +88,7 @@ function ownConversation(db: Sql, userId: string, conversationId: string): strin
 function loadProfileReferenceImages(db: Sql, mediaDir: string, userId: string): ProviderImagePart[] {
   try {
     const slots = readProfilePhotoSlots(db, userId);
-    const ids = [slots.fullBodyFrontMediaId, slots.portraitMediaId, slots.fullBodyBackMediaId]
-      .filter((id): id is string => Boolean(id))
-      .slice(0, 2);
+    const ids = identityMediaIdsForLooks(slots);
     const images: ProviderImagePart[] = [];
     for (const id of ids) {
       const ownedMedia = readOwnedMedia(db, mediaDir, userId, id);

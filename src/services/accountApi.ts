@@ -133,6 +133,7 @@ export interface AccountApi {
   profilePhotos(): Promise<ProfilePhotosResponse>;
   uploadProfilePhotoSlot(slot: ProfilePhotoSlot, imageBase64: string): Promise<ProfilePhotoUploadResult>;
   deleteProfilePhotoSlot(slot: ProfilePhotoSlot): Promise<{ slot: ProfilePhotoSlot; removedMediaId: string | null }>;
+  bakeStyleAvatar(): Promise<StyleAvatarBakeResult>;
   savedProducts(): Promise<{ products: SavedProductRecord[] }>;
   saveProduct(body: { retailerSource?: string; externalProductId: string }): Promise<SavedProductRecord>;
   deleteSavedProduct(id: string): Promise<void>;
@@ -363,6 +364,15 @@ export interface ProfilePhotoSlots {
   fullBodyFrontMediaId: string | null;
   fullBodyBackMediaId: string | null;
   fullBodyAdditionalMediaId: string | null;
+  styleAvatarMediaId: string | null;
+}
+
+export interface StyleAvatarBakeResult {
+  mediaId: string;
+  contentType: string;
+  byteSize: number;
+  previousMediaId: string | null;
+  photos: ProfilePhotoSlots;
 }
 
 export interface ProfilePhotosResponse {
@@ -843,6 +853,7 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
     profilePhotos: () => request('/api/profile/photos'),
     uploadProfilePhotoSlot: (slot, imageBase64) => request(`/api/profile/photos/${slot}`, { method: 'PUT', body: { imageBase64 }, csrf: true }),
     deleteProfilePhotoSlot: (slot) => request(`/api/profile/photos/${slot}`, { method: 'DELETE', csrf: true }),
+    bakeStyleAvatar: () => request('/api/profile/style-avatar', { method: 'POST', body: {}, csrf: true }),
     savedProducts: () => request('/api/saved-products'),
     saveProduct: (body) => request('/api/saved-products', { method: 'POST', body, csrf: true }),
     deleteSavedProduct: (id) => request(`/api/saved-products/${id}`, { method: 'DELETE', csrf: true }),

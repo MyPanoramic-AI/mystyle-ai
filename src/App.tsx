@@ -297,17 +297,20 @@ export default function App({ account }: { account: ReadyAccount }) {
           next.portraitMediaId
           || next.fullBodyFrontMediaId
           || next.fullBodyBackMediaId
-          || next.fullBodyAdditionalMediaId,
+          || next.fullBodyAdditionalMediaId
+          || next.styleAvatarMediaId,
         );
         const previousHas = Boolean(
           previous.portraitMediaId
           || previous.fullBodyFrontMediaId
           || previous.fullBodyBackMediaId
           || previous.fullBodyAdditionalMediaId
+          || previous.styleAvatarMediaId
           || previous.profilePhotoUrl
           || previous.fullBodyFrontUrl
           || previous.fullBodyBackUrl
-          || previous.fullBodyAdditionalUrl,
+          || previous.fullBodyAdditionalUrl
+          || previous.styleAvatarUrl,
         );
         // Do not replace in-memory photographs with an empty account payload.
         if (!nextHas && previousHas) return previous;

@@ -37,6 +37,7 @@ import { getMembership, getCreditBalance } from '../../services/membershipServic
 import { MembershipSubpageTab } from '../../types/membership';
 import { Crown, Coins, Shield, Bell, Settings } from 'lucide-react';
 import { AccountApiError, accountApi, type ProfilePhotoSlot } from '../../services/accountApi';
+import { photosFromSlots } from '../../services/profilePhotosClient';
 import { fromApiProfile } from '../../services/profileContract';
 import { formatHeight, formatWeight } from '../../utils/measurements';
 import { estimateSilhouetteFromCm, SILHOUETTE_OPTIONS } from '../../utils/silhouette';
@@ -72,7 +73,7 @@ interface ProfileDashboardProps {
   onOpenFamily?: () => void;
   onOpenWardrobe?: (tab?: 'pieces' | 'studio' | 'outfits' | 'planner' | 'gaps') => void;
   onOpenBeautyStudio?: () => void;
-  onOpenMembership?: (tab?: MembershipSubpageTab) => void;
+  onOpenMembership?: (tab?: MembershipSubpageTab, privacyFocusPurpose?: string | null) => void;
   wardrobeCounts?: { pieces: number; outfits: number } | null;
   usesAccount?: boolean;
   onUnauthenticated?: () => void;
@@ -119,14 +120,54 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const stylistPersona = resolveStylistPersona(profile);
   const [silhouetteBusy, setSilhouetteBusy] = useState(false);
   const [silhouetteMessage, setSilhouetteMessage] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
 
   const completeness = profileService.calculateCompleteness(profile);
   const hasFullBodyPhoto = Boolean(photos.fullBodyFrontUrl || photos.fullBodyBackUrl || photos.fullBodyAdditionalUrl);
+  const canBakeAvatar = Boolean(photos.profilePhotoUrl && photos.fullBodyFrontUrl);
+  const hasStyleAvatar = Boolean(photos.styleAvatarMediaId && photos.styleAvatarUrl);
   const hasBodyMeasures = Boolean(
     Number(profile.sizes.bustCm) > 0
     && Number(profile.sizes.waistCm) > 0
     && Number(profile.sizes.hipCm) > 0,
   );
+
+  const handleBakeStyleAvatar = async () => {
+    if (!usesAccount) {
+      setAvatarMessage('Sign in to create a styling avatar from your photographs.');
+      return;
+    }
+    if (!canBakeAvatar) {
+      setAvatarMessage('Upload a portrait and a full-body front photograph first.');
+      setActiveEditSection('photos');
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarMessage(null);
+    try {
+      const result = await accountApi.bakeStyleAvatar();
+      onUpdatePhotos(photosFromSlots(result.photos));
+      setAvatarMessage(
+        hasStyleAvatar
+          ? 'Your styling avatar was refreshed. Stylist looks and the Fitting Room will use this figure.'
+          : 'Your styling avatar is ready. Stylist looks and the Fitting Room will use this figure.',
+      );
+    } catch (error) {
+      if (error instanceof AccountApiError && error.status === 401) {
+        onUnauthenticated?.();
+        return;
+      }
+      if (error instanceof AccountApiError && error.code === 'external_photo_ai_consent_required') {
+        setAvatarMessage('Grant External AI photograph consent in Privacy, then create your avatar.');
+        onOpenMembership?.('privacy', 'external_photo_ai');
+        return;
+      }
+      setAvatarMessage(error instanceof AccountApiError ? error.message : 'Could not create your styling avatar.');
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
 
   const handleEstimateSilhouette = async () => {
     setSilhouetteBusy(true);
@@ -908,6 +949,69 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                   </button>
                 )}
               </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#242326]/8 bg-[#F6F2EC]/50 p-4 space-y-3 mb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-16 h-24 rounded-2xl overflow-hidden bg-white border border-[#242326]/10 flex items-center justify-center shrink-0">
+                    {hasStyleAvatar ? (
+                      <img src={photos.styleAvatarUrl} alt="Your styling avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      <Sparkles className="w-5 h-5 text-[#9C6A61]" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B49361]">Your styling avatar</p>
+                    <p className="font-serif text-base text-[#242326]">
+                      {hasStyleAvatar ? 'Ready for looks & Fitting Room' : 'Not created yet'}
+                    </p>
+                    <p className="text-[11px] text-[#5C585E] mt-1 leading-relaxed max-w-xl">
+                      Upload your photos once, then create a reusable avatar. Stylist look visualizations and the Fitting Room dress this figure instead of reinventing your face and body each time.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={avatarBusy || !usesAccount}
+                  onClick={() => { void handleBakeStyleAvatar(); }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#242326] text-white hover:bg-[#3a383c] disabled:opacity-60 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {avatarBusy
+                    ? 'Creating avatar…'
+                    : hasStyleAvatar
+                      ? 'Refresh avatar'
+                      : 'Create my avatar'}
+                </button>
+              </div>
+              {!canBakeAvatar && (
+                <button
+                  type="button"
+                  onClick={() => setActiveEditSection('photos')}
+                  className="text-[11px] font-medium text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
+                >
+                  Add a portrait and full-body front photograph first →
+                </button>
+              )}
+              {canBakeAvatar && !hasStyleAvatar && (
+                <p className="text-[11px] text-[#5C585E]">
+                  Creating an avatar sends your photos to external AI once — grant consent in{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenMembership?.('privacy', 'external_photo_ai')}
+                    className="font-medium text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
+                  >
+                    Privacy
+                  </button>
+                  {' '}if prompted.
+                </p>
+              )}
+              {avatarMessage && (
+                <p className="text-[11px] text-[#5C585E] leading-relaxed" role="status">
+                  {avatarMessage}
+                </p>
+              )}
             </div>
 
             <div className="rounded-2xl border border-[#242326]/8 bg-[#F6F2EC]/50 p-4 space-y-3">

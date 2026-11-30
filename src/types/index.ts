@@ -211,10 +211,12 @@ export interface TemporaryPhotos {
   fullBodyFrontUrl?: string;
   fullBodyBackUrl?: string;
   fullBodyAdditionalUrl?: string;
+  styleAvatarUrl?: string;
   portraitMediaId?: string;
   fullBodyFrontMediaId?: string;
   fullBodyBackMediaId?: string;
   fullBodyAdditionalMediaId?: string;
+  styleAvatarMediaId?: string;
 }
 
 export interface StyleCategoryItem {

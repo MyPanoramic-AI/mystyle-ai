@@ -71,6 +71,7 @@ import {
 } from '../ai/voiceSessions.js';
 import { createVoicePreview } from '../ai/voicePreview.js';
 import { createVoiceLookVisual } from '../ai/voiceVisual.js';
+import { bakeStyleAvatar } from '../ai/styleAvatar.js';
 import { tryOnOpinionForUser } from '../ai/tryOnOpinion.js';
 import { loadWhatsAppConfig } from '../whatsapp/whatsappConfig.js';
 import {
@@ -977,6 +978,20 @@ export function createApp(deps: AppDeps): express.Express {
 
   const aiConfig = deps.aiConfig ?? loadAiConfig();
   const voiceConfig = deps.voiceConfig ?? loadVoiceConfig();
+  app.post('/api/profile/style-avatar', route(async (req, res) => {
+    const session = requireUser(req);
+    const result = await bakeStyleAvatar({
+      db: deps.db,
+      userId: session.userId,
+      config: aiConfig,
+      mediaDir: deps.config.mediaDir,
+      mediaMaxBytes: deps.config.mediaMaxBytes,
+      retentionMs: deps.config.retentionMs,
+      fetchImpl: deps.aiFetch,
+      now: deps.now,
+    });
+    res.status(201).json(result);
+  }));
   const aiLimiter = new RateLimiter(aiConfig.messageRateLimit, aiConfig.messageRateWindowMs, deps.now);
   const stylist = {
     db: deps.db,

@@ -60,7 +60,7 @@ interface TryOnPlaceholderProps {
   onBuyTriedOn?: (context: ShopPreloadedContext) => void;
 }
 
-type PersonSlot = 'full_body_front' | 'full_body_back' | 'full_body_additional' | 'portrait';
+type PersonSlot = 'style_avatar' | 'full_body_front' | 'full_body_back' | 'full_body_additional' | 'portrait';
 type GarmentMode = 'existing' | 'shop' | 'upload';
 type Step = 'garment' | 'photo' | 'confirm' | 'progress' | 'result' | 'fittings';
 
@@ -125,6 +125,9 @@ const LAYER_META: { kind: LayerKind; title: string; hint: string; categories: Tr
 
 function personOptions(photos?: TemporaryPhotos): { slot: PersonSlot; mediaId: string; url: string; label: string }[] {
   const options: { slot: PersonSlot; mediaId: string; url: string; label: string }[] = [];
+  if (photos?.styleAvatarMediaId && photos.styleAvatarUrl) {
+    options.push({ slot: 'style_avatar', mediaId: photos.styleAvatarMediaId, url: photos.styleAvatarUrl, label: 'Styling avatar' });
+  }
   if (photos?.fullBodyFrontMediaId && photos.fullBodyFrontUrl) {
     options.push({ slot: 'full_body_front', mediaId: photos.fullBodyFrontMediaId, url: photos.fullBodyFrontUrl, label: 'Full-body front' });
   }
@@ -370,7 +373,9 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   onBuyTriedOn,
 }) => {
   const options = useMemo(() => personOptions(photos), [photos]);
-  const preferredPerson = options.find((item) => item.slot === 'full_body_front') || options[0];
+  const preferredPerson = options.find((item) => item.slot === 'style_avatar')
+    || options.find((item) => item.slot === 'full_body_front')
+    || options[0];
   const [personMediaId, setPersonMediaId] = useState<string | undefined>(preferredPerson?.mediaId);
   const [category, setCategory] = useState<TryOnCategory>(categoryFromText(preloadedGarment?.category));
   const [garmentMode, setGarmentMode] = useState<GarmentMode>(preloadedGarment ? 'shop' : 'existing');
@@ -414,7 +419,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   const garmentInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<number | null>(null);
 
-  const frontPerson = options.find((item) => item.slot === 'full_body_front')
+  const frontPerson = options.find((item) => item.slot === 'style_avatar')
+    || options.find((item) => item.slot === 'full_body_front')
     || options.find((item) => item.slot !== 'full_body_back' && item.slot !== 'full_body_additional');
   // Prefer dedicated back slot; fall back to older uploads that were stored as additional.
   const backPerson = options.find((item) => item.slot === 'full_body_back')
@@ -422,7 +428,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   const activePhoto = options.find((item) => item.mediaId === personMediaId)?.url || preferredPerson?.url;
   const selectedGarment = accountGarments.find((item) => item.id === selectedGarmentId);
   const generationMode = availability?.generationMode || 'unavailable';
-  const hasFullBody = Boolean(photos?.fullBodyFrontMediaId);
+  const hasFullBody = Boolean(photos?.styleAvatarMediaId || photos?.fullBodyFrontMediaId);
   const hasBackPhoto = Boolean(backPerson?.mediaId);
 
   useEffect(() => {

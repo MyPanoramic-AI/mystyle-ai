@@ -11,10 +11,12 @@ export function photosFromSlots(slots: ProfilePhotoSlots): TemporaryPhotos {
     fullBodyFrontMediaId: slots.fullBodyFrontMediaId ?? undefined,
     fullBodyBackMediaId: slots.fullBodyBackMediaId ?? undefined,
     fullBodyAdditionalMediaId: slots.fullBodyAdditionalMediaId ?? undefined,
+    styleAvatarMediaId: slots.styleAvatarMediaId ?? undefined,
     profilePhotoUrl: slots.portraitMediaId ? mediaDisplayUrl(slots.portraitMediaId) : undefined,
     fullBodyFrontUrl: slots.fullBodyFrontMediaId ? mediaDisplayUrl(slots.fullBodyFrontMediaId) : undefined,
     fullBodyBackUrl: slots.fullBodyBackMediaId ? mediaDisplayUrl(slots.fullBodyBackMediaId) : undefined,
     fullBodyAdditionalUrl: slots.fullBodyAdditionalMediaId ? mediaDisplayUrl(slots.fullBodyAdditionalMediaId) : undefined,
+    styleAvatarUrl: slots.styleAvatarMediaId ? mediaDisplayUrl(slots.styleAvatarMediaId) : undefined,
   };
 }
 

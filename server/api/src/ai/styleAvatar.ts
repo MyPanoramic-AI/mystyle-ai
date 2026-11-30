@@ -1,0 +1,234 @@
+/**
+ * Bake a reusable styling avatar from private profile photographs.
+ * Look visualizations and Fitting Room prefer this identity asset over raw slots.
+ */
+
+import { randomUUID } from 'node:crypto';
+import type { Sql } from '../db.js';
+import { ApiError, logEvent } from '../errors.js';
+import {
+  identityMediaIdsForLooks,
+  readProfilePhotoSlots,
+  type ProfilePhotoSlotIds,
+} from '../domain/profilePhotos.js';
+import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
+import { assertPurpose, deleteOwnedMedia, readOwnedMedia, saveMedia } from '../media/store.js';
+import type { AiConfig } from './aiConfig.js';
+import { generateLookImage } from './lookImage.js';
+import type { ProviderImagePart } from './mockProvider.js';
+
+const STYLE_AVATAR_PROMPT = [
+  'Create one photorealistic full-body standing identity photograph of the SAME adult customer shown in the reference photographs.',
+  'IDENTITY LOCK: preserve their exact face, skin tone, hairline, hair colour, body shape, height proportions, and distinguishing features.',
+  'Do not invent a fashion model or different person. Do not beautify into a different identity.',
+  'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
+  'Plain soft light-grey studio backdrop, even soft lighting, head-to-toe framing, arms relaxed at sides, facing camera.',
+  'No jewellery, no logos, no retailer watermarks, no text overlays, no fashion editorial styling, no outfit recommendation.',
+  'This image is a reusable styling avatar for later outfit try-ons — keep the figure clear and uncluttered.',
+].join(' ');
+
+export function canBakeStyleAvatar(slots: ProfilePhotoSlotIds): boolean {
+  return Boolean(slots.portraitMediaId && slots.fullBodyFrontMediaId);
+}
+
+/** Source photo IDs for the bake (max 3). Portrait + front required; back then 45° optional. */
+export function styleAvatarSourceIds(slots: ProfilePhotoSlotIds): string[] {
+  if (!canBakeStyleAvatar(slots)) return [];
+  const ids = [
+    slots.fullBodyFrontMediaId!,
+    slots.portraitMediaId!,
+    slots.fullBodyBackMediaId,
+    slots.fullBodyAdditionalMediaId,
+  ].filter((id): id is string => Boolean(id));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const id of ids) {
+    if (seen.has(id) || unique.length >= 3) continue;
+    seen.add(id);
+    unique.push(id);
+  }
+  return unique;
+}
+
+export function buildStyleAvatarPrompt(): string {
+  return STYLE_AVATAR_PROMPT;
+}
+
+export { identityMediaIdsForLooks };
+
+function stamp(now: number): string {
+  return new Date(now).toISOString();
+}
+
+function spent(db: Sql, userId?: string): number {
+  const row = userId
+    ? db.prepare(
+      `SELECT COALESCE(SUM(cost_usd), 0) AS spent FROM ai_usage
+       WHERE user_id = ? AND request_status = 'succeeded'
+         AND operation_type != 'stylist_voice_session'`,
+    ).get(userId) as { spent: number }
+    : db.prepare(
+      `SELECT COALESCE(SUM(cost_usd), 0) AS spent FROM ai_usage
+       WHERE request_status = 'succeeded'
+         AND operation_type != 'stylist_voice_session'`,
+    ).get() as { spent: number };
+  return Number(row?.spent ?? 0);
+}
+
+function recordUsage(
+  db: Sql,
+  userId: string,
+  operation: string,
+  draft: {
+    status: string;
+    provider: string;
+    model: string | null;
+    usage: { inputTokens: number | null; outputTokens: number | null; thoughtTokens: number | null };
+    costUsd: number | null;
+    costStatus: string;
+    durationMs?: number | null;
+  },
+  now: number,
+): void {
+  db.prepare(
+    `INSERT INTO ai_usage (id, user_id, conversation_id, operation_type, provider, model, input_tokens, output_tokens, cost_usd, cost_status, request_status, created_at, duration_ms)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    randomUUID(),
+    userId,
+    null,
+    operation,
+    draft.provider,
+    draft.model,
+    draft.usage.inputTokens,
+    draft.usage.outputTokens,
+    draft.costUsd,
+    draft.costStatus,
+    draft.status,
+    stamp(now),
+    draft.durationMs ?? null,
+  );
+  logEvent('stylist_usage', { provider: draft.provider, status: draft.status, costStatus: draft.costStatus });
+}
+
+export async function bakeStyleAvatar(options: {
+  db: Sql;
+  userId: string;
+  config: AiConfig;
+  mediaDir: string;
+  mediaMaxBytes: number;
+  retentionMs: number;
+  fetchImpl?: typeof fetch;
+  now: () => number;
+}): Promise<{
+  mediaId: string;
+  contentType: string;
+  byteSize: number;
+  previousMediaId: string | null;
+  photos: ProfilePhotoSlotIds;
+}> {
+  const { db, userId, config, mediaDir, mediaMaxBytes, retentionMs } = options;
+  const now = options.now();
+
+  if (!config.lookImageAllowLive || config.provider !== 'openai' || !config.apiKey) {
+    throw new ApiError('look_image_disabled', 'Style avatar generation is not enabled on this server.', 503);
+  }
+
+  const slots = readProfilePhotoSlots(db, userId);
+  if (!canBakeStyleAvatar(slots)) {
+    throw new ApiError(
+      'style_avatar_photos_required',
+      'Upload a portrait and a full-body front photograph before creating your styling avatar.',
+      400,
+    );
+  }
+
+  requireExternalPhotoConsentForVision(db, userId);
+
+  const lookCost = config.lookImageUsd;
+  if (spent(db) + lookCost > config.maxBudgetUsd) {
+    throw new ApiError('ai_budget_exhausted', 'The stylist image budget has been reached.', 429);
+  }
+  if (spent(db, userId) + lookCost > config.maxUserBudgetUsd) {
+    throw new ApiError('ai_budget_exhausted', 'Your stylist image budget has been reached.', 429);
+  }
+
+  const sourceIds = styleAvatarSourceIds(slots);
+  const references: ProviderImagePart[] = [];
+  for (const id of sourceIds) {
+    const owned = readOwnedMedia(db, mediaDir, userId, id);
+    references.push({ mimeType: owned.contentType, base64: owned.bytes.toString('base64') });
+  }
+
+  try {
+    const image = await generateLookImage({
+      config,
+      prompt: buildStyleAvatarPrompt(),
+      referenceImages: references,
+      fetchImpl: options.fetchImpl,
+      allowTextFallback: false,
+    });
+    assertPurpose('style_avatar');
+    const saved = saveMedia({
+      db,
+      mediaDir,
+      userId,
+      bytes: image.bytes,
+      purpose: 'style_avatar',
+      now,
+      maxBytes: mediaMaxBytes,
+      retentionMs,
+    });
+    const previousMediaId = slots.styleAvatarMediaId;
+    db.prepare(
+      `UPDATE customer_profiles SET style_avatar_media_id = ?, updated_at = ? WHERE user_id = ?`,
+    ).run(saved.id, stamp(now), userId);
+
+    if (previousMediaId && previousMediaId !== saved.id) {
+      try {
+        deleteOwnedMedia(db, mediaDir, userId, previousMediaId, now);
+      } catch {
+        // Best-effort cleanup of the previous avatar.
+      }
+    }
+
+    recordUsage(db, userId, 'style_avatar_bake', {
+      status: 'succeeded',
+      provider: 'openai',
+      model: image.model,
+      usage: {
+        inputTokens: image.usage.inputTokens,
+        outputTokens: image.usage.outputTokens,
+        thoughtTokens: null,
+      },
+      costUsd: lookCost,
+      costStatus: 'estimate',
+      durationMs: image.durationMs,
+    }, now);
+
+    return {
+      mediaId: saved.id,
+      contentType: saved.contentType,
+      byteSize: saved.byteSize,
+      previousMediaId,
+      photos: readProfilePhotoSlots(db, userId),
+    };
+  } catch (error) {
+    const code = error instanceof ApiError
+      ? error.code
+      : error instanceof Error && 'code' in error
+        ? String((error as { code?: string }).code)
+        : 'style_avatar_failed';
+    logEvent('style_avatar_bake_failed', { code }, 'warn');
+    recordUsage(db, userId, 'style_avatar_bake', {
+      status: 'failed',
+      provider: 'openai',
+      model: config.lookImageModel,
+      usage: { inputTokens: null, outputTokens: null, thoughtTokens: null },
+      costUsd: null,
+      costStatus: 'unpriced',
+    }, now);
+    if (error instanceof ApiError) throw error;
+    throw new ApiError('style_avatar_failed', 'Could not create your styling avatar. Try again shortly.', 502);
+  }
+}

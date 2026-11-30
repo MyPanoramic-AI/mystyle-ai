@@ -31,22 +31,27 @@ export function assertPhotoSlot(value: unknown): PhotoSlot {
   return value as PhotoSlot;
 }
 
-export function readProfilePhotoSlots(db: Sql, userId: string): {
+export type ProfilePhotoSlotIds = {
   portraitMediaId: string | null;
   fullBodyFrontMediaId: string | null;
   fullBodyBackMediaId: string | null;
   fullBodyAdditionalMediaId: string | null;
-} {
+  styleAvatarMediaId: string | null;
+};
+
+export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlotIds {
   const row = db.prepare(
     `SELECT portrait_media_id AS portraitMediaId, full_body_front_media_id AS fullBodyFrontMediaId,
       full_body_back_media_id AS fullBodyBackMediaId,
-      full_body_additional_media_id AS fullBodyAdditionalMediaId
+      full_body_additional_media_id AS fullBodyAdditionalMediaId,
+      style_avatar_media_id AS styleAvatarMediaId
      FROM customer_profiles WHERE user_id = ?`,
   ).get(userId) as {
     portraitMediaId: string | null;
     fullBodyFrontMediaId: string | null;
     fullBodyBackMediaId: string | null;
     fullBodyAdditionalMediaId: string | null;
+    styleAvatarMediaId: string | null;
   } | undefined;
   if (!row) throw new ApiError('not_found', 'Profile not found.', 404);
   return {
@@ -54,7 +59,16 @@ export function readProfilePhotoSlots(db: Sql, userId: string): {
     fullBodyFrontMediaId: row.fullBodyFrontMediaId ?? null,
     fullBodyBackMediaId: row.fullBodyBackMediaId ?? null,
     fullBodyAdditionalMediaId: row.fullBodyAdditionalMediaId ?? null,
+    styleAvatarMediaId: row.styleAvatarMediaId ?? null,
   };
+}
+
+/** Media IDs used as customer identity for look visualizations. Avatar wins when present. */
+export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
+  if (slots.styleAvatarMediaId) return [slots.styleAvatarMediaId];
+  return [slots.fullBodyFrontMediaId, slots.portraitMediaId, slots.fullBodyBackMediaId]
+    .filter((id): id is string => Boolean(id))
+    .slice(0, 2);
 }
 
 function slotMediaId(slots: ReturnType<typeof readProfilePhotoSlots>, slot: PhotoSlot): string | null {
