@@ -52,6 +52,8 @@ import { DEFAULT_NOTIFICATION_SETTINGS } from '../../data/membershipData';
 
 interface MembershipHubScreenProps {
   initialTab?: MembershipSubpageTab;
+  /** When opening Privacy, scroll/highlight this consent purpose. */
+  privacyFocusPurpose?: string | null;
   onBack: () => void;
   usesAccount?: boolean;
   onUnauthenticated?: () => void;
@@ -59,6 +61,7 @@ interface MembershipHubScreenProps {
 
 export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
   initialTab = 'membership',
+  privacyFocusPurpose = null,
   onBack,
   usesAccount = false,
   onUnauthenticated,
@@ -499,6 +502,7 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
           <PrivacyDataView
             settings={privacySettings}
             onSaveSettings={handleSavePrivacy}
+            focusPurpose={privacyFocusPurpose}
           />
         )}
 

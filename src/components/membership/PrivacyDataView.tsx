@@ -20,11 +20,14 @@ import {
 interface PrivacyDataViewProps {
   settings: PrivacySettings;
   onSaveSettings: (updated: PrivacySettings) => void;
+  /** Scroll to and highlight a specific server consent purpose (e.g. external_photo_ai). */
+  focusPurpose?: string | null;
 }
 
 export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
   settings,
   onSaveSettings,
+  focusPurpose = null,
 }) => {
   const [formData, setFormData] = useState<PrivacySettings>(settings);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -64,6 +67,15 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!focusPurpose) return undefined;
+    const timer = window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(`[data-consent-purpose="${focusPurpose}"]`);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [focusPurpose, consent]);
 
   const handleToggle = (key: keyof PrivacySettings, val: boolean | number) => {
     const updated = { ...formData, [key]: val };
@@ -217,18 +229,41 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           <p className="text-xs text-[#5C585E]">{photoAiNote}</p>
         </div>
 
+        {focusPurpose === 'external_photo_ai' ? (
+          <div className="rounded-2xl border border-[#9C6A61]/35 bg-[#FAF7F2] px-4 py-3 text-xs text-[#5C585E]">
+            <p className="font-semibold text-[#242326]">Grant photograph consent for the stylist</p>
+            <p className="mt-1 leading-relaxed">
+              Turn on <span className="font-semibold text-[#794E46]">External AI photograph consent</span> below.
+              That lets the stylist analyse a photo you attach. Private storage alone is not enough.
+            </p>
+          </div>
+        ) : null}
+
         <div className="divide-y divide-[#242326]/6">
           {[
+            { purpose: 'external_photo_ai', label: 'External AI photograph consent', detail: 'Required before the stylist or try-on can send photographs to an external AI provider for analysis. Separate from private storage.' },
+            { purpose: 'private_photo_storage', label: 'Private photograph storage', detail: 'Stores adult styling photographs privately for this account. Does not authorise FASHN, OpenAI, Gemini, or any external image AI.' },
             { purpose: 'ai_personalisation', label: 'Optional AI personalisation', detail: 'Allows the stylist to use saved style lists when personalisation is on. It does not start live model calls by itself.' },
             { purpose: 'marketing', label: 'Optional marketing communications', detail: 'Separate from styling. Defaults off.' },
-            { purpose: 'private_photo_storage', label: 'Private photograph storage', detail: 'Stores adult styling photographs privately for this account. Does not authorise FASHN, OpenAI, Gemini, or any external image AI.' },
-            { purpose: 'external_photo_ai', label: 'Optional external AI photograph processing', detail: 'Separate from private storage. When granted, photographs may be sent to the configured AI stylist or try-on provider for analysis.' },
             { purpose: 'browser_profile_import', label: 'Optional import of previous browser profile data', detail: 'Does not import demonstration family or child profiles.' },
-          ].map((item) => (
-            <div key={item.purpose} className="py-3.5 flex items-center justify-between gap-4">
+          ].map((item) => {
+            const focused = focusPurpose === item.purpose;
+            return (
+            <div
+              key={item.purpose}
+              data-consent-purpose={item.purpose}
+              className={`py-3.5 flex items-center justify-between gap-4 ${
+                focused ? 'rounded-2xl bg-[#FAF7F2] border border-[#9C6A61]/40 px-3 -mx-1 shadow-xs' : ''
+              }`}
+            >
               <div>
                 <span className="text-xs font-semibold text-[#242326] block">{item.label}</span>
                 <span className="text-[11px] text-[#5C585E] block">{item.detail}</span>
+                {focused && !granted(item.purpose) ? (
+                  <span className="mt-1.5 inline-block text-[10px] font-semibold uppercase tracking-wider text-[#9C6A61]">
+                    Toggle this switch to grant consent
+                  </span>
+                ) : null}
               </div>
               <label className="relative inline-flex items-center cursor-pointer shrink-0">
                 <input
@@ -242,7 +277,8 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#9C6A61]"></div>
               </label>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {consent && (

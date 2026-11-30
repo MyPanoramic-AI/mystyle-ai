@@ -85,6 +85,7 @@ export default function App({ account }: { account: ReadyAccount }) {
   const [wardrobeInitialTab, setWardrobeInitialTab] = useState<'pieces' | 'studio' | 'outfits' | 'planner' | 'gaps' | 'capsules'>('pieces');
   const [beautyInitialTab, setBeautyInitialTab] = useState<BeautyCategory | 'saved' | 'bag'>('complete-looks');
   const [membershipInitialTab, setMembershipInitialTab] = useState<MembershipSubpageTab>('membership');
+  const [membershipPrivacyFocus, setMembershipPrivacyFocus] = useState<string | null>(null);
 
   // Preloaded data passed across tabs
   const [tryOnPreloadedLook, setTryOnPreloadedLook] = useState<FashionLook | null>(null);
@@ -639,8 +640,9 @@ export default function App({ account }: { account: ReadyAccount }) {
   };
 
   // Membership Action: Open Membership, Credits & Settings Hub
-  const handleOpenMembership = (tab: MembershipSubpageTab = 'membership') => {
+  const handleOpenMembership = (tab: MembershipSubpageTab = 'membership', privacyFocusPurpose?: string | null) => {
     setMembershipInitialTab(tab);
+    setMembershipPrivacyFocus(tab === 'privacy' ? (privacyFocusPurpose ?? null) : null);
     setActiveSubpage('membership');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -787,10 +789,12 @@ export default function App({ account }: { account: ReadyAccount }) {
       {activeSubpage === 'membership' && (
         <MembershipHubScreen
           initialTab={membershipInitialTab}
+          privacyFocusPurpose={membershipPrivacyFocus}
           usesAccount={account.mode === 'account'}
           onUnauthenticated={() => account.requireSignIn()}
           onBack={() => {
             setActiveSubpage(null);
+            setMembershipPrivacyFocus(null);
             setCurrentTab('profile');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
@@ -844,7 +848,7 @@ export default function App({ account }: { account: ReadyAccount }) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenBeautyStudio={() => handleOpenBeauty('complete-looks')}
-          onOpenPrivacyConsent={() => handleOpenMembership('privacy')}
+          onOpenPrivacyConsent={() => handleOpenMembership('privacy', 'external_photo_ai')}
           connection={account.stylist ? {
             aiConsent: account.aiConsent,
             onEnableConsent: () => account.setAiConsent(true),
