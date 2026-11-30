@@ -15,6 +15,7 @@ import {
   TemporaryPhotos,
   FitPreference,
   ExperimentationLevel,
+  DressPreference,
   BudgetTier,
 } from '../../types';
 import { Modal } from '../common/Modal';
@@ -22,6 +23,7 @@ import { Button } from '../common/Button';
 import { ShoePreferencesFields } from '../common/ShoePreferencesFields';
 import { StylistPersonaFields } from '../common/StylistPersonaFields';
 import { DEFAULT_SHOE_PREFERENCES } from '../../data/shoePreferences';
+import { DRESS_PREFERENCE_OPTIONS, DEFAULT_DRESS_PREFERENCE } from '../../data/dressPreferences';
 import { DEFAULT_STYLIST_PERSONA } from '../../data/stylistPersona';
 import {
   STYLE_CATEGORIES,
@@ -483,6 +485,33 @@ export const EditSectionModal: React.FC<EditSectionModalProps> = ({
                 <option value="fitted">Fitted</option>
                 <option value="no-preference">No Preference</option>
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#242326] uppercase mb-1">
+                Dresses &amp; skirts
+              </label>
+              <p className="text-[11px] text-[#5C585E] mb-2 leading-relaxed">
+                Some women prefer trousers and separates. Tell Lizanne what to recommend.
+              </p>
+              <select
+                value={colours.dressPreference ?? DEFAULT_DRESS_PREFERENCE}
+                onChange={(e) =>
+                  setColours({ ...colours, dressPreference: e.target.value as DressPreference })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#242326]/15 text-sm"
+              >
+                {DRESS_PREFERENCE_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-[11px] text-[#866a40] leading-relaxed">
+                {DRESS_PREFERENCE_OPTIONS.find(
+                  (option) => option.id === (colours.dressPreference ?? DEFAULT_DRESS_PREFERENCE),
+                )?.hint}
+              </p>
             </div>
           </div>
         )}

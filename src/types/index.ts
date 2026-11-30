@@ -178,11 +178,20 @@ export interface StylistPersona {
 export type FitPreference = 'relaxed' | 'regular' | 'fitted' | 'no-preference';
 export type ExperimentationLevel = 'classic' | 'balanced' | 'adventurous' | 'no-preference';
 
+/** How open someone is to dresses and skirts in recommendations. */
+export type DressPreference =
+  | 'avoid-dresses-skirts'
+  | 'skirts-ok-no-dresses'
+  | 'sometimes'
+  | 'happy-with-dresses'
+  | 'no-preference';
+
 export interface ColourPreferences {
   favoriteColors: string[];
   avoidColors: string[];
   fitPreference: FitPreference;
   experimentation: ExperimentationLevel;
+  dressPreference: DressPreference;
 }
 
 export type BudgetTier = 'under-300' | '300-600' | '600-1000' | '1000-2000' | '2000-plus' | 'flexible';

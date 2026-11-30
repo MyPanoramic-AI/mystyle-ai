@@ -44,6 +44,7 @@ import { photosFromSlots } from '../../services/profilePhotosClient';
 import { fromApiProfile } from '../../services/profileContract';
 import { serverCodeToCataloguePlan } from '../../services/membershipPlanMap';
 import type { UserMembership } from '../../types/membership';
+import { dressPreferenceLabel } from '../../data/dressPreferences';
 import { formatHeight, formatWeight } from '../../utils/measurements';
 import { estimateSilhouetteFromCm, SILHOUETTE_OPTIONS } from '../../utils/silhouette';
 import { estimateSilhouetteFromPhotoUrls } from '../../utils/silhouetteFromPhoto';
@@ -872,6 +873,13 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 <span className="text-[#5C585E]">Experimentation:</span>
                 <span className="font-medium text-[#242326] capitalize">
                   {profile.colours.experimentation}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#5C585E] shrink-0">Dresses &amp; skirts:</span>
+                <span className="font-medium text-[#242326] text-right">
+                  {dressPreferenceLabel(profile.colours.dressPreference)}
                 </span>
               </div>
             </div>

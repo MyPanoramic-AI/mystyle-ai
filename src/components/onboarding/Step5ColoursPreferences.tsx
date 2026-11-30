@@ -5,8 +5,9 @@
 
 import React, { useState } from 'react';
 import { onboardingStepLabel } from './onboardingSteps';
-import { ColourPreferences, FitPreference, ExperimentationLevel } from '../../types';
+import { ColourPreferences, FitPreference, ExperimentationLevel, DressPreference } from '../../types';
 import { SWATCH_COLORS, AVOID_COLORS_LIST } from '../../data/mockData';
+import { DRESS_PREFERENCE_OPTIONS, DEFAULT_DRESS_PREFERENCE } from '../../data/dressPreferences';
 import { Button } from '../common/Button';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 
@@ -41,6 +42,9 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
   const [avoidColors, setAvoidColors] = useState<string[]>(initialData.avoidColors || []);
   const [fitPreference, setFitPreference] = useState<FitPreference>(initialData.fitPreference || 'regular');
   const [experimentation, setExperimentation] = useState<ExperimentationLevel>(initialData.experimentation || 'balanced');
+  const [dressPreference, setDressPreference] = useState<DressPreference>(
+    initialData.dressPreference || DEFAULT_DRESS_PREFERENCE,
+  );
 
   const toggleFavoriteColor = (colorName: string) => {
     setFavoriteColors((prev) =>
@@ -65,6 +69,7 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
       avoidColors,
       fitPreference,
       experimentation,
+      dressPreference,
     });
   };
 
@@ -196,6 +201,33 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
                 >
                   <span className="text-xs font-semibold text-[#242326] block">{opt.label}</span>
                   <span className="text-[11px] text-[#5C585E] leading-tight block mt-0.5">{opt.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Dresses & skirts */}
+          <div>
+            <label className="block text-xs font-semibold text-[#242326] uppercase tracking-wider mb-2">
+              Dresses &amp; skirts
+            </label>
+            <p className="text-[11px] text-[#5C585E] mb-2 leading-relaxed">
+              Prefer trousers and separates? Choose how often dresses or skirts should appear.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {DRESS_PREFERENCE_OPTIONS.map((opt) => (
+                <button
+                  type="button"
+                  key={opt.id}
+                  onClick={() => setDressPreference(opt.id)}
+                  className={`p-3 rounded-2xl border text-left cursor-pointer transition-all ${
+                    dressPreference === opt.id
+                      ? 'border-[#9C6A61] bg-[#E5CDBE]/15 text-[#242326]'
+                      : 'border-[#242326]/10 bg-white text-[#5C585E] hover:border-[#242326]/20'
+                  }`}
+                >
+                  <span className="text-xs font-semibold text-[#242326] block">{opt.label}</span>
+                  <span className="text-[11px] text-[#5C585E] leading-tight block mt-0.5">{opt.hint}</span>
                 </button>
               ))}
             </div>

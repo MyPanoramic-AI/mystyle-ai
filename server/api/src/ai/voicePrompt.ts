@@ -51,6 +51,9 @@ export function buildVoiceLiveInstructions(
     if (profileContext.budgetTier) profileBits.push(`Budget tier note: ${profileContext.budgetTier}.`);
     if (profileContext.retailers.length) profileBits.push(`Favourite shops: ${profileContext.retailers.slice(0, 4).join(', ')}.`);
     if (profileContext.stylingSilhouette) profileBits.push(`Silhouette preference: ${profileContext.stylingSilhouette}.`);
+    if (profileContext.dressPreference && profileContext.dressPreference !== 'no-preference') {
+      profileBits.push(`Dress and skirt preference: ${profileContext.dressPreference}. Honour this strictly when suggesting outfits.`);
+    }
   }
 
   return [

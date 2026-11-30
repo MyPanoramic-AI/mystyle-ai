@@ -39,6 +39,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
     avoidColors: ['Neon Yellow', 'Bright Lime'],
     fitPreference: 'regular',
     experimentation: 'balanced',
+    dressPreference: 'no-preference',
   },
   shopping: {
     itemBudget: '600-1000',

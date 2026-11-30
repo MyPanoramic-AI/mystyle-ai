@@ -177,6 +177,8 @@ export async function createVoiceSession(opts: {
           wardrobePieces: labels.wardrobePieces,
           capsulePieces: labels.capsulePieces,
           stylingSilhouette: null,
+          dressPreference: null,
+          fitPreference: null,
           heightCm: null,
           weightKg: null,
           sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },

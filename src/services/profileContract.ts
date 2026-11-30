@@ -1,5 +1,6 @@
 import {
   BudgetTier,
+  DressPreference,
   ExperimentationLevel,
   FitPreference,
   PreferredShoeStyleId,
@@ -10,6 +11,7 @@ import {
   UserProfile,
 } from '../types';
 import { DEFAULT_SHOE_PREFERENCES } from '../data/shoePreferences';
+import { DEFAULT_DRESS_PREFERENCE } from '../data/dressPreferences';
 import {
   asStylistAgeVibe,
   asStylistAnswerLength,
@@ -23,6 +25,13 @@ import {
 const BUDGETS = new Set<BudgetTier>(['under-300', '300-600', '600-1000', '1000-2000', '2000-plus', 'flexible']);
 const FITS = new Set<FitPreference>(['relaxed', 'regular', 'fitted', 'no-preference']);
 const EXPERIMENTS = new Set<ExperimentationLevel>(['classic', 'balanced', 'adventurous', 'no-preference']);
+const DRESS_PREFS = new Set<DressPreference>([
+  'avoid-dresses-skirts',
+  'skirts-ok-no-dresses',
+  'sometimes',
+  'happy-with-dresses',
+  'no-preference',
+]);
 const HEEL_COMFORT = new Set<ShoeHeelComfort>([
   'cannot-wear-heels',
   'low-heels-only',
@@ -95,7 +104,13 @@ export function emptyAccountProfile(): UserProfile {
     personal: { firstName: '', country: 'South Africa', currency: 'ZAR (R)' },
     sizes: { topsSize: '', bottomsSize: '', dressSize: '', shoeSize: '' },
     styles: [],
-    colours: { favoriteColors: [], avoidColors: [], fitPreference: 'no-preference', experimentation: 'no-preference' },
+    colours: {
+      favoriteColors: [],
+      avoidColors: [],
+      fitPreference: 'no-preference',
+      experimentation: 'no-preference',
+      dressPreference: DEFAULT_DRESS_PREFERENCE,
+    },
     shopping: { itemBudget: 'flexible', priorities: [], favoriteRetailers: [] },
     shoePreferences: { ...DEFAULT_SHOE_PREFERENCES },
     stylistPersona: { ...DEFAULT_STYLIST_PERSONA },
@@ -114,6 +129,12 @@ function asFit(value: unknown): FitPreference {
 
 function asExperiment(value: unknown): ExperimentationLevel {
   return typeof value === 'string' && EXPERIMENTS.has(value as ExperimentationLevel) ? value as ExperimentationLevel : 'no-preference';
+}
+
+function asDressPreference(value: unknown): DressPreference {
+  return typeof value === 'string' && DRESS_PREFS.has(value as DressPreference)
+    ? value as DressPreference
+    : DEFAULT_DRESS_PREFERENCE;
 }
 
 function asHeelComfort(value: unknown): ShoeHeelComfort {
@@ -206,6 +227,7 @@ export function fromApiProfile(body: Record<string, unknown>): UserProfile {
       avoidColors: textList(body.avoidColours),
       fitPreference: asFit(body.fitPreference),
       experimentation: asExperiment(body.experimentation),
+      dressPreference: asDressPreference(body.dressPreference),
     },
     shopping: {
       itemBudget: asBudget(body.budgetTier),
@@ -246,6 +268,7 @@ export function toApiProfile(profile: UserProfile): Record<string, unknown> {
     interests: profile.styles,
     fitPreference: profile.colours.fitPreference,
     experimentation: profile.colours.experimentation,
+    dressPreference: profile.colours.dressPreference ?? DEFAULT_DRESS_PREFERENCE,
     country: profile.personal.country,
     currency: profile.personal.currency,
     shoppingPriorities: profile.shopping.priorities,

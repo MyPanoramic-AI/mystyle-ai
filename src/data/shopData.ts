@@ -1978,6 +1978,13 @@ export function productConflictsWithProfile(product: Product, profile?: UserProf
     if (shoePrefs?.heelComfort === 'block-heels-ok' && looksHighHeel && !looksBlockHeel) return true;
   }
 
+  const dressPref = profile.colours?.dressPreference;
+  const name = `${product.name} ${product.category}`.toLowerCase();
+  const looksDress = product.category === 'Dresses' || /\bdress\b|\bjumpsuit\b|\bonesie\b/.test(name);
+  const looksSkirt = /\bskirt\b|\bskort\b/.test(name);
+  if (dressPref === 'avoid-dresses-skirts' && (looksDress || looksSkirt)) return true;
+  if (dressPref === 'skirts-ok-no-dresses' && looksDress) return true;
+
   return false;
 }
 
