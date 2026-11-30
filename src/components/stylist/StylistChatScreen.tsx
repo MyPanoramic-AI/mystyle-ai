@@ -957,8 +957,8 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         ref={chatScrollRef}
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-4 sm:px-6 lg:px-8"
       >
-        <div className="max-w-5xl w-full mx-auto min-h-full flex flex-col justify-end py-5 sm:py-6">
-          <div className="space-y-5 sm:space-y-6">
+        <div className="max-w-3xl w-full mx-auto min-h-full flex flex-col justify-end py-3 sm:py-4">
+          <div className="space-y-3.5 sm:space-y-4">
             {/* Session Intro Kicker */}
             <div className="text-center">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9C6A61] px-3 py-1 rounded-full bg-white/80 border border-[#242326]/8 inline-flex items-center gap-1.5 shadow-xs">
@@ -1097,7 +1097,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
       ) : (
         <div className="shrink-0 border-t border-[#242326]/10 bg-white/95 backdrop-blur-md shadow-[0_-8px_28px_rgba(36,35,38,0.06)]">
           {connection && !localDemo && (
-            <div className="px-4 sm:px-6 lg:px-8 pt-3 max-w-5xl w-full mx-auto flex flex-wrap items-center gap-2">
+            <div className="px-4 sm:px-6 lg:px-8 pt-2 max-w-3xl w-full mx-auto flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={!serverReady || isTyping || voice.isActive}

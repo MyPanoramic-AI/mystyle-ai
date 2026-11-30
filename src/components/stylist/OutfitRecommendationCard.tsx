@@ -50,9 +50,9 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
   const displayedPieces = showAllPieces ? outfit.pieces : outfit.pieces.slice(0, 2);
 
   return (
-    <div className="rounded-2xl border border-[#242326]/10 bg-white overflow-hidden shadow-sm my-1 w-full max-w-2xl lg:max-w-3xl transition-all duration-200 hover:shadow-md">
-      {/* Visual Image Header */}
-      <div className="relative aspect-[2/1] sm:aspect-[16/7] bg-[#242326]/5 overflow-hidden">
+    <div className="rounded-2xl border border-[#242326]/10 bg-white overflow-hidden shadow-sm my-1 w-full max-w-xl lg:max-w-2xl transition-all duration-200 hover:shadow-md">
+      {/* Visual Image Header — capped so chat stays readable on short viewports */}
+      <div className="relative aspect-[2.4/1] max-h-[9.5rem] sm:max-h-[11rem] bg-[#242326]/5 overflow-hidden">
         <ImageWithFallback
           src={outfit.imageUrl}
           alt={outfit.title}
@@ -61,12 +61,12 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
         />
 
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-between p-4 sm:p-5 text-white">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-between p-3 sm:p-4 text-white">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
+            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
               {outfit.occasion}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#1B382B]/80 backdrop-blur-md text-[#E5CDBE] border border-[#E5CDBE]/30">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1B382B]/80 backdrop-blur-md text-[#E5CDBE] border border-[#E5CDBE]/30">
               <Sparkles className="w-3 h-3 text-[#B49361]" /> {
                 (outfit.ownedPieceCount ?? 0) > 0 && outfit.conceptOnly
                   ? 'From your wardrobe'
@@ -80,10 +80,10 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
           </div>
 
           <div>
-            <span className="text-xs text-[#E5CDBE] font-medium tracking-wide">
+            <span className="text-[11px] text-[#E5CDBE] font-medium tracking-wide">
               {outfit.aesthetic}
             </span>
-            <h4 className="font-serif text-xl sm:text-2xl font-semibold text-white drop-shadow-xs">
+            <h4 className="font-serif text-base sm:text-lg font-semibold text-white drop-shadow-xs leading-snug">
               {outfit.title}
             </h4>
           </div>
@@ -91,9 +91,9 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
       </div>
 
       {/* Card Content */}
-      <div className="p-4 sm:p-5 space-y-4">
+      <div className="p-3 sm:p-4 space-y-3">
         {/* Stylist Rationale */}
-        <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#242326]/5 text-xs sm:text-[13px] text-[#5C585E] space-y-1">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#242326]/5 text-xs text-[#5C585E] space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#9C6A61] block">
             Why this works
           </span>
@@ -196,9 +196,9 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#242326]/10">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#242326]/10">
           {!onGenerateLook ? (
-            <span className="flex-1 min-w-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-11 rounded-xl bg-[#F6F2EC] text-[#5C585E] text-xs font-semibold border border-[#242326]/10">
+            <span className="flex-1 min-w-[8.5rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-9 rounded-xl bg-[#F6F2EC] text-[#5C585E] text-xs font-semibold border border-[#242326]/10">
               <Camera className="w-3.5 h-3.5" />
               <span>Look preview unavailable</span>
             </span>
@@ -216,7 +216,7 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
                   }
                 })();
               }}
-              className="flex-1 min-w-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-11 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] disabled:opacity-60 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="flex-1 min-w-[8.5rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-9 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] disabled:opacity-60 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               data-testid="stylist-generate-look"
               title="Ask the stylist to generate a look visualization of this outfit"
             >
@@ -226,7 +226,7 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
           )}
 
           {(outfit.ownedPieceCount ?? 0) > 0 && outfit.conceptOnly ? (
-            <span className="flex-1 min-w-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-11 rounded-xl bg-[#F6F2EC] text-[#5C585E] text-xs font-semibold border border-[#242326]/10">
+            <span className="flex-1 min-w-[8.5rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-9 rounded-xl bg-[#F6F2EC] text-[#5C585E] text-xs font-semibold border border-[#242326]/10">
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Owned — nothing to buy</span>
             </span>
@@ -234,7 +234,7 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
             <button
               type="button"
               onClick={() => (onShopNow ? onShopNow(outfit) : onNavigateToShop())}
-              className="flex-1 min-w-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-11 rounded-xl bg-[#242326] hover:bg-black text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="flex-1 min-w-[8.5rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-9 rounded-xl bg-[#242326] hover:bg-black text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               data-testid="stylist-shop-now"
             >
               <ShoppingBag className="w-3.5 h-3.5" />

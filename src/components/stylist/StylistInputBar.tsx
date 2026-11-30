@@ -127,7 +127,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
           : 'bg-white/95 backdrop-blur-md border-t border-[#242326]/10 p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] lg:pb-4'
       }`}
     >
-      <div className="max-w-5xl mx-auto space-y-2.5">
+      <div className="max-w-3xl mx-auto space-y-2.5">
         {/* Quick Suggestion Chips Carousel */}
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
           <span className="text-[11px] font-semibold tracking-wide text-[#794E46] shrink-0">

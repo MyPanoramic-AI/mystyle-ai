@@ -105,7 +105,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
       )}
 
       {/* Message Content Container */}
-      <div className={`max-w-[min(100%,24rem)] sm:max-w-[82%] w-full space-y-2 ${isStylist ? 'text-left' : 'text-right'}`}>
+      <div className={`max-w-[min(100%,22rem)] sm:max-w-[min(100%,36rem)] w-full space-y-2 ${isStylist ? 'text-left' : 'text-right'}`}>
         {/* Name and time */}
         <div className={`flex items-center gap-2 text-[11px] text-[#5C585E] ${isStylist ? 'justify-start' : 'justify-end'}`}>
           <span className="font-semibold text-[#242326]">
@@ -203,8 +203,8 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
         {/* Generated look visualization (hair, accessories, styled finish) */}
         {isStylist && message.lookImageUrl && (
-          <div className="rounded-2xl overflow-hidden border border-[#242326]/10 shadow-xs bg-white max-w-md">
-            <div className="aspect-3/4 bg-[#FAF7F2] relative flex items-center justify-center">
+          <div className="rounded-2xl overflow-hidden border border-[#242326]/10 shadow-xs bg-white max-w-xs sm:max-w-sm">
+            <div className="aspect-[4/5] max-h-[14rem] sm:max-h-[16rem] bg-[#FAF7F2] relative flex items-center justify-center">
               <ImageWithFallback
                 src={message.lookImageUrl}
                 alt="Generated look"
