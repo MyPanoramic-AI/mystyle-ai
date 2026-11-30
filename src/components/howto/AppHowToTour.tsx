@@ -148,17 +148,6 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
         />
       ) : null}
 
-      <button
-        type="button"
-        onClick={onSkip}
-        className="pointer-events-auto absolute right-3 sm:right-4 z-[90] inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-white/95 border border-[#242326]/12 text-xs font-semibold text-[#242326] shadow-md hover:bg-white cursor-pointer"
-        style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
-        aria-label="Skip how to tour"
-      >
-        <X className="w-3.5 h-3.5" />
-        Skip
-      </button>
-
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90] px-3 sm:px-0">
         <div
           role="dialog"
@@ -183,10 +172,10 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
               <button
                 type="button"
                 onClick={onSkip}
-                className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#5C585E] hover:text-[#242326] hover:bg-[#242326]/5 cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-xl bg-white border border-[#242326]/12 text-xs font-semibold text-[#242326] shadow-sm hover:bg-[#FAF7F2] cursor-pointer"
                 aria-label="Skip how to tour"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3.5 h-3.5" />
                 Skip
               </button>
             </div>
