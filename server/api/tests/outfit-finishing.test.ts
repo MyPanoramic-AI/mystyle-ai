@@ -136,6 +136,9 @@ test('synthesizeFinishingReply rebuilds option 1 with sneakers', () => {
   assert.ok(recovered!.outfitComponents.some((piece) => piece.name === 'Coral knit'));
   assert.ok(recovered!.outfitComponents.some((piece) => piece.category === 'shoes'));
   assert.equal(recovered?.outfitOptions.length, 3);
+  assert.equal(recovered?.lookVisualIntent, true);
+  assert.match(recovered?.lookVisualPrompt ?? '', /Coral knit/i);
+  assert.match(recovered?.lookVisualPrompt ?? '', /sneaker|complete outfit/i);
 });
 
 test('mergeFinishingIntoPriorOutfit leaves complete outfits alone', () => {

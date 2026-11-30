@@ -65,6 +65,17 @@ export function synthesizeFinishingReply(
   }));
   const primary = outfitOptions[0]!;
   const label = /\b(sneakers?|trainers?)\b/i.test(userText) ? 'sneakers' : 'finishing pieces';
+  const outfitList = primary.components
+    .map((piece) => [piece.colour, piece.name].filter(Boolean).join(' ').trim())
+    .filter(Boolean)
+    .join('; ');
+  const lookVisualPrompt = [
+    'Full-body look of the customer wearing this complete outfit:',
+    outfitList,
+    'Keep their face and body from profile photos.',
+    'Replace any plain avatar base-layer tee/trousers with these garments.',
+    'Shoes must be on both feet — never a shoe-only product shot.',
+  ].join(' ').slice(0, 700);
   return {
     responseText: `Keeping your chosen look and adding ${label}. Option 1, 2, and 3 keep the same garments — only the finish changes.`,
     recommendationType: 'style_suggestion',
@@ -78,12 +89,12 @@ export function synthesizeFinishingReply(
     accessories: [],
     budgetGuidance: null,
     occasion: prior.occasion ?? 'Finishing your look',
-    followUpQuestions: ['Show me jewellery ideas too.', 'Visualize this finished look.'],
+    followUpQuestions: ['Show me jewellery ideas too.', 'Show me a different sneaker colour.'],
     shoppingSearchIntent: `${label} ${variants.map((piece) => piece.name).join(' ')}`.slice(0, 160),
     tryOnIntent: false,
     savedLookIntent: false,
-    lookVisualIntent: false,
-    lookVisualPrompt: null,
+    lookVisualIntent: true,
+    lookVisualPrompt,
     generatedMediaId: null,
   };
 }

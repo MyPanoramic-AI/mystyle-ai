@@ -22,6 +22,8 @@ test('isAdditiveLookEdit detects shoe and accessory additions', () => {
   assert.equal(isAdditiveLookEdit('add red slippers please'), true);
   assert.equal(isAdditiveLookEdit('Can you pair it with gold hoops?'), true);
   assert.equal(isAdditiveLookEdit('Finish with nude pumps'), true);
+  assert.equal(isAdditiveLookEdit('Give me option 1 but with sneakers'), true);
+  assert.equal(isAdditiveLookEdit('option 3 with white trainers'), true);
   assert.equal(isAdditiveLookEdit('Show me a romantic picnic look in a floral midi'), false);
   assert.equal(isAdditiveLookEdit('add three more outfit ideas'), false);
 });

@@ -319,35 +319,56 @@ function loadProfileReferenceImages(runtime: StylistRuntime, userId: string): Pr
   }
 }
 
-function outfitContextFromRecommendation(parsed: Record<string, unknown>, content?: string): string | null {
+function pushComponentBits(bits: string[], piece: unknown): void {
+  if (!piece || typeof piece !== 'object') return;
+  const row = piece as { name?: unknown; colour?: unknown; category?: unknown };
+  const name = typeof row.name === 'string' ? row.name.trim() : '';
+  if (!name) return;
+  const colour = typeof row.colour === 'string' ? row.colour.trim() : '';
+  const category = typeof row.category === 'string' ? row.category.trim() : '';
+  bits.push([colour, name, category ? `(${category})` : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim());
+}
+
+/** Build a garment list for look-image prompts from recommendation JSON or a live reply. */
+export function outfitContextFromRecommendation(parsed: Record<string, unknown>, content?: string): string | null {
   const bits: string[] = [];
   const title = typeof parsed.outfitTitle === 'string' ? parsed.outfitTitle.trim() : '';
   if (title) bits.push(title);
-  const prompt = typeof parsed.lookVisualPrompt === 'string' ? parsed.lookVisualPrompt.trim() : '';
-  if (prompt) bits.push(prompt);
   const components = Array.isArray(parsed.outfitComponents) ? parsed.outfitComponents : [];
-  for (const piece of components.slice(0, 6)) {
-    if (piece && typeof piece === 'object' && typeof (piece as { name?: unknown }).name === 'string') {
-      const name = (piece as { name: string }).name.trim();
-      if (name) bits.push(name);
-    }
-  }
+  for (const piece of components.slice(0, 8)) pushComponentBits(bits, piece);
   const options = Array.isArray(parsed.outfitOptions) ? parsed.outfitOptions : [];
-  for (const option of options.slice(0, 1)) {
-    if (option && typeof option === 'object') {
-      const optionTitle = typeof (option as { title?: unknown }).title === 'string' ? (option as { title: string }).title.trim() : '';
+  // Prefer option 1 components when top-level components were empty (common for multi-option replies).
+  if (components.length === 0) {
+    for (const option of options.slice(0, 1)) {
+      if (!option || typeof option !== 'object') continue;
+      const record = option as { title?: unknown; components?: unknown; pieces?: unknown };
+      const optionTitle = typeof record.title === 'string' ? record.title.trim() : '';
       if (optionTitle) bits.push(optionTitle);
-      const optionPieces = Array.isArray((option as { pieces?: unknown }).pieces) ? (option as { pieces: unknown[] }).pieces : [];
-      for (const piece of optionPieces.slice(0, 4)) {
-        if (piece && typeof piece === 'object' && typeof (piece as { name?: unknown }).name === 'string') {
-          const name = (piece as { name: string }).name.trim();
-          if (name) bits.push(name);
-        }
-      }
+      const optionPieces = Array.isArray(record.components)
+        ? record.components
+        : (Array.isArray(record.pieces) ? record.pieces : []);
+      for (const piece of optionPieces.slice(0, 8)) pushComponentBits(bits, piece);
     }
   }
   if (!bits.length && content) bits.push(content.replace(/\s+/g, ' ').trim().slice(0, 220));
-  return bits.length ? bits.join('; ').slice(0, 400) : null;
+  return bits.length ? bits.join('; ').slice(0, 500) : null;
+}
+
+function outfitContextFromReply(reply: StylistReply): string | null {
+  return outfitContextFromRecommendation(reply as unknown as Record<string, unknown>);
+}
+
+function buildFinishingLookPrompt(userText: string, outfitContext: string | null): string {
+  if (outfitContext) {
+    return [
+      'Full-body photograph of the customer wearing this COMPLETE outfit together:',
+      outfitContext,
+      `Finishing request: ${userText.trim()}`,
+      'Every listed garment must stay visible. Shoes/sneakers must be worn on both feet.',
+      'Do not show footwear alone, and do not replace the outfit with a plain tee or base layer from a reference avatar.',
+    ].join(' ');
+  }
+  return `Keep the same full-body outfit already shown. Only change: ${userText.trim()}. Place any shoes on both feet.`;
 }
 
 /** Most recent generated look in this chat — used so follow-ups edit that image instead of inventing a new scene. */
@@ -409,11 +430,17 @@ async function maybeAttachLookImage(
   const references = composed.references;
   const hasPriorLook = composed.hasPriorLook;
   const hasCustomerPhoto = composed.hasCustomerPhoto;
-  let outfitContext: string | null = priorLook?.outfitContext ?? null;
+  // Prefer the CURRENT reply's full outfit (includes newly added sneakers) over a stale prior look brief.
+  const replyOutfit = outfitContextFromReply(reply);
+  const priorContext = priorLook?.outfitContext ?? null;
+  const outfitContext = replyOutfit || priorContext;
+
+  const finishingAsk = isFinishingFollowUp(userText)
+    || isAdditiveLookEdit(`${userText} ${reply.lookVisualPrompt ?? ''}`);
 
   if (!shouldAttachLookImage({
     userText,
-    modelIntent: reply.lookVisualIntent,
+    modelIntent: reply.lookVisualIntent || (finishingAsk && Boolean(outfitContext)),
     hasPriorLook,
   })) {
     return reply;
@@ -423,17 +450,14 @@ async function maybeAttachLookImage(
   if (spent(runtime.db) + lookCost > runtime.config.maxBudgetUsd) return reply;
   if (spent(runtime.db, userId) + lookCost > runtime.config.maxUserBudgetUsd) return reply;
 
-  if (!outfitContext) {
-    outfitContext = outfitContextFromRecommendation(reply as unknown as Record<string, unknown>);
-  }
-
   try {
     if (references.length) requireExternalPhotoConsentForVision(runtime.db, userId);
-    const additive = isAdditiveLookEdit(`${userText} ${reply.lookVisualPrompt ?? ''} ${outfitContext ?? ''}`);
     const modelPrompt = reply.lookVisualPrompt
-      || (additive
-        ? `Keep the same full-body outfit already shown. Only change: ${userText.trim()}. Place any shoes on both feet.`
-        : null);
+      || (finishingAsk || isAdditiveLookEdit(`${userText} ${outfitContext ?? ''}`)
+        ? buildFinishingLookPrompt(userText, outfitContext)
+        : (outfitContext
+          ? `Full-body look of the customer wearing: ${outfitContext}. Keep their face and body from the reference photos.`
+          : null));
     const prompt = buildLookVisualPrompt({
       userText,
       modelPrompt,

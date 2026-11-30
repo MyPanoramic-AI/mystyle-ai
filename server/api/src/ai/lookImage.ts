@@ -38,7 +38,9 @@ export function isAdditiveLookEdit(text: string): boolean {
     if (new RegExp(String.raw`\b(?:${FINISHING_ITEM})\b`).test(value)) return true;
     if (/\b(accessories|jewellery|jewelry|makeup|hair|waves|bun)\b/.test(value)) return true;
   }
-  if (new RegExp(String.raw`\b(?:with|wearing|in)\b.{0,28}\b(?:${FINISHING_ITEM})\b`).test(value)) return true;
+  // “option 1 but with sneakers” / “give me that look with trainers”
+  if (new RegExp(String.raw`\b(?:with|wearing|in|but with)\b.{0,40}\b(?:${FINISHING_ITEM})\b`).test(value)) return true;
+  if (new RegExp(String.raw`\b(?:${FINISHING_ITEM})\b.{0,24}\b(?:instead|please|on)\b`).test(value)) return true;
   if (/\bpair(?:ed)?\b.{0,24}\b(with|to)\b/.test(value)) return true;
   if (new RegExp(String.raw`\bchange (?:the )?(?:${FINISHING_ITEM})\b`).test(value)) return true;
   if (/\bnude pumps?\b/.test(value)) return true;
@@ -60,6 +62,8 @@ const LOOK_COMPOSITION_RULES = [
   'OUTPUT REQUIREMENT: one complete full-body fashion photograph of a person standing head-to-toe in an outfit.',
   'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, or redesigning the whole look into a single item.',
   'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other garment, colour, and silhouette unchanged.',
+  'When a complete garment list is provided, dress the person in ALL of those pieces together — tops, bottoms/dress, outerwear, and shoes — not footwear alone.',
+  'If a reference identity/avatar wears a plain tee or neutral base layer, REPLACE that base layer with the listed outfit; keep only face and body identity from the reference.',
   'Place additions correctly on the person: shoes laced/worn on both feet, bag held or worn, jewellery on ears/neck/wrists, jacket worn on the body.',
 ].join(' ');
 
