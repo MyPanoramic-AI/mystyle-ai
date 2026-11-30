@@ -57,8 +57,8 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 .bottom-nav-offset {
-  bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 .pb-nav {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
 }
