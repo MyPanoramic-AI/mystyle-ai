@@ -1384,9 +1384,15 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
             </p>
 
             <div className="flex items-center gap-2 mb-4 text-xs text-[#5C585E]">
-              <span className="font-medium text-[#242326]">{credits.bonusCredits} Bonus Credits</span>
+              <span className="font-medium text-[#242326]">
+                {usesAccount ? totalCredits : demoCredits.bonusCredits}
+                {' '}
+                {usesAccount ? 'Credits on account' : 'Bonus Credits'}
+              </span>
               <span>•</span>
-              <span className="text-[#B49361] font-medium">Never Expire</span>
+              <span className="text-[#B49361] font-medium">
+                {usesAccount ? 'Synced with header balance' : 'Never Expire'}
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
