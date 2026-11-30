@@ -108,14 +108,14 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
   };
 
   return (
-    // Root must be pointer-events-none so mobile scroll/taps reach the live app.
-    // Only Skip + the sheet capture input via pointer-events-auto.
+    // Root + decorative layers must be pointer-events-none (not inherited).
+    // Only Skip and the visible card use pointer-events-auto.
     <div className="fixed inset-0 z-[80] pointer-events-none" aria-live="polite">
-      <div className="absolute inset-0 bg-[#242326]/20" aria-hidden />
+      <div className="absolute inset-0 bg-[#242326]/20 pointer-events-none" aria-hidden />
 
       {spotlight ? (
         <div
-          className="absolute z-[85] rounded-2xl border-2 border-[#B49361] shadow-[0_0_0_9999px_rgba(36,35,38,0.22)] motion-safe:animate-pulse"
+          className="pointer-events-none absolute z-[85] rounded-2xl border-2 border-[#B49361] shadow-[0_0_0_9999px_rgba(36,35,38,0.22)] motion-safe:animate-pulse"
           style={{
             top: spotlight.top,
             left: spotlight.left,
@@ -129,20 +129,21 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
       <button
         type="button"
         onClick={onSkip}
-        className="pointer-events-auto absolute top-3 right-3 sm:top-4 sm:right-4 z-[90] inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-white/95 border border-[#242326]/12 text-xs font-semibold text-[#242326] shadow-md hover:bg-white cursor-pointer"
+        className="pointer-events-auto absolute right-3 sm:right-4 z-[90] inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-white/95 border border-[#242326]/12 text-xs font-semibold text-[#242326] shadow-md hover:bg-white cursor-pointer"
+        style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
         aria-label="Skip how to tour"
       >
         <X className="w-3.5 h-3.5" />
         Skip
       </button>
 
-      <div
-        role="dialog"
-        aria-modal="false"
-        aria-labelledby="howto-tour-title"
-        className="pointer-events-auto absolute inset-x-0 bottom-0 sm:inset-x-auto sm:left-1/2 sm:bottom-6 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90]"
-      >
-        <div className="m-3 sm:m-0 max-h-[min(52dvh,420px)] sm:max-h-[min(70vh,520px)] rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden flex flex-col">
+      <div className="absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90] px-3 sm:px-0">
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="howto-tour-title"
+          className="pointer-events-auto max-h-[min(36dvh,280px)] sm:max-h-[min(70vh,520px)] rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden flex flex-col"
+        >
           <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3 shrink-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#866a40]">
               How to · {stepIndex + 1} of {total}
@@ -151,12 +152,21 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
               <span className="text-[10px] text-[#5C585E] whitespace-nowrap">
                 {completedCount}/{step.tasks.length} tried
               </span>
-              <div className="w-20 h-1.5 rounded-full bg-[#242326]/10 overflow-hidden" aria-hidden>
+              <div className="w-16 sm:w-20 h-1.5 rounded-full bg-[#242326]/10 overflow-hidden" aria-hidden>
                 <div
                   className="h-full rounded-full bg-[#9C6A61] transition-all duration-300"
                   style={{ width: `${((stepIndex + 1) / total) * 100}%` }}
                 />
               </div>
+              <button
+                type="button"
+                onClick={onSkip}
+                className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#5C585E] hover:text-[#242326] hover:bg-[#242326]/5 cursor-pointer"
+                aria-label="Skip how to tour"
+              >
+                <X className="w-3 h-3" />
+                Skip
+              </button>
             </div>
           </div>
 
