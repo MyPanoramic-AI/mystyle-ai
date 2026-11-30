@@ -133,8 +133,29 @@ export default function App({ account }: { account: ReadyAccount }) {
         // Ignore storage failures — tour still closes.
       }
     }
+    // Leave a clean Home shell so Skip mid-tour cannot stick on stylist lockViewport
+    // or a practice subpage. Do not reset howToStepIndex here — that belongs in startHowToTour.
+    setActiveSubpage(null);
+    setCurrentTab('home');
+    setShopPreloadedContext(null);
+    setStylistState({});
     setHowToActive(false);
-    setHowToStepIndex(0);
+    window.scrollTo({ top: 0 });
+
+    // WebKit can leave touch hit-testing dead after tearing down the tour sheet.
+    if (typeof document !== 'undefined') {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+      const body = document.body;
+      const prevOverflow = body.style.overflow;
+      const prevTouchAction = body.style.touchAction;
+      body.style.overflow = 'hidden';
+      body.style.touchAction = 'none';
+      window.requestAnimationFrame(() => {
+        body.style.overflow = prevOverflow;
+        body.style.touchAction = prevTouchAction;
+      });
+    }
   };
 
   const navigateHowToStep = (step: AppHowToStep) => {

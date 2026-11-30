@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, MousePointerClick, X } from 'lucide-react';
 import { Button } from '../common/Button';
 import type { AppHowToStep, HowToPracticeKind } from '../../data/appHowToSteps';
@@ -59,6 +59,20 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
   const [doneTaskIds, setDoneTaskIds] = useState<string[]>([]);
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
   const [pulseTaskId, setPulseTaskId] = useState<string | null>(null);
+  const pendingTimersRef = useRef<number[]>([]);
+
+  const clearPendingTimers = () => {
+    pendingTimersRef.current.forEach((id) => window.clearTimeout(id));
+    pendingTimersRef.current = [];
+  };
+
+  const scheduleTimer = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((timerId) => timerId !== id);
+      fn();
+    }, ms);
+    pendingTimersRef.current.push(id);
+  };
 
   useEffect(() => {
     if (!step) return;
@@ -81,6 +95,14 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
     };
   }, [step, stepIndex]);
 
+  useEffect(() => {
+    return () => {
+      clearPendingTimers();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    };
+  }, []);
+
   if (!step) return null;
 
   const completedCount = step.tasks.filter((task) => doneTaskIds.includes(task.id)).length;
@@ -90,8 +112,8 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
     onPractice(practice);
     setDoneTaskIds((prev) => (prev.includes(taskId) ? prev : [...prev, taskId]));
     setPulseTaskId(taskId);
-    window.setTimeout(() => setPulseTaskId((current) => (current === taskId ? null : current)), 700);
-    window.setTimeout(() => setSpotlight(readSpotlight(step.spotlight)), 220);
+    scheduleTimer(() => setPulseTaskId((current) => (current === taskId ? null : current)), 700);
+    scheduleTimer(() => setSpotlight(readSpotlight(step.spotlight)), 220);
   };
 
   const goNext = () => {
@@ -115,7 +137,7 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
 
       {spotlight ? (
         <div
-          className="pointer-events-none absolute z-[85] rounded-2xl border-2 border-[#B49361] shadow-[0_0_0_9999px_rgba(36,35,38,0.22)] motion-safe:animate-pulse"
+          className="pointer-events-none absolute z-[85] rounded-2xl border-2 border-[#B49361] ring-4 ring-[#B49361]/25 motion-safe:animate-pulse"
           style={{
             top: spotlight.top,
             left: spotlight.left,
@@ -137,7 +159,7 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
         Skip
       </button>
 
-      <div className="absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90] px-3 sm:px-0">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90] px-3 sm:px-0">
         <div
           role="dialog"
           aria-modal="false"
@@ -170,7 +192,7 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
             </div>
           </div>
 
-          <div className="px-5 pb-5 space-y-3 overflow-y-auto overscroll-contain touch-pan-y">
+          <div className="px-5 pb-5 space-y-3 overflow-y-auto">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E5CDBE]/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
               <MousePointerClick className="w-3 h-3" />
               Try it on the live screen
