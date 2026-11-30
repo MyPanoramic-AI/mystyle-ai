@@ -33,7 +33,7 @@ import { ProfileLensModal } from './ProfileLensModal';
 import { StylistChatLibrary, type StylistLibraryItem } from './StylistChatLibrary';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
-import { Phone, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { AccountApiError, accountApi, type StylistServerMessage } from '../../services/accountApi';
 import { toChatMessage } from '../../services/stylistView';
 import { shopContextFromOutfit } from '../../services/stylistShopMatch';
@@ -1095,71 +1095,12 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
           }}
         />
       ) : (
-        <div className="shrink-0 border-t border-[#242326]/10 bg-white/95 backdrop-blur-md shadow-[0_-8px_28px_rgba(36,35,38,0.06)]">
-          {connection && !localDemo && (
-            <div className="px-4 sm:px-6 lg:px-8 pt-2 max-w-3xl w-full mx-auto flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={!serverReady || isTyping || voice.isActive}
-                aria-busy={voice.isActive}
-                title={
-                  !voice.support.ok
-                    ? (voice.support.reason ?? 'Live voice is not available in this browser.')
-                    : !voiceEnabled
-                      ? 'Checking whether live voice is available…'
-                      : `Start a live voice conversation with ${stylistName}`
-                }
-                onClick={() => {
-                  void (async () => {
-                    if (!voice.support.ok) {
-                      const reason = voice.support.reason ?? 'Live voice is not available in this browser.';
-                      setServiceNotice(reason);
-                      return;
-                    }
-                    let enabled = voiceEnabled;
-                    if (!enabled) {
-                      try {
-                        const availability = await accountApi.stylistVoiceAvailability();
-                        enabled = Boolean(availability.voiceEnabled);
-                        setVoiceEnabled(enabled);
-                        if (!enabled) {
-                          const reason = typeof availability.label === 'string'
-                            ? availability.label
-                            : 'Live voice is switched off on the server. Text chat still works.';
-                          setServiceNotice(reason);
-                          return;
-                        }
-                      } catch (error) {
-                        const reason = error instanceof AccountApiError
-                          ? error.message
-                          : 'Could not check live voice availability.';
-                        setServiceNotice(reason);
-                        return;
-                      }
-                    }
-                    setVoiceMode(true);
-                    setVoiceLookVisual(null);
-                    setVoiceLookError(null);
-                    setVoiceLookLoading(false);
-                    setVoiceOutfitCards([]);
-                    voiceVisualDoneForPromptRef.current = null;
-                    recentUserVoiceRef.current = [];
-                    setServiceNotice(null);
-                    await voice.startConversation();
-                  })();
-                }}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#9C6A61]/25 bg-[#FAF7F2] hover:bg-[#F2EAE1] text-xs font-semibold text-[#794E46] transition-colors disabled:opacity-40"
-              >
-                <Phone className="w-3.5 h-3.5 text-[#9C6A61]" />
-                Talk to {stylistName}
-              </button>
-              {serviceNotice && (
-                <p className="text-[11px] text-[#5C585E]" role="status">
-                  {serviceNotice}
-                </p>
-              )}
-            </div>
-          )}
+        <div className="shrink-0 border-t border-[#242326]/10 bg-white/95 backdrop-blur-md shadow-[0_-6px_20px_rgba(36,35,38,0.05)]">
+          {serviceNotice ? (
+            <p className="px-3 sm:px-6 lg:px-8 pt-1.5 max-w-3xl mx-auto text-[11px] text-[#5C585E]" role="status">
+              {serviceNotice}
+            </p>
+          ) : null}
           <StylistInputBar
             onSendMessage={handleUserSend}
             isGenerating={isTyping}
@@ -1170,6 +1111,54 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
             contextualActions={garmentContext ? garmentFollowUpActions('composer') : undefined}
             contextualLabel={garmentContext ? `Complete ${inferGarmentLabel(garmentContext.name)}` : undefined}
             embedded
+            onTalk={connection && !localDemo ? () => {
+              void (async () => {
+                if (!voice.support.ok) {
+                  const reason = voice.support.reason ?? 'Live voice is not available in this browser.';
+                  setServiceNotice(reason);
+                  return;
+                }
+                let enabled = voiceEnabled;
+                if (!enabled) {
+                  try {
+                    const availability = await accountApi.stylistVoiceAvailability();
+                    enabled = Boolean(availability.voiceEnabled);
+                    setVoiceEnabled(enabled);
+                    if (!enabled) {
+                      const reason = typeof availability.label === 'string'
+                        ? availability.label
+                        : 'Live voice is switched off on the server. Text chat still works.';
+                      setServiceNotice(reason);
+                      return;
+                    }
+                  } catch (error) {
+                    const reason = error instanceof AccountApiError
+                      ? error.message
+                      : 'Could not check live voice availability.';
+                    setServiceNotice(reason);
+                    return;
+                  }
+                }
+                setVoiceMode(true);
+                setVoiceLookVisual(null);
+                setVoiceLookError(null);
+                setVoiceLookLoading(false);
+                setVoiceOutfitCards([]);
+                voiceVisualDoneForPromptRef.current = null;
+                recentUserVoiceRef.current = [];
+                setServiceNotice(null);
+                await voice.startConversation();
+              })();
+            } : undefined}
+            talkDisabled={!serverReady || isTyping || voice.isActive}
+            talkBusy={voice.isActive}
+            talkTitle={
+              !voice.support.ok
+                ? (voice.support.reason ?? 'Live voice is not available in this browser.')
+                : !voiceEnabled
+                  ? 'Checking whether live voice is available…'
+                  : `Start a live voice conversation with ${stylistName}`
+            }
           />
         </div>
       )}
