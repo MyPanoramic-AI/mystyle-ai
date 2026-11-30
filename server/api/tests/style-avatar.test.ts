@@ -65,5 +65,8 @@ test('buildStyleAvatarPrompt locks identity and uses a neutral base layer', () =
   assert.match(prompt, /full-body/i);
   assert.match(prompt, /tee|trousers|studio/i);
   assert.match(prompt, /reusable styling avatar/i);
+  assert.match(prompt, /HAIR FINISH/i);
+  assert.match(prompt, /LIGHT MAKEUP FOR WOMEN/i);
+  assert.match(prompt, /same hairstyle/i);
   assert.doesNotMatch(prompt, /editorial styling photo/i);
 });

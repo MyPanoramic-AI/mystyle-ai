@@ -19,8 +19,11 @@ import type { ProviderImagePart } from './mockProvider.js';
 
 const STYLE_AVATAR_PROMPT = [
   'Create one photorealistic full-body standing identity photograph of the SAME adult customer shown in the reference photographs.',
-  'IDENTITY LOCK: preserve their exact face, skin tone, hairline, hair colour, body shape, height proportions, and distinguishing features.',
-  'Do not invent a fashion model or different person. Do not beautify into a different identity.',
+  'IDENTITY LOCK: preserve their exact face, bone structure, age, skin tone, hairline, hair colour, hair length and cut silhouette, body shape, height proportions, and every distinguishing feature.',
+  'Do not invent a fashion model or different person. Do not change who they are — likeness must stay unmistakable.',
+  'HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.',
+  'LIGHT MAKEUP FOR WOMEN: if the person appears to be a woman or feminine-presenting adult, apply only light natural everyday makeup — soft even complexion, gently defined brows, subtle mascara, soft natural lip tint. No glam, heavy contour, false lashes, bold colour, filters, or anything that changes facial shape or age. If they already wear makeup in the references, keep a similarly light natural look — do not escalate it.',
+  'If the person appears to be a man or masculine-presenting adult: clean groomed skin only, no makeup look.',
   'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
   'Plain soft light-grey studio backdrop, even soft lighting, head-to-toe framing, arms relaxed at sides, facing camera.',
   'No jewellery, no logos, no retailer watermarks, no text overlays, no fashion editorial styling, no outfit recommendation.',
