@@ -1,5 +1,5 @@
 import type { Sql } from '../db.js';
-import { createWardrobeItem, listWardrobe } from './collections.js';
+import { createWardrobeItem, deleteWardrobeItem, listWardrobe } from './collections.js';
 
 export interface StarterBasicTemplate {
   name: string;
@@ -1669,29 +1669,31 @@ export function seedStarterWardrobeBasics(
   return basics.length;
 }
 
-/** Ensures a completed profile with an empty wardrobe receives style-matched basics. */
+/**
+ * Removes auto-seeded starter pieces. Wardrobes stay empty until the customer adds their own items.
+ * Returns how many starter rows were deleted.
+ */
+export function purgeStarterWardrobeBasics(db: Sql, userId: string): number {
+  const rows = db.prepare(
+    `SELECT id FROM wardrobe_items WHERE user_id = ? AND notes LIKE 'Starter wardrobe basic%'`,
+  ).all(userId) as { id: string }[];
+  for (const row of rows) {
+    deleteWardrobeItem(db, userId, row.id);
+  }
+  return rows.length;
+}
+
+/** @deprecated Prefer empty wardrobes — purges any previously seeded starter basics. */
 export function ensureStarterWardrobeBasics(
   db: Sql,
   userId: string,
-  profile: {
+  _profile: {
     styles?: unknown;
     onboardingStatus?: unknown;
     completionStatus?: unknown;
     sizes?: { tops?: unknown; bottoms?: unknown; dress?: unknown; shoe?: unknown } | null;
   },
-  now: number,
+  _now: number,
 ): number {
-  const ready = profile.onboardingStatus === 'completed' || profile.completionStatus === 'complete';
-  if (!ready) return 0;
-  const styles = Array.isArray(profile.styles)
-    ? profile.styles.filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
-    : [];
-  if (!styles.length) return 0;
-  const sizes: StarterSizeHints = {
-    tops: typeof profile.sizes?.tops === 'string' ? profile.sizes.tops : null,
-    bottoms: typeof profile.sizes?.bottoms === 'string' ? profile.sizes.bottoms : null,
-    dress: typeof profile.sizes?.dress === 'string' ? profile.sizes.dress : null,
-    shoe: typeof profile.sizes?.shoe === 'string' ? profile.sizes.shoe : null,
-  };
-  return seedStarterWardrobeBasics(db, userId, styles, sizes, now);
+  return purgeStarterWardrobeBasics(db, userId);
 }
