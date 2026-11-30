@@ -100,10 +100,15 @@ function parseOutfitOptions(value: unknown): OutfitOption[] {
   return options;
 }
 
+/** Reject only invented checkout signals in garment fields — not words like curl, retailer, or shop. */
+export function outfitFieldsLookLikeShopListing(componentsBlob: string): boolean {
+  return /https?:\/\/|\bwww\.|\bpricezar\b|\bprice_?[a-z]*\b|\bsku\b|\bin stock\b|\bout of stock\b|\bR\s?\d{2,}|\£\s?\d|\$\s?\d/i.test(componentsBlob);
+}
+
 export function validateStylistReply(value: unknown, source: 'mock' | 'live'): StylistReply | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
-  const responseText = text(raw.responseText, 3500);
+  const responseText = text(raw.responseText, 5000);
   const recommendationType = raw.recommendationType;
   const specialist = raw.specialist;
   if (!responseText || typeof recommendationType !== 'string' || !TYPES.has(recommendationType as RecommendationType)) return null;
@@ -112,7 +117,8 @@ export function validateStylistReply(value: unknown, source: 'mock' | 'live'): S
     outfitComponents: raw.outfitComponents ?? '',
     outfitOptions: raw.outfitOptions ?? '',
   });
-  if (/price|url|stock|retailer|sku|https?:\/\//i.test(componentsBlob)) return null;
+  // Block product URLs / sale prices / SKUs. Do NOT reject "retailer", "shop", or "curl(y)" — those are normal styling language.
+  if (outfitFieldsLookLikeShopListing(componentsBlob)) return null;
   const outfitOptions = parseOutfitOptions(raw.outfitOptions);
   let outfitComponents = parseComponents(raw.outfitComponents);
   let outfitTitle = text(raw.outfitTitle, 80);

@@ -161,14 +161,31 @@ async function produce(
     const completed = await provider.complete({ system, messages: [...history, userTurn], context });
     const validated = validateStylistReply(completed.reply, runtime.config.provider === 'mock' ? 'mock' : 'live');
     if (!validated) {
+      logEvent('stylist_reply_invalid', {
+        provider: provider.id,
+        hasObject: Boolean(completed.reply && typeof completed.reply === 'object'),
+        recommendationType: completed.reply && typeof completed.reply === 'object'
+          ? String((completed.reply as { recommendationType?: unknown }).recommendationType ?? '')
+          : '',
+        specialist: completed.reply && typeof completed.reply === 'object'
+          ? String((completed.reply as { specialist?: unknown }).specialist ?? '')
+          : '',
+      }, 'warn');
       return { reply: safeFallback(), draft: { status: 'failed', provider: provider.id, model: completed.model, usage: completed.usage, costUsd: null, costStatus: 'unpriced' } };
     }
-    const priorOutfit = loadLatestOutfitRecommendation(runtime.db, conversationId);
-    const recentUserTexts = history
-      .filter((message) => message.role === 'user')
-      .map((message) => message.text)
-      .slice(-4);
-    const merged = mergeFinishingIntoPriorOutfit(validated, priorOutfit, text, recentUserTexts);
+    let merged = validated;
+    try {
+      const priorOutfit = loadLatestOutfitRecommendation(runtime.db, conversationId);
+      const recentUserTexts = history
+        .filter((message) => message.role === 'user')
+        .map((message) => message.text)
+        .slice(-4);
+      merged = mergeFinishingIntoPriorOutfit(validated, priorOutfit, text, recentUserTexts);
+    } catch (mergeError) {
+      logEvent('stylist_finishing_merge_failed', {
+        message: mergeError instanceof Error ? mergeError.message.slice(0, 120) : 'unknown',
+      }, 'warn');
+    }
     const withShop = ensureShopIntent(merged, context);
     if (isLive(runtime.config.provider)) {
       const priced = liveCost(runtime.config, completed.usage);

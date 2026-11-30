@@ -121,7 +121,25 @@ test('structured replies reject prices, links, and incomplete output', () => {
     specialist: 'style',
     outfitComponents: [{ name: 'Shirt', category: 'tops', colour: 'navy', priceZar: 250 }],
   }, 'mock'), null);
+  assert.equal(validateStylistReply({
+    responseText: 'A shirt with a link.',
+    recommendationType: 'style_suggestion',
+    specialist: 'style',
+    outfitComponents: [{ name: 'Shirt', category: 'tops', colour: 'navy', notes: 'https://shop.example/item' }],
+  }, 'mock'), null);
   assert.equal(validateStylistReply({ specialist: 'style' }, 'live'), null);
+  // Normal styling language must not trip the shop-listing guard (curl/retailer/shop).
+  const allowed = validateStylistReply({
+    responseText: 'Soft curls with a shop-friendly sneaker finish.',
+    recommendationType: 'style_suggestion',
+    specialist: 'style',
+    outfitComponents: [
+      { name: 'Coral knit', category: 'tops', colour: 'coral', notes: 'from wardrobe', owned: true },
+      { name: 'White sneaker', category: 'shoes', colour: 'white', notes: 'New shop concept for preferred retailer', owned: false },
+    ],
+  }, 'mock');
+  assert.ok(allowed);
+  assert.equal(allowed?.outfitComponents.length, 2);
 });
 
 test('profile context keeps consent off and drops identifying fields', () => {
