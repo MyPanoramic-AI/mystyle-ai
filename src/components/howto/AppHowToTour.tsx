@@ -108,13 +108,14 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[80]" aria-live="polite">
-      {/* Soft veil — page stays clickable so people can explore while touring */}
-      <div className="absolute inset-0 bg-[#242326]/25 pointer-events-none" aria-hidden />
+    // Root must be pointer-events-none so mobile scroll/taps reach the live app.
+    // Only Skip + the sheet capture input via pointer-events-auto.
+    <div className="fixed inset-0 z-[80] pointer-events-none" aria-live="polite">
+      <div className="absolute inset-0 bg-[#242326]/20" aria-hidden />
 
       {spotlight ? (
         <div
-          className="pointer-events-none absolute z-[85] rounded-2xl border-2 border-[#B49361] shadow-[0_0_0_9999px_rgba(36,35,38,0.28)] motion-safe:animate-pulse"
+          className="absolute z-[85] rounded-2xl border-2 border-[#B49361] shadow-[0_0_0_9999px_rgba(36,35,38,0.22)] motion-safe:animate-pulse"
           style={{
             top: spotlight.top,
             left: spotlight.left,
@@ -141,8 +142,8 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
         aria-labelledby="howto-tour-title"
         className="pointer-events-auto absolute inset-x-0 bottom-0 sm:inset-x-auto sm:left-1/2 sm:bottom-6 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90]"
       >
-        <div className="m-3 sm:m-0 rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden">
-          <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3">
+        <div className="m-3 sm:m-0 max-h-[min(52dvh,420px)] sm:max-h-[min(70vh,520px)] rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden flex flex-col">
+          <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3 shrink-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#866a40]">
               How to · {stepIndex + 1} of {total}
             </span>
@@ -159,7 +160,7 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
             </div>
           </div>
 
-          <div className="px-5 pb-5 space-y-3">
+          <div className="px-5 pb-5 space-y-3 overflow-y-auto overscroll-contain touch-pan-y">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E5CDBE]/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
               <MousePointerClick className="w-3 h-3" />
               Try it on the live screen
