@@ -33,7 +33,7 @@ import { ProfileLensModal } from './ProfileLensModal';
 import { StylistChatLibrary, type StylistLibraryItem } from './StylistChatLibrary';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
-import { Sparkles } from 'lucide-react';
+import { ShieldCheck, Sparkles, X } from 'lucide-react';
 import { AccountApiError, accountApi, type StylistServerMessage } from '../../services/accountApi';
 import { toChatMessage } from '../../services/stylistView';
 import { shopContextFromOutfit } from '../../services/stylistShopMatch';
@@ -43,6 +43,10 @@ import type { StylistOutfitRecommendation } from '../../types/stylist';
 import type { WardrobeItem } from '../../types/wardrobe';
 import { getWardrobeItems } from '../../services/wardrobeService';
 import { itemFromRecord } from '../../services/wardrobeAccount';
+
+function isPhotoConsentNotice(message: string): boolean {
+  return /external photograph AI consent|photograph can leave this account|External AI photograph consent|photo not sent\. external AI|private photograph storage consent/i.test(message);
+}
 import { resolveStylistPersona } from '../../data/stylistPersona';
 import type { ShopPreloadedContext } from '../pages/ShopPlaceholder';
 import { useGptLiveVoice, type GptLiveTranscriptTurn } from '../../hooks/useGptLiveVoice';
@@ -103,6 +107,8 @@ interface StylistChatScreenProps {
   onSendToTryOn?: (garment: PreloadedGarment) => void;
   onShopForGarment?: (context: ShopPreloadedContext) => void;
   onOpenBeautyStudio?: () => void;
+  /** Opens Membership → Privacy & Data so the customer can grant photograph consents. */
+  onOpenPrivacyConsent?: () => void;
   connection?: StylistConnection;
 }
 
@@ -116,6 +122,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   onSendToTryOn,
   onShopForGarment,
   onOpenBeautyStudio,
+  onOpenPrivacyConsent,
   connection,
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
@@ -690,19 +697,11 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         const externalGranted = Array.isArray(consentState.current)
           && consentState.current.some((item) => item.purpose === 'external_photo_ai' && item.granted);
         if (!externalGranted) {
-          const allowed = window.confirm(
-            'This photograph will be sent to an external AI provider for styling analysis. Continue only if you agree.',
+          setIsTyping(false);
+          setServiceNotice(
+            'External photograph AI consent is required before any photograph can leave this account for AI analysis.',
           );
-          if (!allowed) {
-            setIsTyping(false);
-            setServiceNotice('Photo not sent. External AI photograph consent is required before the stylist can see images.');
-            return;
-          }
-          await accountApi.setPrivacyConsent({
-            purpose: 'external_photo_ai',
-            granted: true,
-            captureMethod: 'stylist_photo_attach_confirmed',
-          });
+          return;
         }
         const uploaded = await accountApi.uploadStylistAttachment(await fileToBase64(file));
         setGarmentContext({
@@ -975,7 +974,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
                   </button>
                 </div>
               )}
-              {serviceNotice && (
+              {serviceNotice && !isPhotoConsentNotice(serviceNotice) && (
                 <div className="mt-3 rounded-2xl border border-[#242326]/10 bg-white/90 px-4 py-3 text-xs text-[#5C585E] text-left shadow-xs">
                   <p>{serviceNotice}</p>
                   {offerLocalDemo && connection && !localDemo && (
@@ -1095,12 +1094,68 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
           }}
         />
       ) : (
+        {serviceNotice && isPhotoConsentNotice(serviceNotice) ? (
+          <div
+            className="absolute inset-0 z-40 flex items-end sm:items-center justify-center p-4 bg-[#242326]/45 backdrop-blur-[2px]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stylist-consent-popup-title"
+          >
+            <div className="w-full max-w-md rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden">
+              <div className="px-5 pt-4 pb-2 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-2xl bg-[#9C6A61]/15 text-[#9C6A61] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 id="stylist-consent-popup-title" className="font-serif text-lg text-[#242326] tracking-tight">
+                      Photograph consent needed
+                    </h2>
+                    <p className="mt-1.5 text-xs text-[#5C585E] leading-relaxed">
+                      {serviceNotice}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setServiceNotice(null)}
+                  className="w-8 h-8 rounded-full hover:bg-[#242326]/5 text-[#5C585E] flex items-center justify-center shrink-0 cursor-pointer"
+                  aria-label="Dismiss consent notice"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="px-5 pb-5 pt-2 flex flex-col sm:flex-row gap-2">
+                <Button
+                  type="button"
+                  variant="charcoal"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setServiceNotice(null);
+                    if (onOpenPrivacyConsent) {
+                      onOpenPrivacyConsent();
+                      return;
+                    }
+                    onNavigate('profile');
+                  }}
+                >
+                  Open privacy & consent
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setServiceNotice(null)}
+                >
+                  Not now
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         <div className="shrink-0 border-t border-[#242326]/10 bg-white/95 backdrop-blur-md shadow-[0_-6px_20px_rgba(36,35,38,0.05)]">
-          {serviceNotice ? (
-            <p className="px-3 sm:px-6 lg:px-8 pt-1.5 max-w-3xl mx-auto text-[11px] text-[#5C585E]" role="status">
-              {serviceNotice}
-            </p>
-          ) : null}
           <StylistInputBar
             onSendMessage={handleUserSend}
             isGenerating={isTyping}

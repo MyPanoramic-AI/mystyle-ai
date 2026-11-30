@@ -844,6 +844,7 @@ export default function App({ account }: { account: ReadyAccount }) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenBeautyStudio={() => handleOpenBeauty('complete-looks')}
+          onOpenPrivacyConsent={() => handleOpenMembership('privacy')}
           connection={account.stylist ? {
             aiConsent: account.aiConsent,
             onEnableConsent: () => account.setAiConsent(true),
