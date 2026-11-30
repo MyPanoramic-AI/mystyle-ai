@@ -71,6 +71,8 @@ test('buildLookVisualPrompt keeps identity when a reference photo is present', (
   assert.match(withPhoto, /Soft waves, gold hoop earrings/);
   assert.match(withPhoto, /full-body/i);
   assert.match(withPhoto, /FORBIDDEN: product photography/i);
+  assert.match(withPhoto, /NEVER output the styling-avatar base outfit/i);
+  assert.match(withPhoto, /light-grey|grey tee|charcoal/i);
 
   const withoutPhoto = buildLookVisualPrompt({
     userText: 'Evening look with a sleek bun',
@@ -80,6 +82,7 @@ test('buildLookVisualPrompt keeps identity when a reference photo is present', (
   assert.match(withoutPhoto, /photorealistic fashion look/i);
   assert.doesNotMatch(withoutPhoto, /IDENTITY LOCK/i);
   assert.match(withoutPhoto, /full-body/i);
+  assert.match(withoutPhoto, /NEVER output the styling-avatar base outfit/i);
 });
 
 test('buildLookVisualPrompt treats prior looks as additive edits with customer identity', () => {

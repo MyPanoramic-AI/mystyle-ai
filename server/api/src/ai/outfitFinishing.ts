@@ -70,10 +70,11 @@ export function synthesizeFinishingReply(
     .filter(Boolean)
     .join('; ');
   const lookVisualPrompt = [
-    'Full-body look of the customer wearing this complete outfit:',
+    'Full-body look of the customer wearing this complete styled outfit:',
     outfitList,
-    'Keep their face and body from profile photos.',
-    'Replace any plain avatar base-layer tee/trousers with these garments.',
+    'Keep their face and body from profile photos for identity only.',
+    'NEVER keep styling-avatar base clothes (light-grey tee, charcoal trousers).',
+    'Replace any avatar base-layer garments with these pieces.',
     'Shoes must be on both feet — never a shoe-only product shot.',
   ].join(' ').slice(0, 700);
   return {

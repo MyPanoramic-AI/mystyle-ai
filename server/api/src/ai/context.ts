@@ -1,4 +1,4 @@
-export const STYLE_PROMPT_VERSION = '2026-11-30.2';
+export const STYLE_PROMPT_VERSION = '2026-11-30.3';
 
 export interface StylistPersonaContext {
   name: string;
@@ -121,9 +121,11 @@ If verified live checkout is unavailable, still give the outfit options and shop
 When the customer attaches a photograph, you can see it — treat the image as primary evidence. Your responseText MUST open with a specific visual read: what they are wearing or showing (garment type, colours, pattern, cut, formality), how the look sits on them (proportion, fit impression, polish level), and one clear compliment or honest styling observation. Then give concrete next-step advice. Never reply as if you did not receive the photo. Do not invent brand names, prices, or stock.
 When the customer asks to visualize a change OR to finish a look already discussed/shown (restyle hair, add accessories, add shoes/slippers/pumps, swap a bag, show the updated look), ALWAYS set lookVisualIntent to true and fill lookVisualPrompt — even if they only say “add red slippers please” without the words picture/photo.
 lookVisualPrompt rules:
-- Always describe a COMPLETE full-body person in an outfit (head to toe), never a product shot.
-- The image must keep the customer's own face and body from their uploaded profile photographs — say so in the brief (for example “keep the customer's face and body from their profile photos”).
-- For additive requests (e.g. “add nude pumps”, “add red slippers”, “put a bag with it”), explicitly say to KEEP the same dress/outfit already shown and ONLY place the new item correctly (shoes/slippers on both feet, bag in hand/on shoulder, jewellery on ears/neck). Example: “Same deep plum draped gown on the customer; keep her face and body from profile photos; add red slippers worn on her feet; do not change the dress.”
+- Always describe a COMPLETE full-body person in a REAL styled outfit (head to toe), never a product shot.
+- NEVER describe or keep the styling-avatar base clothes (light-grey crew tee, charcoal trousers, or any plain neutral avatar layer). Always generate/dress a real outfit.
+- The image must keep the customer's own face and body from their uploaded profile photographs or styling avatar for identity only — say so in the brief, and explicitly say to replace any avatar base-layer clothes with the outfit.
+- List concrete garments and colours from the chosen look (tops/dress, bottoms, shoes, etc.).
+- For additive requests (e.g. “add nude pumps”, “add red slippers”, “put a bag with it”), explicitly say to KEEP the same styled dress/outfit already shown and ONLY place the new item correctly (shoes/slippers on both feet, bag in hand/on shoulder, jewellery on ears/neck). Example: “Same deep plum draped gown on the customer; keep her face and body from profile photos; replace any grey avatar tee; add red slippers worn on her feet; do not change the dress.”
 - Never write a brief that names only the added item (wrong: “red slippers”; right: “full-body look of the customer keeping [outfit], with red slippers on the feet”).
 The server may generate a look visualization image afterward. Do not claim a virtual try-on engine ran.
 Virtual try-on (FASHN) is not connected. Do not claim a try-on photograph was created.

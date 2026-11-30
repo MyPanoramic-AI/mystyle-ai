@@ -361,14 +361,20 @@ function outfitContextFromReply(reply: StylistReply): string | null {
 function buildFinishingLookPrompt(userText: string, outfitContext: string | null): string {
   if (outfitContext) {
     return [
-      'Full-body photograph of the customer wearing this COMPLETE outfit together:',
+      'Full-body photograph of the customer wearing this COMPLETE styled outfit together:',
       outfitContext,
       `Finishing request: ${userText.trim()}`,
       'Every listed garment must stay visible. Shoes/sneakers must be worn on both feet.',
-      'Do not show footwear alone, and do not replace the outfit with a plain tee or base layer from a reference avatar.',
+      'NEVER show the styling-avatar base outfit (light-grey tee, charcoal trousers, or plain neutral loungewear).',
+      'Replace any avatar base-layer clothes from reference photos with this outfit.',
     ].join(' ');
   }
-  return `Keep the same full-body outfit already shown. Only change: ${userText.trim()}. Place any shoes on both feet.`;
+  return [
+    `Keep the same full-body STYLED outfit already shown (never avatar grey tee / charcoal trousers).`,
+    `Only change: ${userText.trim()}.`,
+    'Place any shoes on both feet.',
+    'If the previous image still shows avatar base clothes, replace them with a complete real outfit first.',
+  ].join(' ');
 }
 
 /** Most recent generated look in this chat — used so follow-ups edit that image instead of inventing a new scene. */

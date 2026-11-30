@@ -58,12 +58,20 @@ export function shouldAttachLookImage(input: {
   return input.hasPriorLook && isAdditiveLookEdit(input.userText);
 }
 
+/** Hard ban: styling-avatar neutral clothes must never appear in look visualizations. */
+export const NEVER_AVATAR_OUTFIT_RULES = [
+  'NEVER output the styling-avatar base outfit.',
+  'FORBIDDEN garments in the result: light-grey crew-neck tee, plain grey t-shirt, charcoal trousers/pants, or any other plain neutral avatar base layer.',
+  'Reference photos may show that base layer for identity only — you MUST replace every base-layer garment with a real styled outfit (top/dress, bottom if needed, shoes).',
+  'Always generate a complete fashion outfit. Never leave the person in avatar lounge/base clothes.',
+].join(' ');
+
 const LOOK_COMPOSITION_RULES = [
-  'OUTPUT REQUIREMENT: one complete full-body fashion photograph of a person standing head-to-toe in an outfit.',
-  'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, or redesigning the whole look into a single item.',
-  'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other garment, colour, and silhouette unchanged.',
+  'OUTPUT REQUIREMENT: one complete full-body fashion photograph of a person standing head-to-toe in a REAL styled outfit.',
+  'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, redesigning the whole look into a single item, or keeping avatar base clothes.',
+  NEVER_AVATAR_OUTFIT_RULES,
+  'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other styled garment unchanged — but if the baseline is still avatar base clothes, replace them with the planned outfit first, then apply the finishing piece.',
   'When a complete garment list is provided, dress the person in ALL of those pieces together — tops, bottoms/dress, outerwear, and shoes — not footwear alone.',
-  'If a reference identity/avatar wears a plain tee or neutral base layer, REPLACE that base layer with the listed outfit; keep only face and body identity from the reference.',
   'Place additions correctly on the person: shoes laced/worn on both feet, bag held or worn, jewellery on ears/neck/wrists, jacket worn on the body.',
 ].join(' ');
 
@@ -77,13 +85,16 @@ export function normalizeLookBrief(input: {
   const raw = (input.modelPrompt || input.userText).trim().slice(0, 700);
   const context = (input.outfitContext || '').trim().slice(0, 400);
   if (!input.additive) {
-    return context ? `${raw} Base outfit to keep visible: ${context}` : raw;
+    const dressed = context
+      ? `${raw} Dress them in this complete outfit (never avatar base clothes): ${context}`
+      : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
+    return dressed.slice(0, 900);
   }
   const parts = [
-    'Show the SAME full-body outfitted person as before.',
-    'Keep the dress/top/bottom/outerwear exactly as they already appear.',
+    'Show the SAME full-body outfitted person as before in a REAL styled outfit (never avatar base clothes).',
+    'Keep the dress/top/bottom/outerwear exactly as they already appear unless those garments are still a plain grey tee or charcoal avatar trousers — in that case replace them with the planned outfit first.',
     `Only apply this finishing change: ${raw}`,
-    'Example of correct result for shoes: the person still wears the same dress, now with the requested shoes clearly on their feet — not a photo of shoes alone.',
+    'Example of correct result for shoes: the person still wears the same styled outfit, now with the requested shoes clearly on their feet — not a photo of shoes alone, and not avatar loungewear.',
   ];
   if (context) parts.push(`Outfit that must remain visible: ${context}`);
   return parts.join(' ').slice(0, 900);
@@ -93,6 +104,7 @@ const CUSTOMER_IDENTITY_RULES = [
   "IDENTITY LOCK: The output person MUST be the same real customer shown in the uploaded reference photograph(s).",
   'Preserve their exact face, skin tone, hairline, body shape, and proportions.',
   'Do not invent a fashion model, celebrity, or different person. Do not beautify into a different identity.',
+  'Use reference photos for face and body identity only — never copy plain avatar base-layer clothing into the output.',
 ].join(' ');
 
 /**
@@ -159,10 +171,11 @@ export function buildLookVisualPrompt(input: {
   if (input.hasPriorLook && (input.hasCustomerPhoto || input.hasReferencePhoto)) {
     return [
       'Edit the fashion look using the reference images.',
-      'The customer photograph(s) define identity (face and body). Any previous look image defines the outfit baseline to preserve or lightly adjust.',
+      'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
       identity,
-      'Apply ONLY the requested addition or change from the styling request.',
-      'The subject of the photo must remain the dressed customer, never the added accessory alone.',
+      NEVER_AVATAR_OUTFIT_RULES,
+      'Apply the requested addition or change from the styling request while keeping a complete styled outfit.',
+      'The subject of the photo must remain the dressed customer, never the added accessory alone and never avatar loungewear.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
@@ -174,8 +187,9 @@ export function buildLookVisualPrompt(input: {
   if (input.hasPriorLook) {
     return [
       'Edit the previous fashion look visualization image provided as the reference.',
-      'Preserve the same person, pose, framing, garments, colours, and overall outfit unless the brief explicitly changes them.',
-      'Apply ONLY the requested addition or change. The subject of the photo must remain the dressed person, never the added accessory alone.',
+      'Preserve the same person, pose, and framing. Preserve styled garments unless the brief changes them.',
+      NEVER_AVATAR_OUTFIT_RULES,
+      'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never avatar base clothes or accessory-only shots.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
@@ -186,9 +200,11 @@ export function buildLookVisualPrompt(input: {
 
   if (input.hasReferencePhoto || input.hasCustomerPhoto) {
     return [
-      "Edit this customer's photograph into a polished fashion look visualization.",
+      "Create a polished fashion look visualization of this customer.",
       identity,
-      'Apply the requested styling / outfit changes only (garments, hair, accessories, makeup accents, shoes on the feet).',
+      NEVER_AVATAR_OUTFIT_RULES,
+      'Dress them in a complete styled outfit from the styling request (garments, hair, accessories, makeup accents, shoes on the feet).',
+      'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
@@ -198,7 +214,8 @@ export function buildLookVisualPrompt(input: {
   }
 
   return [
-    'Create a photorealistic fashion look visualization for an adult customer.',
+    'Create a photorealistic fashion look visualization for an adult customer in a complete styled outfit.',
+    NEVER_AVATAR_OUTFIT_RULES,
     LOOK_COMPOSITION_RULES,
     additiveHint,
     'South African fashion context, natural lighting, editorial quality.',
