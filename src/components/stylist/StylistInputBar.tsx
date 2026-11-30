@@ -136,44 +136,59 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
     <div
       className={`shrink-0 z-30 ${
         embedded
-          ? 'px-3 sm:px-6 lg:px-8 pt-1.5 pb-2 sm:pb-2.5'
-          : 'bg-white/95 backdrop-blur-md border-t border-[#242326]/10 p-2.5 sm:p-3 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] lg:pb-3'
+          ? 'px-3 sm:px-4 pt-2 pb-2 sm:pb-3'
+          : 'bg-[#F6F2EC]/95 backdrop-blur-md border-t border-[#242326]/8 p-2.5 sm:p-3 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] lg:pb-3'
       }`}
     >
       <div className="max-w-3xl mx-auto space-y-1.5">
         {/* Collapsible prompt chips — collapsed by default to free chat height */}
-        <div className="flex items-center gap-1.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setShowSuggestions((open) => !open)}
-            className="inline-flex items-center gap-1 shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold tracking-wide text-[#794E46] hover:bg-[#FAF7F2] cursor-pointer"
-            aria-expanded={showSuggestions}
-          >
-            {suggestionLabel}
-            <ChevronUp className={`w-3 h-3 transition-transform ${showSuggestions ? '' : 'rotate-180'}`} />
-          </button>
-          {showSuggestions ? (
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none min-w-0">
-              {suggestions.map((sug) => (
-                <button
-                  key={sug.id}
-                  type="button"
-                  onClick={() => {
-                    if ('followUpId' in sug && sug.followUpId && onSelectAction) {
-                      onSelectAction(sug as StylistQuickAction);
-                      return;
-                    }
-                    onSelectPrompt(sug.prompt);
-                  }}
-                  disabled={isGenerating}
-                  className="shrink-0 px-2.5 py-1 rounded-full bg-[#F6F2EC] hover:bg-[#E5CDBE]/45 text-[#242326] text-[11px] font-medium border border-[#242326]/8 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
-                >
-                  {sug.label}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        {(showSuggestions || Boolean(contextualActions?.length)) && (
+          <div className="flex items-center gap-1.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setShowSuggestions((open) => !open)}
+              className="inline-flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide text-[#866a40] hover:bg-[#242326]/5 cursor-pointer"
+              aria-expanded={showSuggestions}
+            >
+              {suggestionLabel}
+              <ChevronUp className={`w-3 h-3 transition-transform ${showSuggestions ? '' : 'rotate-180'}`} />
+            </button>
+            {showSuggestions ? (
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none min-w-0">
+                {suggestions.map((sug) => (
+                  <button
+                    key={sug.id}
+                    type="button"
+                    onClick={() => {
+                      if ('followUpId' in sug && sug.followUpId && onSelectAction) {
+                        onSelectAction(sug as StylistQuickAction);
+                        return;
+                      }
+                      onSelectPrompt(sug.prompt);
+                    }}
+                    disabled={isGenerating}
+                    className="shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-[#FAF7F2] text-[#242326] text-[11px] font-medium border border-[#242326]/10 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  >
+                    {sug.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        )}
+        {!showSuggestions && !contextualActions?.length && (
+          <div className="flex justify-start">
+            <button
+              type="button"
+              onClick={() => setShowSuggestions(true)}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium text-[#866a40]/80 hover:text-[#794E46] hover:bg-[#242326]/5 cursor-pointer"
+              aria-expanded={false}
+            >
+              Suggestions
+              <ChevronUp className="w-3 h-3 rotate-180" />
+            </button>
+          </div>
+        )}
 
         {/* Attachment Thumbnail Preview */}
         {attachment && (
@@ -217,8 +232,11 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
           </div>
         )}
 
-        {/* Input Form */}
-        <form onSubmit={handleSubmit} className="relative flex items-end gap-1.5">
+        {/* Input Form — single rounded composer like ChatGPT */}
+        <form
+          onSubmit={handleSubmit}
+          className="relative flex items-end gap-1 rounded-2xl border border-[#242326]/12 bg-white shadow-[0_2px_12px_rgba(36,35,38,0.06)] px-1.5 py-1.5 focus-within:border-[#9C6A61]/50 focus-within:ring-1 focus-within:ring-[#9C6A61]/25"
+        >
           {onTalk ? (
             <button
               type="button"
@@ -226,10 +244,9 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
               aria-busy={talkBusy}
               title={talkTitle || `Talk to ${stylistName}`}
               onClick={onTalk}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-[#9C6A61]/25 bg-[#FAF7F2] hover:bg-[#F2EAE1] text-[11px] font-semibold text-[#794E46] transition-colors disabled:opacity-40 cursor-pointer shrink-0"
+              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-xl text-[#5C585E] hover:bg-[#F6F2EC] hover:text-[#794E46] transition-colors disabled:opacity-40 cursor-pointer shrink-0"
             >
-              <Phone className="w-3.5 h-3.5 text-[#9C6A61]" />
-              Talk
+              <Phone className="w-4 h-4" />
             </button>
           ) : null}
 
@@ -238,7 +255,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
             <button
               type="button"
               onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
-              className="w-9 h-9 rounded-xl bg-[#F6F2EC] hover:bg-[#E5CDBE]/30 text-[#5C585E] hover:text-[#242326] flex items-center justify-center border border-[#242326]/10 transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-xl text-[#5C585E] hover:bg-[#F6F2EC] hover:text-[#242326] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title="Attach photo or garment"
               aria-label="Attach photo"
             >
@@ -297,10 +314,10 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
             type="button"
             onClick={handleToggleVoice}
             disabled={!isSupported || isGenerating}
-            className={`w-9 h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
               isListening
-                ? 'bg-[#9C6A61] text-white border-[#9C6A61]'
-                : 'bg-[#F6F2EC] hover:bg-[#E5CDBE]/30 text-[#5C585E] hover:text-[#242326] border-[#242326]/10'
+                ? 'bg-[#9C6A61] text-white'
+                : 'text-[#5C585E] hover:bg-[#F6F2EC] hover:text-[#242326]'
             }`}
             title={isSupported ? (isListening ? 'Stop listening' : 'Dictate with microphone') : 'Voice dictation not supported in this browser'}
             aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
@@ -315,9 +332,9 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={`Ask ${stylistName}…`}
+              placeholder={`Message ${stylistName}…`}
               rows={1}
-              className="w-full bg-[#F6F2EC] focus:bg-white text-[#242326] placeholder-[#5C585E]/70 rounded-xl px-3 py-2 text-xs sm:text-[13px] border border-[#242326]/10 focus:border-[#9C6A61] focus:ring-1 focus:ring-[#9C6A61] outline-none transition-all resize-none max-h-28 min-h-[36px]"
+              className="w-full bg-transparent text-[#242326] placeholder-[#5C585E]/65 px-1.5 py-1.5 text-[13px] sm:text-sm outline-none resize-none max-h-28 min-h-[32px]"
             />
           </div>
 
@@ -325,10 +342,10 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
           <button
             type="submit"
             disabled={(!inputText.trim() && !attachment) || isGenerating}
-            className="w-9 h-9 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] disabled:opacity-40 disabled:hover:bg-[#9C6A61] text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] disabled:opacity-35 disabled:hover:bg-[#9C6A61] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Send message"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-3.5 h-3.5" />
           </button>
         </form>
       </div>

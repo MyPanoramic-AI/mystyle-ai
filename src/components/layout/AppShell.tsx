@@ -40,15 +40,17 @@ export const AppShell: React.FC<AppShellProps> = ({
     <div
       className={`${lockViewport ? 'h-dvh overflow-hidden' : 'min-h-dvh'} flex flex-col bg-[#F6F2EC] text-[#242326] overflow-x-hidden`}
     >
-      {/* Top Navigation */}
-      <TopHeader
-        currentTab={currentTab}
-        onNavigate={onNavigate}
-        userAvatarName={userAvatarName}
-        userAvatarPhoto={userAvatarPhoto}
-        onOpenMembership={onOpenMembership}
-        usesAccount={usesAccount}
-      />
+      {/* Hide global top bar on stylist so chat can use a ChatGPT-like full viewport. */}
+      {!lockViewport && (
+        <TopHeader
+          currentTab={currentTab}
+          onNavigate={onNavigate}
+          userAvatarName={userAvatarName}
+          userAvatarPhoto={userAvatarPhoto}
+          onOpenMembership={onOpenMembership}
+          usesAccount={usesAccount}
+        />
+      )}
 
       {/* Main Content Area - room for bottom nav + home-indicator safe area on phones */}
       <main

@@ -98,40 +98,15 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   };
 
   return (
-    <div className={`flex gap-3 sm:gap-3.5 ${isStylist ? 'items-start' : 'items-start flex-row-reverse'}`}>
-      {/* Avatar */}
-      {isStylist ? (
-        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#9C6A61] text-white flex items-center justify-center shrink-0 shadow-xs border border-white">
-          <Sparkles className="w-4 h-4 text-white" />
-        </div>
-      ) : (
-        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#242326] text-[#E5CDBE] flex items-center justify-center shrink-0 overflow-hidden border border-[#242326]/10">
-          {photos.profilePhotoUrl ? (
-            <img
-              src={photos.profilePhotoUrl}
-              alt="You"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span className="text-xs font-semibold">
-              {(profile.personal.firstName || 'U').charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Message Content Container */}
-      <div className={`max-w-[min(100%,22rem)] sm:max-w-[min(100%,36rem)] w-full space-y-2 ${isStylist ? 'text-left' : 'text-right'}`}>
-        {/* Name and time */}
-        <div className={`flex items-center gap-2 text-[11px] text-[#5C585E] ${isStylist ? 'justify-start' : 'justify-end'}`}>
-          <span className="font-semibold text-[#242326]">
-            {isStylist
-              ? `${(profile.stylistPersona?.name || 'Aria').trim() || 'Aria'} · Personal Stylist`
-              : profile.personal.firstName || 'You'}
-          </span>
-          <span>·</span>
-          <span>{message.timestamp}</span>
-        </div>
+    <div className={`flex ${isStylist ? 'justify-start' : 'justify-end'}`}>
+      {/* Message Content Container — full column width like ChatGPT */}
+      <div className={`w-full max-w-full sm:max-w-[92%] space-y-2 ${isStylist ? 'text-left' : 'text-right'}`}>
+        {!isStylist && (
+          <div className="flex items-center gap-2 text-[10px] text-[#5C585E] justify-end">
+            <span className="font-medium text-[#5C585E]">{profile.personal.firstName || 'You'}</span>
+            <span>{message.timestamp}</span>
+          </div>
+        )}
 
         {/* User image attachment(s) — single upload or assembled look gallery */}
         {(message.userAttachments?.length || message.userAttachmentUrl) && (
@@ -206,12 +181,12 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           </div>
         )}
 
-        {/* Bubble text */}
+        {/* Bubble text — assistant is plain thread text; user keeps a compact bubble */}
         <div
-          className={`rounded-2xl px-4 py-3 sm:px-4.5 sm:py-3.5 text-xs sm:text-[13px] shadow-xs text-left ${
+          className={`text-left text-[13px] sm:text-sm leading-relaxed ${
             isStylist
-              ? 'bg-white text-[#242326] border border-[#242326]/10'
-              : 'bg-[#242326] text-white ml-auto'
+              ? 'text-[#242326] px-0.5 py-0.5'
+              : 'inline-block rounded-2xl rounded-br-md px-3.5 py-2.5 bg-[#242326] text-white ml-auto max-w-[min(100%,34rem)]'
           }`}
         >
           {renderFormattedText(message.text)}
@@ -219,11 +194,11 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
         {/* Generated look visualization (hair, accessories, styled finish) */}
         {isStylist && message.lookImageUrl && (
-          <div className="rounded-2xl overflow-hidden border border-[#242326]/10 shadow-xs bg-white max-w-xs sm:max-w-sm">
+          <div className="rounded-xl overflow-hidden border border-[#242326]/8 bg-white max-w-sm sm:max-w-md">
             <button
               type="button"
               onClick={() => setLookExpanded(true)}
-              className="aspect-[4/5] max-h-[14rem] sm:max-h-[16rem] w-full bg-[#FAF7F2] relative flex items-center justify-center cursor-zoom-in group text-left"
+              className="aspect-[3/4] max-h-[22rem] sm:max-h-[26rem] w-full bg-[#FAF7F2] relative flex items-center justify-center cursor-zoom-in group text-left"
               aria-label="View full look picture"
               title="Click to view full picture"
             >
@@ -256,10 +231,10 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                 />
               </div>
             </button>
-            <div className="px-3 py-2 text-[11px] text-[#5C585E] flex items-center justify-between gap-2">
+            <div className="px-2.5 py-1.5 text-[10px] text-[#5C585E] flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 <Sparkles className="w-3 h-3 text-[#9C6A61] shrink-0" />
-                <span className="truncate">Look visualization · tap to enlarge</span>
+                <span className="truncate">Tap to enlarge</span>
               </span>
               <ShareToFriendButton
                 variant="chip"
@@ -333,13 +308,13 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
         {/* Quick action buttons attached to this message */}
         {message.quickActions && message.quickActions.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
             {message.quickActions.map((action) => (
               <button
                 key={action.id}
                 type="button"
                 onClick={() => (onSelectAction ? onSelectAction(action) : onSelectPrompt(action.prompt))}
-                className="inline-flex items-center gap-1 text-left text-[11px] sm:text-xs font-medium px-3 py-2 min-h-11 max-w-full rounded-2xl bg-white hover:bg-[#FAF7F2] text-[#242326] border border-[#242326]/15 hover:border-[#9C6A61] transition-all cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1 text-left text-[11px] font-medium px-2.5 py-1.5 max-w-full rounded-full bg-transparent hover:bg-[#242326]/6 text-[#5C585E] hover:text-[#242326] border border-[#242326]/12 transition-colors cursor-pointer"
               >
                 <span className="leading-snug">{action.label}</span>
               </button>

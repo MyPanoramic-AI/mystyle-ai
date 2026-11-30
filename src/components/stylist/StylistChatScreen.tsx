@@ -923,7 +923,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col h-full min-h-0 overflow-hidden bg-[linear-gradient(180deg,#F3EDE4_0%,#F6F2EC_42%,#F8F4EE_100%)]">
+    <div className="relative flex flex-col h-full min-h-0 overflow-hidden bg-[#F6F2EC]">
       {/* Stylist Top Header */}
       <StylistHeader
         profile={profile}
@@ -954,18 +954,18 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
       {/* Chat Messages Scroll Container — content hugs the composer */}
       <div
         ref={chatScrollRef}
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-4 sm:px-6 lg:px-8"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-3 sm:px-4"
       >
-        <div className="max-w-3xl w-full mx-auto min-h-full flex flex-col justify-end py-3 sm:py-4">
-          <div className="space-y-3.5 sm:space-y-4">
+        <div className="max-w-3xl w-full mx-auto min-h-full flex flex-col justify-end py-2 sm:py-3">
+          <div className="space-y-5 sm:space-y-6">
             {/* Session Intro Kicker */}
             <div className="text-center">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9C6A61] px-3 py-1 rounded-full bg-white/80 border border-[#242326]/8 inline-flex items-center gap-1.5 shadow-xs">
+              <span className="text-[10px] font-medium tracking-wide text-[#866a40]/90 inline-flex items-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-[#B49361]" />
                 {localDemo || !connection ? 'Demonstration replies on this device' : serviceLabel}
               </span>
               {connection && !connection.aiConsent && !localDemo && (
-                <div className="mt-3 rounded-2xl border border-[#242326]/10 bg-white/90 px-4 py-3 text-xs text-[#5C585E] text-left shadow-xs">
+                <div className="mt-2 rounded-xl border border-[#242326]/8 bg-white/70 px-3 py-2.5 text-xs text-[#5C585E] text-left">
                   <p>Personalised styling is off, so saved colours, sizes, and budget stay out of the stylist. Your Wardrobe pieces are still available for outfit ideas.</p>
                   <button type="button" className="mt-2 font-semibold text-[#9C6A61]" onClick={() => void connection.onEnableConsent().catch((error: unknown) => {
                     setServiceNotice(error instanceof AccountApiError ? error.message : 'Personalised styling could not be turned on.');
@@ -975,7 +975,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
                 </div>
               )}
               {serviceNotice && !isPhotoConsentNotice(serviceNotice) && (
-                <div className="mt-3 rounded-2xl border border-[#242326]/10 bg-white/90 px-4 py-3 text-xs text-[#5C585E] text-left shadow-xs">
+                <div className="mt-2 rounded-xl border border-[#242326]/8 bg-white/70 px-3 py-2.5 text-xs text-[#5C585E] text-left">
                   <p>{serviceNotice}</p>
                   {offerLocalDemo && connection && !localDemo && (
                     <button type="button" className="mt-2 font-semibold text-[#9C6A61]" onClick={() => {
@@ -1008,26 +1008,21 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
 
             {/* Typing Indicator */}
             {isTyping && (
-              <div className="flex items-start gap-3 animate-in fade-in duration-200">
-                <div className="w-8 h-8 rounded-full bg-[#9C6A61] text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Sparkles className="w-4 h-4 text-white" />
-                </div>
-                <div className="rounded-2xl px-4 py-3 bg-white border border-[#242326]/10 shadow-xs flex items-center gap-2 max-w-[85%]">
-                  <span
-                    key={waitLineIndex}
-                    className="text-xs text-[#5C585E] font-medium animate-in fade-in duration-300"
-                  >
-                    {waitLineFor(
-                      stylistName,
-                      waitLineIndex,
-                      localDemo || !connection || serviceLabel.toLowerCase().includes('not a live'),
-                    )}
-                  </span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9C6A61] animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9C6A61] animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9C6A61] animate-bounce" />
-                  </div>
+              <div className="flex items-center gap-2 animate-in fade-in duration-200 px-0.5">
+                <span
+                  key={waitLineIndex}
+                  className="text-xs text-[#5C585E] font-medium animate-in fade-in duration-300"
+                >
+                  {waitLineFor(
+                    stylistName,
+                    waitLineIndex,
+                    localDemo || !connection || serviceLabel.toLowerCase().includes('not a live'),
+                  )}
+                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#9C6A61] animate-bounce [animation-delay:-0.3s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#9C6A61] animate-bounce [animation-delay:-0.15s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#9C6A61] animate-bounce" />
                 </div>
               </div>
             )}
@@ -1094,7 +1089,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
           }}
         />
       ) : (
-        <div className="shrink-0 border-t border-[#242326]/10 bg-white/95 backdrop-blur-md shadow-[0_-6px_20px_rgba(36,35,38,0.05)]">
+        <div className="shrink-0 border-t border-[#242326]/8 bg-[#F6F2EC]/95 backdrop-blur-md">
           <StylistInputBar
             onSendMessage={handleUserSend}
             isGenerating={isTyping}
