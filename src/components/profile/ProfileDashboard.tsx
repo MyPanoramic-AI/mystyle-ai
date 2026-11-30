@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserProfile, TemporaryPhotos } from '../../types';
 import { profileService } from '../../services/profileService';
 import { EditSectionModal, EditableSection } from './EditSectionModal';
@@ -39,6 +39,8 @@ import { Crown, Coins, Shield, Bell, Settings } from 'lucide-react';
 import { AccountApiError, accountApi, type ProfilePhotoSlot } from '../../services/accountApi';
 import { photosFromSlots } from '../../services/profilePhotosClient';
 import { fromApiProfile } from '../../services/profileContract';
+import { serverCodeToCataloguePlan } from '../../services/membershipPlanMap';
+import type { UserMembership } from '../../types/membership';
 import { formatHeight, formatWeight } from '../../utils/measurements';
 import { estimateSilhouetteFromCm, SILHOUETTE_OPTIONS } from '../../utils/silhouette';
 import { estimateSilhouetteFromPhotoUrls } from '../../utils/silhouetteFromPhoto';
@@ -122,6 +124,43 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const [silhouetteMessage, setSilhouetteMessage] = useState<string | null>(null);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
+  const [accountCreditBalance, setAccountCreditBalance] = useState<number | null>(null);
+  const [accountMembership, setAccountMembership] = useState<UserMembership | null>(null);
+
+  useEffect(() => {
+    if (!usesAccount) {
+      setAccountCreditBalance(null);
+      setAccountMembership(null);
+      return undefined;
+    }
+    let cancelled = false;
+    void Promise.all([
+      accountApi.membershipCredits(),
+      accountApi.membershipEntitlement(),
+    ]).then(([creditState, entitlement]) => {
+      if (cancelled) return;
+      setAccountCreditBalance(creditState.balance);
+      const planCode = entitlement.current?.planCode ?? 'FREE';
+      const since = entitlement.current?.effectiveFrom ?? null;
+      setAccountMembership({
+        planId: serverCodeToCataloguePlan(planCode),
+        billingCycle: 'monthly',
+        status: entitlement.current?.status === 'active' ? 'active' : 'cancelled',
+        renewsOn: entitlement.paymentsEnabled === true ? 'See billing provider' : 'No paid renewal — payments not connected',
+        startedOn: since ? since.slice(0, 10) : '—',
+        cancelAtPeriodEnd: false,
+        cardLast4: '',
+        paymentMethod: 'Payments not connected',
+      });
+    }).catch(() => {
+      if (cancelled) return;
+      setAccountCreditBalance(null);
+      setAccountMembership(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [usesAccount]);
 
   const completeness = profileService.calculateCompleteness(profile);
   const hasFullBodyPhoto = Boolean(photos.fullBodyFrontUrl || photos.fullBodyBackUrl || photos.fullBodyAdditionalUrl);
@@ -321,9 +360,12 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const wardrobePieceCount = wardrobeCounts ? wardrobeCounts.pieces : wardrobeItems.length;
   const wardrobeOutfitCount = wardrobeCounts ? wardrobeCounts.outfits : wardrobeOutfits.length;
   const savedBeauty = usesAccount ? [] : getSavedBeautyLooks();
-  const membership = getMembership();
-  const credits = getCreditBalance();
-  const totalCredits = credits.remainingCredits + credits.bonusCredits;
+  const demoMembership = getMembership();
+  const demoCredits = getCreditBalance();
+  const membership = usesAccount && accountMembership ? accountMembership : demoMembership;
+  const totalCredits = usesAccount
+    ? (accountCreditBalance ?? 0)
+    : demoCredits.remainingCredits + demoCredits.bonusCredits;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn pb-6">
@@ -479,7 +521,10 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
-              <span>{totalCredits} Credits</span>
+              <span>
+                {usesAccount && accountCreditBalance === null ? '…' : totalCredits}
+                {' '}Credits
+              </span>
             </button>
 
             <button
