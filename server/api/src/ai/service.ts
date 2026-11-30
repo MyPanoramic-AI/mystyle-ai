@@ -17,6 +17,7 @@ import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
 import { buildLookVisualPrompt, composeLookReferences, generateLookImage, isAdditiveLookEdit, shouldAttachLookImage } from './lookImage.js';
+import { loadLatestOutfitRecommendation, mergeFinishingIntoPriorOutfit } from './outfitFinishing.js';
 
 export interface StylistRuntime {
   db: Sql;
@@ -162,7 +163,13 @@ async function produce(
     if (!validated) {
       return { reply: safeFallback(), draft: { status: 'failed', provider: provider.id, model: completed.model, usage: completed.usage, costUsd: null, costStatus: 'unpriced' } };
     }
-    const withShop = ensureShopIntent(validated, context);
+    const priorOutfit = loadLatestOutfitRecommendation(runtime.db, conversationId);
+    const recentUserTexts = history
+      .filter((message) => message.role === 'user')
+      .map((message) => message.text)
+      .slice(-4);
+    const merged = mergeFinishingIntoPriorOutfit(validated, priorOutfit, text, recentUserTexts);
+    const withShop = ensureShopIntent(merged, context);
     if (isLive(runtime.config.provider)) {
       const priced = liveCost(runtime.config, completed.usage);
       return { reply: withShop, draft: { status: 'succeeded', provider: provider.id, model: completed.model, usage: completed.usage, durationMs: completed.durationMs, ...priced } };

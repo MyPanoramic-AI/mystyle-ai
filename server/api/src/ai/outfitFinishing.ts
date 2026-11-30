@@ -1,0 +1,209 @@
+/**
+ * When a customer asks to add/swap shoes or accessories on a chosen look,
+ * the model sometimes returns finishing-only pieces. Merge those onto the
+ * prior full outfit so the chat never resets to sneakers alone.
+ */
+
+import type { Sql } from '../db.js';
+import type { GarmentCategory, OutfitComponent, OutfitOption, StylistReply } from './schema.js';
+
+const CORE_CATEGORIES = new Set<GarmentCategory>(['tops', 'bottoms', 'dresses', 'outerwear']);
+const FINISHING_CATEGORIES = new Set<GarmentCategory>(['shoes', 'bags', 'accessories']);
+
+const FINISHING_ASK = /\b(sneakers?|trainers?|shoes?|loafers?|heels?|pumps?|sandals?|boots?|footwear|bags?|handbags?|totes?|clutches?|jewell?ery|earrings?|necklaces?|bracelets?|belts?|accessories|finishing|finish the look|swap (?:the )?(?:shoes?|sneakers?|trainers?)|with sneakers?|add (?:a |the |some )?(?:shoes?|sneakers?|trainers?|bags?|accessories))\b/i;
+
+export function isFinishingFollowUp(text: string): boolean {
+  return FINISHING_ASK.test(text);
+}
+
+export function coreGarmentCount(components: OutfitComponent[]): number {
+  return components.filter((piece) => CORE_CATEGORIES.has(piece.category)).length;
+}
+
+/** True when the reply only has shoes/bags/accessories (or empty core slots). */
+export function isFinishingOnlyOutfit(components: OutfitComponent[]): boolean {
+  if (!components.length) return false;
+  return coreGarmentCount(components) === 0
+    && components.every((piece) => FINISHING_CATEGORIES.has(piece.category));
+}
+
+function optionIndexFromText(text: string): number | null {
+  const match = text.match(/\b(?:option|opt\.?)\s*(?:#\s*)?([123]|one|two|three)\b/i);
+  if (!match?.[1]) return null;
+  const raw = match[1].toLowerCase();
+  if (raw === '1' || raw === 'one') return 0;
+  if (raw === '2' || raw === 'two') return 1;
+  if (raw === '3' || raw === 'three') return 2;
+  return null;
+}
+
+export function resolvePriorComponents(
+  prior: Pick<StylistReply, 'outfitComponents' | 'outfitOptions'>,
+  recentUserTexts: string[],
+): OutfitComponent[] {
+  const combined = recentUserTexts.join(' \n ');
+  const index = optionIndexFromText(combined);
+  if (index != null && prior.outfitOptions[index]?.components?.length) {
+    return prior.outfitOptions[index]!.components;
+  }
+  if (prior.outfitComponents.length) return prior.outfitComponents;
+  return prior.outfitOptions[0]?.components ?? [];
+}
+
+function withoutCategories(components: OutfitComponent[], categories: Set<GarmentCategory>): OutfitComponent[] {
+  return components.filter((piece) => !categories.has(piece.category));
+}
+
+function finishingPiecesFrom(components: OutfitComponent[]): OutfitComponent[] {
+  return components.filter((piece) => FINISHING_CATEGORIES.has(piece.category));
+}
+
+function mergeBaseWithFinishing(base: OutfitComponent[], finishing: OutfitComponent[]): OutfitComponent[] {
+  const categoriesTouched = new Set(finishing.map((piece) => piece.category));
+  const kept = withoutCategories(base, categoriesTouched);
+  return [...kept, ...finishing].slice(0, 8);
+}
+
+/**
+ * If the latest reply dropped the chosen outfit and only returned finishing
+ * pieces, rebuild full looks from the prior outfit + those finishing pieces.
+ */
+export function mergeFinishingIntoPriorOutfit(
+  reply: StylistReply,
+  prior: Pick<StylistReply, 'outfitTitle' | 'outfitComponents' | 'outfitOptions' | 'occasion'> | null,
+  userText: string,
+  recentUserTexts: string[] = [],
+): StylistReply {
+  if (!prior || reply.recommendationType !== 'style_suggestion') return reply;
+  if (!isFinishingFollowUp(userText)) return reply;
+
+  const priorBase = resolvePriorComponents(prior, [userText, ...recentUserTexts]);
+  if (coreGarmentCount(priorBase) === 0) return reply;
+
+  const replyComponents = reply.outfitComponents.length
+    ? reply.outfitComponents
+    : (reply.outfitOptions[0]?.components ?? []);
+  const optionsAreFinishingOnly = reply.outfitOptions.length > 0
+    && reply.outfitOptions.every((option) => isFinishingOnlyOutfit(option.components));
+  const topIsFinishingOnly = isFinishingOnlyOutfit(replyComponents);
+
+  if (!topIsFinishingOnly && !optionsAreFinishingOnly) return reply;
+
+  const finishingPool = optionsAreFinishingOnly
+    ? reply.outfitOptions.map((option) => finishingPiecesFrom(option.components))
+    : [finishingPiecesFrom(replyComponents)];
+
+  const mergedOptions: OutfitOption[] = finishingPool.slice(0, 3).map((finishing, index) => {
+    const pieces = finishing.length
+      ? finishing
+      : finishingPiecesFrom(reply.outfitOptions[index]?.components ?? replyComponents);
+    const components = mergeBaseWithFinishing(priorBase, pieces.length ? pieces : finishingPiecesFrom(replyComponents));
+    const priorTitle = prior.outfitOptions[
+      optionIndexFromText([userText, ...recentUserTexts].join(' ')) ?? 0
+    ]?.title ?? prior.outfitTitle ?? 'Your look';
+    return {
+      title: reply.outfitOptions[index]?.title?.trim()
+        || `${priorTitle} + ${pieces[0]?.name ?? 'finish'}`.slice(0, 80),
+      whyItWorks: reply.outfitOptions[index]?.whyItWorks
+        || 'Keeps your chosen outfit and updates the finishing pieces you asked for.',
+      components,
+    };
+  });
+
+  // Always expose three full looks when we had a prior outfit to build on.
+  while (mergedOptions.length < 3 && finishingPool[0]?.length) {
+    const fallback = mergeBaseWithFinishing(priorBase, finishingPool[0]!);
+    mergedOptions.push({
+      title: `${prior.outfitTitle ?? 'Your look'} finish ${mergedOptions.length + 1}`,
+      whyItWorks: 'Same outfit with an alternate finishing choice.',
+      components: fallback,
+    });
+  }
+
+  if (!mergedOptions.length) {
+    const fallbackFinishing = finishingPiecesFrom(replyComponents);
+    if (!fallbackFinishing.length) return reply;
+    mergedOptions.push({
+      title: prior.outfitTitle ?? 'Completed look',
+      whyItWorks: 'Your chosen outfit with the finishing pieces you asked for.',
+      components: mergeBaseWithFinishing(priorBase, fallbackFinishing),
+    });
+  }
+
+  const primary = mergedOptions[0]!;
+  return {
+    ...reply,
+    occasion: reply.occasion ?? prior.occasion ?? 'Finishing your look',
+    outfitTitle: primary.title,
+    outfitComponents: primary.components,
+    outfitOptions: mergedOptions.slice(0, 3),
+  };
+}
+
+export function loadLatestOutfitRecommendation(
+  db: Sql,
+  conversationId: string,
+): Pick<StylistReply, 'outfitTitle' | 'outfitComponents' | 'outfitOptions' | 'occasion'> | null {
+  try {
+    const rows = db.prepare(
+      `SELECT recommendation_json AS recommendationJson FROM ai_messages
+       WHERE conversation_id = ? AND role = 'assistant' AND recommendation_json IS NOT NULL
+       ORDER BY created_at DESC LIMIT 12`,
+    ).all(conversationId) as { recommendationJson: string }[];
+
+    for (const row of rows) {
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(row.recommendationJson) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+      const optionsRaw = Array.isArray(parsed.outfitOptions) ? parsed.outfitOptions : [];
+      const outfitOptions: OutfitOption[] = [];
+      for (const option of optionsRaw.slice(0, 3)) {
+        if (!option || typeof option !== 'object') continue;
+        const record = option as Record<string, unknown>;
+        const title = typeof record.title === 'string' ? record.title.trim() : '';
+        const components = parseLooseComponents(record.components);
+        if (!title && !components.length) continue;
+        outfitOptions.push({
+          title: title || 'Look',
+          whyItWorks: typeof record.whyItWorks === 'string' ? record.whyItWorks : null,
+          components,
+        });
+      }
+      const outfitComponents = parseLooseComponents(parsed.outfitComponents);
+      if (!outfitComponents.length && !outfitOptions.some((option) => option.components.length)) continue;
+      return {
+        outfitTitle: typeof parsed.outfitTitle === 'string' ? parsed.outfitTitle : null,
+        outfitComponents,
+        outfitOptions,
+        occasion: typeof parsed.occasion === 'string' ? parsed.occasion : null,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function parseLooseComponents(value: unknown): OutfitComponent[] {
+  if (!Array.isArray(value)) return [];
+  const components: OutfitComponent[] = [];
+  for (const item of value.slice(0, 8)) {
+    if (!item || typeof item !== 'object') continue;
+    const piece = item as Record<string, unknown>;
+    const name = typeof piece.name === 'string' ? piece.name.trim() : '';
+    const category = piece.category;
+    if (!name || typeof category !== 'string') continue;
+    if (![...CORE_CATEGORIES, ...FINISHING_CATEGORIES].includes(category as GarmentCategory)) continue;
+    components.push({
+      name: name.slice(0, 80),
+      category: category as GarmentCategory,
+      colour: typeof piece.colour === 'string' ? piece.colour.slice(0, 40) : null,
+      notes: typeof piece.notes === 'string' ? piece.notes.slice(0, 160) : null,
+      owned: piece.owned === true,
+    });
+  }
+  return components;
+}

@@ -366,45 +366,45 @@ export class MockTextProvider implements TextProvider {
         followUpQuestions: ['Go with the daytime linen birthday vibe.', 'Show me shoe and accessory ideas next.'],
       }) };
     }
-    if (/\b(shoes?|accessories|jewellery|jewelry|bag|belt|earrings?)\b/.test(text) && !/try[- ]?on|buy|price|in stock/.test(text)) {
+    if (/\b(shoes?|sneakers?|trainers?|accessories|jewellery|jewelry|bag|belt|earrings?)\b/.test(text) && !/try[- ]?on|buy|price|in stock/.test(text)) {
+      const sneakerAsk = /\b(sneakers?|trainers?)\b/.test(text);
+      const shoeA = sneakerAsk
+        ? { name: 'Clean white sneaker', category: 'shoes' as const, colour: 'white', notes: 'Relaxed finish for the same outfit.' }
+        : { name: 'Leather loafer', category: 'shoes' as const, colour: 'navy', notes: 'Polished without stealing focus from the outfit.' };
+      const shoeB = sneakerAsk
+        ? { name: 'Gum-sole trainer', category: 'shoes' as const, colour: 'cream', notes: 'Softer casual take on the same look.' }
+        : { name: 'Low block heel or elegant flat', category: 'shoes' as const, colour: 'neutral', notes: 'Choose based on how long you will stand.' };
+      const shoeC = sneakerAsk
+        ? { name: 'Retro court sneaker', category: 'shoes' as const, colour: 'navy', notes: 'Sporty colour link for the same outfit.' }
+        : { name: 'Simple flat or trainer in a clean colour', category: 'shoes' as const, colour: 'white', notes: 'If the day is more casual.' };
+      // Intentionally finishing-focused components — produce() merges these onto the prior full outfit.
       return { durationMs: 0, model: null, usage: { inputTokens: null, outputTokens: null, thoughtTokens: null }, reply: reply({
         recommendationType: 'style_suggestion',
         occasion: 'Outfit finishing',
-        outfitTitle: 'Finishing pieces for your look',
+        outfitTitle: sneakerAsk ? 'Same look with sneakers' : 'Finishing pieces for your look',
         suggestedColours: ['navy', 'ivory', 'soft gold'],
-        outfitComponents: [
-          { name: 'Leather loafer or low block heel', category: 'shoes', colour: 'navy', notes: 'Polished without stealing focus from the outfit.' },
-          { name: 'Structured mini bag or slim crossbody', category: 'bags', colour: 'ivory', notes: 'Keeps hands free and finishes the line.' },
-          { name: 'Fine gold earrings or slim bracelet', category: 'accessories', colour: 'soft gold', notes: 'One metallic accent is enough.' },
-        ],
+        outfitComponents: [shoeA],
         outfitOptions: [
           {
-            title: 'Polished loafer finish',
-            whyItWorks: 'Grounds most smart-casual outfits without a high heel.',
-            components: [
-              { name: 'Leather loafer', category: 'shoes', colour: 'navy', notes: 'Comfortable all-day finish.' },
-              { name: 'Slim belt if the trouser needs shape', category: 'accessories', colour: 'navy', notes: 'Optional.' },
-            ],
+            title: sneakerAsk ? 'White sneaker finish' : 'Polished loafer finish',
+            whyItWorks: 'Keeps your chosen outfit and updates the shoes.',
+            components: [shoeA],
           },
           {
-            title: 'Soft heel finish',
-            whyItWorks: 'Lifts evening or guest looks without a stiletto.',
-            components: [
-              { name: 'Low block heel or elegant flat', category: 'shoes', colour: 'neutral', notes: 'Choose based on how long you will stand.' },
-              { name: 'Fine gold earring', category: 'accessories', colour: 'soft gold', notes: 'Keeps the finish light.' },
-            ],
+            title: sneakerAsk ? 'Gum-sole trainer finish' : 'Soft heel finish',
+            whyItWorks: 'Same base look with an alternate shoe direction.',
+            components: [shoeB],
           },
           {
-            title: 'Bag-led finish',
-            whyItWorks: 'Useful when you want a practical extra with the outfit.',
-            components: [
-              { name: 'Structured crossbody or mini tote', category: 'bags', colour: 'ivory', notes: 'Matches light neutrals.' },
-              { name: 'Simple flat or trainer in a clean colour', category: 'shoes', colour: 'white', notes: 'If the day is more casual.' },
-            ],
+            title: sneakerAsk ? 'Court sneaker finish' : 'Clean flat finish',
+            whyItWorks: 'Same outfit, third finishing direction.',
+            components: [shoeC],
           },
         ],
-        accessories: ['fine gold earrings', 'slim belt'],
-        responseText: `Happy to finish the look.${colourNote}${avoidNote} Option 1: navy loafer with an optional slim belt. Option 2: a low block heel or elegant flat with fine gold earrings. Option 3: an ivory crossbody with a clean flat or trainer. Want jewellery, a different shoe height, or a bag tweak next?`,
+        accessories: sneakerAsk ? [] : ['fine gold earrings', 'slim belt'],
+        responseText: sneakerAsk
+          ? `Keeping your chosen outfit and swapping in sneakers.${colourNote}${avoidNote} Option 1: clean white sneakers. Option 2: gum-sole trainers. Option 3: navy court sneakers. Each keeps the same garments — only the shoes change.`
+          : `Keeping your chosen outfit and adding finishing pieces.${colourNote}${avoidNote} Option 1: navy loafer. Option 2: a low block heel or elegant flat. Option 3: a clean flat or trainer. Each keeps the same garments — only the finish changes.`,
         followUpQuestions: ['Show me jewellery ideas too.', 'Keep the shoes flat for this look.'],
       }) };
     }

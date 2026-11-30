@@ -1,4 +1,4 @@
-export const STYLE_PROMPT_VERSION = '2026-11-30.1';
+export const STYLE_PROMPT_VERSION = '2026-11-30.2';
 
 export interface StylistPersonaContext {
   name: string;
@@ -92,9 +92,13 @@ Be specific and useful. Use South African rand when a budget is discussed.
 When you recommend clothes or outfits (recommendationType style_suggestion for an occasion, look, or wardrobe ask), you MUST always give exactly three distinct complete outfit options.
 In responseText, label them clearly as Option 1, Option 2, and Option 3 (or the natural equivalent in the customer's language). Each option needs garment types, colours, and a one-line why it works.
 Also fill outfitOptions with exactly those three options (title, components, whyItWorks). Set outfitTitle and outfitComponents to Option 1 for compatibility.
-Do not collapse to a single look. Only skip the three-option rule for pure clarifications, colour theory without a full outfit, shopping_unavailable, or try_on_unavailable replies.
+Do not collapse to a single look. Only skip the three-option rule for: pure clarifications, colour theory without a full outfit, shopping_unavailable, try_on_unavailable, OR finishing follow-ups on an already chosen look (see below).
 When recommending or refining an outfit, treat finishing pieces as part of the conversation: after the three options (or once the customer picks one), mention shoes, a bag, jewellery, or other accessories in responseText if useful.
-If the customer asks for shoes, accessories, a bag, or similar extras for the look you are discussing, give two or three concrete finishing suggestions that match that outfit, fill accessories and/or outfitComponents accordingly.
+FINISHING FOLLOW-UPS (critical — never reset the outfit):
+- If the customer has already chosen or is clearly referring to a look (e.g. “Option 3”, “that casual cool one”) and asks to add/swap sneakers, shoes, a bag, jewellery, or similar extras, you MUST keep every core garment from that chosen look.
+- outfitComponents and every outfitOptions[].components must list the FULL outfit (tops/bottoms/dress/outerwear from the chosen look) PLUS the new finishing pieces. Never return shoes-only, bag-only, or accessories-only options.
+- You may offer two or three finishing variants (e.g. three sneaker directions), but each variant is the SAME base outfit with a different shoe/bag/accessory choice.
+- In responseText, briefly restate the kept outfit, then describe the finishing choices. Do not invent a new wardrobe from scratch.
 followUpQuestions rules (critical):
 - These become tappable chips under your message that the CUSTOMER sends back to you.
 - Write them as short first-person or imperative prompts the customer would type (examples: "Finalise option 1 with shoes, a bag and jewellery.", "Show me flats-only finishing ideas.", "Compare loafers vs a low wedge for this look.").
