@@ -1094,67 +1094,6 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
           }}
         />
       ) : (
-        {serviceNotice && isPhotoConsentNotice(serviceNotice) ? (
-          <div
-            className="absolute inset-0 z-40 flex items-end sm:items-center justify-center p-4 bg-[#242326]/45 backdrop-blur-[2px]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="stylist-consent-popup-title"
-          >
-            <div className="w-full max-w-md rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden">
-              <div className="px-5 pt-4 pb-2 flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-2xl bg-[#9C6A61]/15 text-[#9C6A61] flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <h2 id="stylist-consent-popup-title" className="font-serif text-lg text-[#242326] tracking-tight">
-                      Photograph consent needed
-                    </h2>
-                    <p className="mt-1.5 text-xs text-[#5C585E] leading-relaxed">
-                      {serviceNotice}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setServiceNotice(null)}
-                  className="w-8 h-8 rounded-full hover:bg-[#242326]/5 text-[#5C585E] flex items-center justify-center shrink-0 cursor-pointer"
-                  aria-label="Dismiss consent notice"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="px-5 pb-5 pt-2 flex flex-col sm:flex-row gap-2">
-                <Button
-                  type="button"
-                  variant="charcoal"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => {
-                    setServiceNotice(null);
-                    if (onOpenPrivacyConsent) {
-                      onOpenPrivacyConsent();
-                      return;
-                    }
-                    onNavigate('profile');
-                  }}
-                >
-                  Open privacy & consent
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setServiceNotice(null)}
-                >
-                  Not now
-                </Button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
         <div className="shrink-0 border-t border-[#242326]/10 bg-white/95 backdrop-blur-md shadow-[0_-6px_20px_rgba(36,35,38,0.05)]">
           <StylistInputBar
             onSendMessage={handleUserSend}
@@ -1217,6 +1156,67 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
           />
         </div>
       )}
+
+      {serviceNotice && isPhotoConsentNotice(serviceNotice) ? (
+        <div
+          className="absolute inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-[#242326]/45 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="stylist-consent-popup-title"
+        >
+          <div className="w-full max-w-md rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden mb-[env(safe-area-inset-bottom,0px)]">
+            <div className="px-5 pt-4 pb-2 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <span className="w-10 h-10 rounded-2xl bg-[#9C6A61]/15 text-[#9C6A61] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 id="stylist-consent-popup-title" className="font-serif text-lg text-[#242326] tracking-tight">
+                    Photograph consent needed
+                  </h2>
+                  <p className="mt-1.5 text-xs text-[#5C585E] leading-relaxed">
+                    {serviceNotice}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setServiceNotice(null)}
+                className="w-8 h-8 rounded-full hover:bg-[#242326]/5 text-[#5C585E] flex items-center justify-center shrink-0 cursor-pointer"
+                aria-label="Dismiss consent notice"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="px-5 pb-5 pt-2 flex flex-col sm:flex-row gap-2">
+              <Button
+                type="button"
+                variant="charcoal"
+                size="sm"
+                className="flex-1"
+                onClick={() => {
+                  setServiceNotice(null);
+                  if (onOpenPrivacyConsent) {
+                    onOpenPrivacyConsent();
+                    return;
+                  }
+                  onNavigate('profile');
+                }}
+              >
+                Open privacy & consent
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setServiceNotice(null)}
+              >
+                Not now
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       </div>
 
       {/* Profile Lens Modal */}
