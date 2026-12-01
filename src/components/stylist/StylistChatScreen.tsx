@@ -368,12 +368,17 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         }
       } else if (turn.role === 'assistant') {
         if (spokenTextHasOutfitOptions(turn.text)) {
-          const cards = voiceOutfitCardsFromText(turn.text, {
+          void (async () => {
+          let cards = voiceOutfitCardsFromText(turn.text, {
             idPrefix: `voice-${turn.id}`,
             profile,
             wardrobeItems: wardrobeItemsRef.current,
             occasion: lens.occasion || 'Outfit options',
           });
+          for (const card of cards) {
+            await hydrateLiveShopMatchesForOutfit(card, profile);
+          }
+          cards = cards.map((card) => enrichOutfitWithShopMatches(card, profile, wardrobeItemsRef.current));
           if (cards.length) {
             setVoiceOutfitCards(cards);
             setActiveShopOutfit(cards[0]);
@@ -393,6 +398,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
               ];
             });
           }
+          })();
         }
         if (voiceAssistantPromisedLook(turn.text)) {
           // Aria promised a look on screen — generate even if the user's ask was fragmented.
