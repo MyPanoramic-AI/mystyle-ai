@@ -455,7 +455,7 @@ export async function createVoiceLookVisual(opts: {
       'Replace any previous look. Do not crop to a close-up.',
       hasGarmentReferences
         ? 'Match the garment reference photos exactly — same jackets, denim, shoes, and accessories shown.'
-        : 'Reference photos are for FACE AND BODY identity only — completely replace every garment with the TEXT-ONLY GARMENT LIST.',
+        : 'Reference photos are FACE AND BODY identity only — keep this exact person recognisable; completely replace every garment with the TEXT-ONLY GARMENT LIST. Never invent a different face or model.',
     ].filter(Boolean).join(' ')
     : 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
   // Put the numbered garment list first so hair/makeup locks cannot truncate it away.
@@ -490,12 +490,11 @@ export async function createVoiceLookVisual(opts: {
       prompt: imagePrompt,
       referenceImages: references,
       fetchImpl: opts.fetchImpl,
-      // Concept-only still needs edits for likeness, but low fidelity so listed clothes can replace refs.
-      allowTextFallback: conceptOnlyNewOutfit
-        ? true
-        : (!hasCustomerPhoto && !hasGarmentReferences && !(hasPriorLook && additive)),
+      // Never invent a stranger when we have the customer's photos — text-only fallback drifts likeness.
+      // Keep high fidelity so the face stays the customer; concept prompts force garment replacement.
+      allowTextFallback: !hasCustomerPhoto && !hasGarmentReferences && !(hasPriorLook && additive),
       maxReferenceImages: Math.max(conceptOnlyNewOutfit ? 2 : 3, references.length),
-      inputFidelity: conceptOnlyNewOutfit ? 'low' : 'high',
+      inputFidelity: 'high',
     });
     const saved = saveMedia({
       db: opts.db,

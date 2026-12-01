@@ -295,6 +295,8 @@ test('concept complete outfit without garment photos forces text must-wear repla
   assert.match(prompt, /Black faux-leather moto jacket/i);
   assert.match(prompt, /Dark skinny jeans/i);
   assert.match(prompt, /Black ankle boots/i);
+  assert.match(prompt, /IDENTITY LOCK/i);
+  assert.match(prompt, /exact customer|Changing the outfit must NOT change the face|Never swap in a different face/i);
   assert.doesNotMatch(prompt, /additive edit of an existing look/i);
   assert.doesNotMatch(prompt, /Edit the previous fashion look visualization/i);
 });

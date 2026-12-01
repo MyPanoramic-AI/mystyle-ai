@@ -270,6 +270,7 @@ const CUSTOMER_IDENTITY_RULES = [
   'Do NOT invent a fashion model, stock model, celebrity, younger/older person, or different ethnicity. Do not “beautify” into a different identity.',
   'Likeness must stay unmistakable — a friend who knows them should recognise them instantly.',
   'Use reference photos for face and body identity only — never copy plain avatar base-layer clothing into the output.',
+  'Changing the outfit must NOT change the face: keep the same person while replacing clothes.',
 ].join(' ');
 
 /** Hair/makeup rows sometimes land in outfitComponents — they are not clothes to dress. */
@@ -390,15 +391,15 @@ export function buildLookVisualPrompt(input: {
   const garmentHint = input.hasGarmentReferences
     ? 'GARMENT PHOTO REFERENCES: images after the customer identity photos are the exact clothes (product or wardrobe photos). Dress the customer in those exact garments — same colour, fabric, wash, silhouette, hardware, and branding details. Do not invent substitute clothes or a different outfit.'
     : (completeNewOutfit
-      ? 'CONCEPT OUTFIT (no product photos): customer reference photos are for FACE AND BODY identity only. Completely replace every garment in those photos with the TEXT-ONLY / MUST-WEAR garment list (colour, fabric, and silhouette). Do not keep beige trousers, rust blouses, grey tees, or any other clothes from the identity photos.'
+      ? 'CONCEPT OUTFIT (no product photos): customer reference photos are for FACE AND BODY identity only — preserve that exact person. Completely replace every garment in those photos with the TEXT-ONLY / MUST-WEAR garment list (colour, fabric, and silhouette). Do not keep beige trousers, rust blouses, grey tees, or any other clothes from the identity photos. Never swap in a different face or model.'
       : '');
   const identity = input.hasCustomerPhoto || input.hasReferencePhoto ? CUSTOMER_IDENTITY_RULES : '';
 
   if (usePriorLookEdit && (input.hasCustomerPhoto || input.hasReferencePhoto)) {
     return [
       'Edit the fashion look using the reference images.',
-      'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
       identity,
+      'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
       hairLock,
       makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
@@ -432,13 +433,13 @@ export function buildLookVisualPrompt(input: {
 
   if (input.hasReferencePhoto || input.hasCustomerPhoto) {
     return [
-      "Create a polished fashion look visualization of this customer.",
+      "Create a polished fashion look visualization of this exact customer — not a model, not a lookalike.",
       identity,
       hairLock,
       makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
-      'Dress them in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
+      'Dress THIS customer in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
       'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
