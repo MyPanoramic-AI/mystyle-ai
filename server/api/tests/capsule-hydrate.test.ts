@@ -109,3 +109,106 @@ test('hydrateCapsuleFromSelectedStores asks for retailers when none are selected
   assert.equal(result.pieces.length, 0);
   assert.ok(result.shopNote?.toLowerCase().includes('favourite'));
 });
+
+test('hydrateCapsuleFromSelectedStores rejects menswear for a womenswear capsule', async () => {
+  const staples = everydayCapsule({
+    clothingGender: 'women',
+    sizes: { tops: 'M' },
+  }).filter((piece) => piece.name === 'White Button-Down Shirt').slice(0, 1);
+  assert.equal(staples.length, 1);
+
+  const shop: ShopOrchestrator = {
+    async search() {
+      return {
+        products: [
+          product({
+            externalId: 'mens-slub',
+            title: "Men's Ringspun Slub Button Down Shirt - White",
+            colour: 'White',
+            audience: 'men',
+            priceCents: 89900,
+            purchaseUrl: 'https://example.com/men/slub',
+          }),
+          product({
+            externalId: 'womens-blouse',
+            title: "Women's White Button-Down Shirt",
+            colour: 'White',
+            audience: 'women',
+            priceCents: 69900,
+            purchaseUrl: 'https://example.com/women/blouse',
+            imageUrls: ['https://example.com/women.jpg'],
+          }),
+        ],
+        fromCache: false,
+        retailersQueried: ['woolworths'],
+        retailersSucceeded: ['woolworths'],
+        retailersFailed: [],
+        usedDemoFallback: false,
+      };
+    },
+    async getProduct() {
+      return null;
+    },
+    connectors() {
+      return [];
+    },
+    anyLiveHealthy() {
+      return true;
+    },
+  };
+
+  const result = await hydrateCapsuleFromSelectedStores(
+    shop,
+    staples,
+    ['woolworths'],
+    new Map(),
+    { audienceToken: "women's", department: 'women' },
+  );
+  assert.equal(result.pieces.length, 1);
+  assert.equal(result.pieces[0].listingTitle, "Women's White Button-Down Shirt");
+  assert.equal(result.pieces[0].purchaseUrl, 'https://example.com/women/blouse');
+});
+
+test('hydrateCapsuleFromSelectedStores drops a staple when only menswear is returned for women', async () => {
+  const staples = everydayCapsule({ clothingGender: 'women' })
+    .filter((piece) => piece.name === 'White Button-Down Shirt')
+    .slice(0, 1);
+  const shop: ShopOrchestrator = {
+    async search() {
+      return {
+        products: [
+          product({
+            externalId: 'mens-only',
+            title: 'Ringspun Slub Button Down Shirt - White',
+            colour: 'White',
+            audience: null,
+            purchaseUrl: 'https://example.com/men/only',
+          }),
+        ],
+        fromCache: false,
+        retailersQueried: ['woolworths'],
+        retailersSucceeded: ['woolworths'],
+        retailersFailed: [],
+        usedDemoFallback: false,
+      };
+    },
+    async getProduct() {
+      return null;
+    },
+    connectors() {
+      return [];
+    },
+    anyLiveHealthy() {
+      return true;
+    },
+  };
+
+  const result = await hydrateCapsuleFromSelectedStores(
+    shop,
+    staples,
+    ['woolworths'],
+    new Map(),
+    { department: 'women' },
+  );
+  assert.equal(result.pieces.length, 0);
+});

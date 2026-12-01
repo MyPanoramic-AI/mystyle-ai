@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { authHeaders, register, startApi } from './harness.js';
-import { buildEverydayCapsule, everydayCapsule, resolveStarterStyleKey, starterBasicsForStyles } from '../src/domain/wardrobeBasics.js';
+import {
+  buildEverydayCapsule,
+  everydayCapsule,
+  resolveEffectiveClothingGender,
+  resolveStarterStyleKey,
+  starterBasicsForStyles,
+} from '../src/domain/wardrobeBasics.js';
 
 test('each known style resolves to exactly 10 starter basics', () => {
   const styles = [
@@ -60,6 +66,22 @@ test('capsule personalises by clothing gender, dress preference, and silhouette'
   assert.ok(pear.title.includes('Pear'));
   assert.ok(pear.silhouetteGuidance?.toLowerCase().includes('hip'));
   assert.equal(pear.pieces.find((piece) => piece.name === 'Black Midi Skirt')?.subcategory, 'A-line Skirt');
+
+  assert.equal(
+    resolveEffectiveClothingGender({
+      clothingGender: 'prefer-not-to-say',
+      dressPreference: 'happy-with-dresses',
+    }),
+    'women',
+  );
+  assert.equal(
+    resolveEffectiveClothingGender({
+      clothingGender: 'prefer-not-to-say',
+      preferredShoeStyles: ['pumps', 'flats'],
+    }),
+    'women',
+  );
+  assert.equal(resolveEffectiveClothingGender({ clothingGender: 'men' }), 'men');
 });
 
 test('completing a profile leaves the wardrobe empty for the customer to fill', async () => {

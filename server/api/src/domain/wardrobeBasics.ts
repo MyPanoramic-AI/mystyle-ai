@@ -3,6 +3,7 @@ import { createWardrobeItem, deleteWardrobeItem, listWardrobe } from './collecti
 import {
   personaliseCapsuleTemplates,
   resolveCapsuleDepartment,
+  resolveEffectiveClothingGender,
   silhouetteCapsuleGuidance,
   capsuleTitleFor,
   shopAudienceQueryToken,
@@ -12,7 +13,13 @@ import {
 import type { SilhouetteId } from './silhouette.js';
 
 export type { ClothingGenderId, CapsuleDepartment };
-export { resolveCapsuleDepartment, silhouetteCapsuleGuidance, capsuleTitleFor, shopAudienceQueryToken };
+export {
+  resolveCapsuleDepartment,
+  resolveEffectiveClothingGender,
+  silhouetteCapsuleGuidance,
+  capsuleTitleFor,
+  shopAudienceQueryToken,
+};
 
 export interface StarterBasicTemplate {
   name: string;

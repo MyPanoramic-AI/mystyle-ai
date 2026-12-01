@@ -37,6 +37,7 @@ import {
   CAPSULE_RULES,
   buildEverydayCapsule,
   ensureStarterWardrobeBasics,
+  resolveEffectiveClothingGender,
   shopAudienceQueryToken,
   type ClothingGenderId,
 } from '../domain/wardrobeBasics.js';
@@ -672,14 +673,22 @@ export function createApp(deps: AppDeps): express.Express {
     } catch (error) {
       if (!(error instanceof ApiError && error.code === 'not_found')) throw error;
     }
-    const clothingGender = typeof profile?.clothingGender === 'string'
+    const storedClothingGender = typeof profile?.clothingGender === 'string'
       ? profile.clothingGender as ClothingGenderId
       : null;
+    const dressPreference = typeof profile?.dressPreference === 'string' ? profile.dressPreference : null;
+    const preferredShoeStyles = Array.isArray(profile?.preferredShoeStyles)
+      ? profile.preferredShoeStyles.filter((item): item is string => typeof item === 'string')
+      : [];
+    const clothingGender = resolveEffectiveClothingGender({
+      clothingGender: storedClothingGender,
+      dressPreference,
+      preferredShoeStyles,
+    });
     const bodyShape = typeof profile?.bodyShape === 'string'
       ? profile.bodyShape as SilhouetteId
       : null;
     const bodyShapeLabel = typeof profile?.bodyShapeLabel === 'string' ? profile.bodyShapeLabel : null;
-    const dressPreference = typeof profile?.dressPreference === 'string' ? profile.dressPreference : null;
     const capsule = buildEverydayCapsule({
       sizes: {
         tops: typeof sizes.tops === 'string' ? sizes.tops : null,
@@ -703,13 +712,16 @@ export function createApp(deps: AppDeps): express.Express {
       capsule.pieces,
       retailers,
       ownedByName,
-      { audienceToken: shopAudienceQueryToken(clothingGender) },
+      {
+        audienceToken: shopAudienceQueryToken(clothingGender),
+        department: capsule.department,
+      },
     );
     res.json({
       style: null,
       title: capsule.title,
       department: capsule.department,
-      clothingGender: clothingGender ?? 'prefer-not-to-say',
+      clothingGender,
       bodyShape,
       bodyShapeLabel,
       silhouetteGuidance: capsule.silhouetteGuidance,

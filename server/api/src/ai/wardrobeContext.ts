@@ -5,8 +5,9 @@
 
 import type { Sql } from '../db.js';
 import { listWardrobe } from '../domain/collections.js';
-import { everydayCapsule } from '../domain/wardrobeBasics.js';
+import { everydayCapsule, resolveEffectiveClothingGender, type ClothingGenderId } from '../domain/wardrobeBasics.js';
 import { getProfile } from '../domain/profiles.js';
+import type { SilhouetteId } from '../domain/silhouette.js';
 
 function pieceLabel(item: {
   name?: unknown;
@@ -50,8 +51,13 @@ export function wardrobeLabelsFor(db: Sql, userId: string): {
         clothingGender?: unknown;
         bodyShape?: unknown;
         dressPreference?: unknown;
+        preferredShoeStyles?: unknown;
       };
       const raw = profile.sizes && typeof profile.sizes === 'object' ? profile.sizes : {};
+      const dressPreference = typeof profile.dressPreference === 'string' ? profile.dressPreference : null;
+      const preferredShoeStyles = Array.isArray(profile.preferredShoeStyles)
+        ? profile.preferredShoeStyles.filter((item): item is string => typeof item === 'string')
+        : [];
       capsuleOptions = {
         sizes: {
           tops: typeof raw.tops === 'string' ? raw.tops : null,
@@ -59,13 +65,17 @@ export function wardrobeLabelsFor(db: Sql, userId: string): {
           dress: typeof raw.dress === 'string' ? raw.dress : null,
           shoe: typeof raw.shoe === 'string' ? raw.shoe : null,
         },
-        clothingGender: typeof profile.clothingGender === 'string'
-          ? profile.clothingGender as import('../domain/wardrobeBasics.js').ClothingGenderId
-          : null,
+        clothingGender: resolveEffectiveClothingGender({
+          clothingGender: typeof profile.clothingGender === 'string'
+            ? profile.clothingGender as ClothingGenderId
+            : null,
+          dressPreference,
+          preferredShoeStyles,
+        }),
         bodyShape: typeof profile.bodyShape === 'string'
-          ? profile.bodyShape as import('../domain/silhouette.js').SilhouetteId
+          ? profile.bodyShape as SilhouetteId
           : null,
-        dressPreference: typeof profile.dressPreference === 'string' ? profile.dressPreference : null,
+        dressPreference,
       };
     } catch {
       capsuleOptions = {};

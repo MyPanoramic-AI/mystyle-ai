@@ -1,6 +1,8 @@
+import type { CapsuleDepartment } from '../domain/capsulePersonalise.js';
 import type { StyleCapsulePiece } from '../domain/wardrobeBasics.js';
 import { mapLimit } from './http.js';
 import type { ShopOrchestrator } from './orchestrator.js';
+import { audienceMatchScore, productAllowedForDepartment } from './productAudience.js';
 import type { SourceProduct } from './types.js';
 
 const HYDRATE_PARALLELISM = Number(process.env.CAPSULE_SHOP_PARALLELISM || 4);
@@ -44,19 +46,32 @@ function tokenOverlapScore(left: string, right: string): number {
   return score;
 }
 
-function searchQueryFor(piece: StyleCapsulePiece, audienceToken: string | null): string {
-  const colour = piece.colour.includes('&') ? piece.colour.split('&')[0].trim() : piece.colour;
-  const base = `${colour} ${piece.subcategory || piece.name}`.replace(/\s+/g, ' ').trim();
-  return audienceToken ? `${audienceToken} ${base}` : base;
+function searchQueryFor(
+  piece: StyleCapsulePiece,
+  audienceToken: string | null,
+  department: CapsuleDepartment | null,
+): string {
+  // Prefer the full staple name — subcategory alone ("Shirt") is too generic and
+  // often returns the wrong clothing department.
+  const base = piece.name.replace(/\s+/g, ' ').trim();
+  if (audienceToken) return `${audienceToken} ${base}`;
+  if (department === 'women') return `women's ${base}`;
+  if (department === 'men') return `men's ${base}`;
+  return base;
 }
 
-function scoreProduct(piece: StyleCapsulePiece, product: SourceProduct): number {
+function scoreProduct(
+  piece: StyleCapsulePiece,
+  product: SourceProduct,
+  department: CapsuleDepartment | null,
+): number {
   const haystack = [product.title, product.colour ?? '', product.category ?? '', product.subcategory ?? '', product.brand ?? '']
     .join(' ');
   let score = tokenOverlapScore(piece.name, haystack) * 3;
   score += tokenOverlapScore(piece.subcategory, haystack) * 2;
   score += tokenOverlapScore(piece.colour, haystack) * 2;
   score += tokenOverlapScore(piece.category, haystack);
+  score += audienceMatchScore(product, department);
   if (product.purchaseUrl) score += 2;
   if (product.imageUrls.length > 0) score += 1;
   if (product.priceCents != null) score += 1;
@@ -64,13 +79,20 @@ function scoreProduct(piece: StyleCapsulePiece, product: SourceProduct): number 
   return score;
 }
 
-function pickBestProduct(piece: StyleCapsulePiece, products: SourceProduct[]): SourceProduct | null {
-  const buyable = products.filter((product) => Boolean(product.purchaseUrl));
+function pickBestProduct(
+  piece: StyleCapsulePiece,
+  products: SourceProduct[],
+  department: CapsuleDepartment | null,
+): SourceProduct | null {
+  const buyable = products.filter(
+    (product) => Boolean(product.purchaseUrl) && productAllowedForDepartment(product, department),
+  );
   if (!buyable.length) return null;
   const ranked = [...buyable]
-    .map((product) => ({ product, score: scoreProduct(piece, product) }))
+    .map((product) => ({ product, score: scoreProduct(piece, product, department) }))
     .sort((a, b) => b.score - a.score || (a.product.priceCents ?? Number.MAX_SAFE_INTEGER) - (b.product.priceCents ?? Number.MAX_SAFE_INTEGER));
   const best = ranked[0];
+  // Require a real overlap and refuse strongly negative audience scores.
   if (!best || best.score < 2) return null;
   return best.product;
 }
@@ -84,7 +106,7 @@ export async function hydrateCapsuleFromSelectedStores(
   pieces: StyleCapsulePiece[],
   retailers: string[],
   ownedByName: Map<string, string>,
-  options: { audienceToken?: string | null } = {},
+  options: { audienceToken?: string | null; department?: CapsuleDepartment | null } = {},
 ): Promise<CapsuleHydrateResult> {
   if (!retailers.length) {
     return {
@@ -95,8 +117,9 @@ export async function hydrateCapsuleFromSelectedStores(
   }
 
   const audienceToken = options.audienceToken ?? null;
+  const department = options.department ?? null;
   const hydrated = await mapLimit(pieces, HYDRATE_PARALLELISM, async (piece): Promise<HydratedCapsulePiece | null> => {
-    const query = searchQueryFor(piece, audienceToken);
+    const query = searchQueryFor(piece, audienceToken, department);
     try {
       const result = await shop.search({
         q: query,
@@ -105,7 +128,7 @@ export async function hydrateCapsuleFromSelectedStores(
         page: 1,
         pageSize: 12,
       });
-      const match = pickBestProduct(piece, result.products);
+      const match = pickBestProduct(piece, result.products, department);
       if (!match?.purchaseUrl) return null;
       const purchaseUrl = match.purchaseUrl;
       const priceZar = match.priceCents != null ? Math.round(match.priceCents) / 100 : null;

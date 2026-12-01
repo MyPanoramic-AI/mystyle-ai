@@ -16,6 +16,36 @@ export function resolveCapsuleDepartment(gender: ClothingGenderId | null | undef
   return 'unisex';
 }
 
+/**
+ * Prefer an explicit clothing gender. For legacy accounts still on prefer-not-to-say,
+ * infer women from dress/skirt openness or feminine shoe styles so womenswear users
+ * are not shown menswear by default.
+ */
+export function resolveEffectiveClothingGender(input: {
+  clothingGender?: ClothingGenderId | null;
+  dressPreference?: string | null;
+  preferredShoeStyles?: string[] | null;
+}): ClothingGenderId {
+  const explicit = input.clothingGender ?? null;
+  if (explicit === 'women' || explicit === 'men' || explicit === 'non-binary') return explicit;
+
+  const dress = input.dressPreference || 'no-preference';
+  if (
+    dress === 'happy-with-dresses'
+    || dress === 'skirts-ok-no-dresses'
+    || dress === 'sometimes'
+  ) {
+    return 'women';
+  }
+
+  const shoes = Array.isArray(input.preferredShoeStyles) ? input.preferredShoeStyles : [];
+  if (shoes.some((style) => ['flats', 'pumps', 'stilettos', 'block-heels'].includes(style))) {
+    return 'women';
+  }
+
+  return explicit === 'prefer-not-to-say' ? 'prefer-not-to-say' : 'prefer-not-to-say';
+}
+
 export function shopAudienceQueryToken(gender: ClothingGenderId | null | undefined): string | null {
   const department = resolveCapsuleDepartment(gender);
   if (department === 'men') return "men's";
