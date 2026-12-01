@@ -37,6 +37,8 @@ function sampleCornerAverage(image: PixelImage): { r: number; g: number; b: numb
     [width - 3, height - 3],
     [Math.floor(width / 2), 2],
     [2, Math.floor(height / 2)],
+    [width - 3, Math.floor(height / 2)],
+    [Math.floor(width / 2), height - 3],
   ];
   let r = 0;
   let g = 0;
@@ -69,7 +71,7 @@ function isForeground(
   const colourDist = Math.abs(r - bg.r) + Math.abs(g - bg.g) + Math.abs(b - bg.b);
   const lumDist = Math.abs(lum - bg.lum);
   // Person vs plain backdrop: either colour distance or clear luminance separation.
-  return colourDist > 72 || lumDist > 28;
+  return colourDist > 64 || lumDist > 24;
 }
 
 function rowSpan(image: PixelImage, y: number, bg: { r: number; g: number; b: number; lum: number }): number {
@@ -87,40 +89,62 @@ function rowSpan(image: PixelImage, y: number, bg: { r: number; g: number; b: nu
   return right - left + 1;
 }
 
-function bandAverage(spans: number[], start: number, end: number): number {
+/** 3-sample median smooths speckles without erasing real waist dips. */
+function smoothSpans(spans: number[]): number[] {
+  if (spans.length < 3) return spans.slice();
+  const out = spans.slice();
+  for (let i = 1; i < spans.length - 1; i += 1) {
+    const a = spans[i - 1] ?? 0;
+    const b = spans[i] ?? 0;
+    const c = spans[i + 1] ?? 0;
+    out[i] = [a, b, c].sort((x, y) => x - y)[1]!;
+  }
+  return out;
+}
+
+function bandMax(spans: number[], start: number, end: number): number {
   const from = Math.max(0, Math.floor(start));
   const to = Math.min(spans.length - 1, Math.ceil(end));
   if (to < from) return 0;
-  let sum = 0;
-  let count = 0;
+  let max = 0;
+  for (let i = from; i <= to; i += 1) {
+    max = Math.max(max, spans[i] ?? 0);
+  }
+  return max;
+}
+
+function bandMinPositive(spans: number[], start: number, end: number): number {
+  const from = Math.max(0, Math.floor(start));
+  const to = Math.min(spans.length - 1, Math.ceil(end));
+  if (to < from) return 0;
+  let min = Number.POSITIVE_INFINITY;
   for (let i = from; i <= to; i += 1) {
     const value = spans[i] ?? 0;
-    if (value > 0) {
-      sum += value;
-      count += 1;
-    }
+    if (value > 0) min = Math.min(min, value);
   }
-  return count ? sum / count : 0;
+  return Number.isFinite(min) ? min : 0;
 }
 
 /**
  * Estimate shoulder / waist / hip pixel widths from a full-body photograph
  * by measuring horizontal body spans against a plain backdrop.
+ * Uses landmark search (max upper / min mid / max lower) instead of fixed averages.
  */
 export function extractBodyWidths(image: PixelImage): BodyWidthBands {
   if (image.width < 24 || image.height < 48) {
     throw new Error('Photograph is too small to estimate a styling silhouette. Use a clear full-body photo.');
   }
   const bg = sampleCornerAverage(image);
-  const spans: number[] = [];
+  const rawSpans: number[] = [];
   for (let y = 0; y < image.height; y += 1) {
-    spans.push(rowSpan(image, y, bg));
+    rawSpans.push(rowSpan(image, y, bg));
   }
+  const spans = smoothSpans(rawSpans);
 
   let top = -1;
   let bottom = -1;
   for (let y = 0; y < spans.length; y += 1) {
-    if ((spans[y] ?? 0) > image.width * 0.04) {
+    if ((spans[y] ?? 0) > image.width * 0.035) {
       if (top < 0) top = y;
       bottom = y;
     }
@@ -140,10 +164,10 @@ export function extractBodyWidths(image: PixelImage): BodyWidthBands {
   }
 
   const len = bodySpans.length;
-  // Relative bands along the detected body (head→feet).
-  const shoulder = bandAverage(bodySpans, len * 0.18, len * 0.30);
-  const waist = bandAverage(bodySpans, len * 0.44, len * 0.56);
-  const hip = bandAverage(bodySpans, len * 0.62, len * 0.78);
+  // Landmark windows along detected body (head→feet): skip head, find torso extrema.
+  const shoulder = bandMax(bodySpans, len * 0.14, len * 0.34);
+  const waist = bandMinPositive(bodySpans, len * 0.40, len * 0.58);
+  const hip = bandMax(bodySpans, len * 0.58, len * 0.80);
 
   if (shoulder < 4 || waist < 4 || hip < 4) {
     throw new Error('Could not read shoulder, waist, and hip proportions from this photograph.');

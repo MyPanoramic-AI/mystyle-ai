@@ -23,6 +23,7 @@ import type { Mailer } from '../email/types.js';
 import { getPreferences, getProfile, updatePreferences, updateProfile } from '../domain/profiles.js';
 import { assertPhotoSlot, deleteProfilePhotoSlot, readProfilePhotoSlots, uploadProfilePhotoSlot } from '../domain/profilePhotos.js';
 import { assertSilhouetteId, estimateSilhouetteForUser, listSilhouetteOptions, saveSilhouette } from '../domain/silhouette.js';
+import { estimateSilhouetteFromPhotos } from '../ai/silhouetteVision.js';
 import { createFamilyEvent, createFamilyMember, deleteFamilyEvent, deleteFamilyMember, getFamilyEvent, getFamilyMember, listFamily, listFamilyEvents, updateFamilyEvent, updateFamilyMember } from '../domain/family.js';
 import {
   cancelFamilyLinkInvite,
@@ -410,12 +411,24 @@ export function createApp(deps: AppDeps): express.Express {
   app.get('/api/profile/silhouette/options', route((_req, res) => {
     res.json({ options: listSilhouetteOptions() });
   }));
-  app.post('/api/profile/silhouette/estimate', route((req, res) => {
+  app.post('/api/profile/silhouette/estimate', route(async (req, res) => {
     const session = requireUser(req);
     const photoScan = req.body?.photoScan;
+    const fromPhotos = req.body?.fromPhotos === true;
     let estimated;
     let source: 'measurements' | 'photo_scan' = 'measurements';
-    if (photoScan && typeof photoScan === 'object') {
+    if (fromPhotos) {
+      const aiConfig = deps.aiConfig ?? loadAiConfig();
+      estimated = await estimateSilhouetteFromPhotos({
+        db: deps.db,
+        userId: session.userId,
+        config: aiConfig,
+        mediaDir: deps.config.mediaDir,
+        fetchImpl: deps.aiFetch,
+        now: deps.now,
+      });
+      source = 'photo_scan';
+    } else if (photoScan && typeof photoScan === 'object') {
       const id = assertSilhouetteId(photoScan.id);
       const match = listSilhouetteOptions().find((item) => item.id === id)!;
       const confidence = photoScan.confidence === 'high' || photoScan.confidence === 'low' || photoScan.confidence === 'medium'

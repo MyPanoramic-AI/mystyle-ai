@@ -462,12 +462,45 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     setSilhouetteBusy(true);
     setSilhouetteMessage(null);
     try {
-      const photoUrls = [photos.fullBodyFrontUrl, photos.fullBodyBackUrl, photos.fullBodyAdditionalUrl].filter(
-        (url): url is string => Boolean(url),
-      );
+      const hasFrontPhoto = Boolean(photos.fullBodyFrontUrl);
 
-      if (photoUrls.length) {
-        const scanned = await estimateSilhouetteFromPhotoUrls(photoUrls);
+      // Prefer server vision from uploaded full-body photos when signed in.
+      if (usesAccount && hasFrontPhoto) {
+        try {
+          const result = await accountApi.estimateSilhouette(true, undefined, { fromPhotos: true });
+          if (result.profile) {
+            await onUpdateProfile(fromApiProfile(result.profile));
+          }
+          setSilhouetteMessage(
+            result.estimate.disclaimer
+            || 'Styling silhouette determined from your full-body photographs.',
+          );
+          return;
+        } catch (error) {
+          if (error instanceof AccountApiError && error.status === 401) {
+            onUnauthenticated?.();
+            return;
+          }
+          if (error instanceof AccountApiError && error.code === 'external_photo_ai_consent_required') {
+            setSilhouetteMessage('Grant External AI photograph consent in Privacy to analyse silhouette from your photos, or we can scan on this device.');
+            onOpenMembership?.('privacy', 'external_photo_ai');
+            // Fall through to on-device scan so the user still gets a result.
+          } else if (!(error instanceof AccountApiError && (
+            error.code === 'silhouette_vision_disabled'
+            || error.code === 'silhouette_vision_failed'
+            || error.code === 'ai_budget_exhausted'
+          ))) {
+            throw error;
+          }
+        }
+      }
+
+      if (hasFrontPhoto) {
+        const scanned = await estimateSilhouetteFromPhotoUrls({
+          frontUrl: photos.fullBodyFrontUrl,
+          additionalUrl: photos.fullBodyAdditionalUrl,
+          backUrl: photos.fullBodyBackUrl,
+        });
         let fused = scanned;
         if (hasBodyMeasures) {
           const fromMeasures = estimateSilhouetteFromCm(
@@ -1239,7 +1272,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                     : 'No fitting photos selected yet'}
                 </span>
                 <span className="block text-[10px] text-[#9C6A61] mt-0.5">
-                  Upload a <strong>full-body back</strong> photo to unlock Back view in the Fitting Room. Optional 45° helps with drape. Front photos also power silhouette scanning (on-device — not sent to external AI from Profile).
+                  Upload a <strong>full-body back</strong> photo to unlock Back view in the Fitting Room. Optional 45° helps with drape. Front (and 45°) photos power silhouette scanning — with External AI consent we analyse the photos directly for higher accuracy.
                 </span>
                 {!photos.fullBodyBackUrl && (
                   <button
@@ -1626,7 +1659,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                     </p>
                   ) : (
                     <p className="text-[11px] text-[#5C585E] mt-1 leading-relaxed max-w-xl">
-                      Scan a full-body front photo to estimate hourglass, pear, inverted triangle, apple, or rectangle for cut suggestions.
+                      Scan your full-body photographs to determine hourglass, pear, inverted triangle, apple, or rectangle for cut suggestions.
                     </p>
                   )}
                 </div>

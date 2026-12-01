@@ -99,6 +99,15 @@ test('silhouette estimate requires measurements and never claims photo AI', asyn
     assert.equal(photoBody.estimate.usedPhotoAi, false);
     assert.equal(photoBody.profile.bodyShape, 'inverted-triangle');
     assert.equal(photoBody.profile.bodyShapeSource, 'photo_scan');
+
+    const fromPhotosBlocked = await fetch(`${api.base}/api/profile/silhouette/estimate`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ save: true, fromPhotos: true }),
+    });
+    const fromPhotosBody = await fromPhotosBlocked.json() as { code: string };
+    assert.equal(fromPhotosBlocked.status, 403);
+    assert.equal(fromPhotosBody.code, 'external_photo_ai_consent_required');
   } finally {
     await api.close();
   }

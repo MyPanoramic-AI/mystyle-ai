@@ -39,7 +39,11 @@ export interface AccountApi {
   devMailboxAction(id: string): Promise<{ id: string; kind: string; path: string }>;
   getProfile(): Promise<Record<string, unknown>>;
   saveProfile(body: Record<string, unknown>): Promise<Record<string, unknown>>;
-  estimateSilhouette(save?: boolean, photoScan?: { id: string; confidence?: string }): Promise<{
+  estimateSilhouette(
+    save?: boolean,
+    photoScan?: { id: string; confidence?: string },
+    options?: { fromPhotos?: boolean },
+  ): Promise<{
     estimate: {
       id: string;
       label: string;
@@ -807,10 +811,16 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
     devMailboxAction: (id) => request(`/api/dev/mailbox/${id}/action`),
     getProfile: () => request('/api/profile', { timeoutMs: 8_000 }),
     saveProfile: (body) => request('/api/profile', { method: 'PUT', body, csrf: true }),
-    estimateSilhouette: (save = true, photoScan) => request('/api/profile/silhouette/estimate', {
+    estimateSilhouette: (save = true, photoScan, options) => request('/api/profile/silhouette/estimate', {
       method: 'POST',
-      body: { save, photoScan: photoScan ?? undefined },
+      body: {
+        save,
+        photoScan: photoScan ?? undefined,
+        fromPhotos: options?.fromPhotos === true,
+      },
       csrf: true,
+      // Vision silhouette can take a bit longer with full-body photos.
+      timeoutMs: options?.fromPhotos ? 60_000 : undefined,
     }),
     silhouetteOptions: () => request('/api/profile/silhouette/options'),
     getPreferences: () => request('/api/preferences', { timeoutMs: 8_000 }),
