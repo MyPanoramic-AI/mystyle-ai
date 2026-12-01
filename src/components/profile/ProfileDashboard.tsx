@@ -150,12 +150,9 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const [makeupPreviewCache, setMakeupPreviewCache] = useState<MakeupPreviewCache | null>(null);
   const [makeupPreviewBusy, setMakeupPreviewBusy] = useState(false);
   const [lookPrefsBusy, setLookPrefsBusy] = useState<'hair' | 'makeup' | null>(null);
-  const [hairSectionOpen, setHairSectionOpen] = useState(
-    () => (photos.styleAvatarHairstyles ?? []).length !== AVATAR_HAIRSTYLE_PICK_COUNT,
-  );
-  const [makeupSectionOpen, setMakeupSectionOpen] = useState(
-    () => (photos.styleAvatarMakeups ?? []).length !== AVATAR_MAKEUP_PICK_COUNT,
-  );
+  /** Temporary expand while editing an already-complete hair/makeup set. */
+  const [hairReveal, setHairReveal] = useState(false);
+  const [makeupReveal, setMakeupReveal] = useState(false);
   const [accountCreditBalance, setAccountCreditBalance] = useState<number | null>(null);
   const [accountMembership, setAccountMembership] = useState<UserMembership | null>(null);
 
@@ -170,6 +167,20 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     if (!saved.length) return;
     setSelectedAvatarMakeups((previous) => (previous.length === AVATAR_MAKEUP_PICK_COUNT ? previous : saved.slice(0, AVATAR_MAKEUP_PICK_COUNT)));
   }, [photos.styleAvatarMakeups]);
+
+  const hairComplete = selectedAvatarHairstyles.length === AVATAR_HAIRSTYLE_PICK_COUNT;
+  const makeupComplete = selectedAvatarMakeups.length === AVATAR_MAKEUP_PICK_COUNT;
+  // Previews stay collapsed once four are selected; open only when none/incomplete, or after Change.
+  const hairSectionOpen = !hairComplete || hairReveal;
+  const makeupSectionOpen = !makeupComplete || makeupReveal;
+
+  useEffect(() => {
+    if (hairComplete) setHairReveal(false);
+  }, [hairComplete]);
+
+  useEffect(() => {
+    if (makeupComplete) setMakeupReveal(false);
+  }, [makeupComplete]);
 
   useEffect(() => {
     if (!usesAccount) {
@@ -255,28 +266,18 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
   const toggleAvatarHairstyle = (label: string) => {
     setSelectedAvatarHairstyles((previous) => {
-      if (previous.includes(label)) {
-        setHairSectionOpen(true);
-        return previous.filter((item) => item !== label);
-      }
+      if (previous.includes(label)) return previous.filter((item) => item !== label);
       if (previous.length >= AVATAR_HAIRSTYLE_PICK_COUNT) return previous;
-      const next = [...previous, label];
-      if (next.length === AVATAR_HAIRSTYLE_PICK_COUNT) setHairSectionOpen(false);
-      return next;
+      return [...previous, label];
     });
     setAvatarMessage(null);
   };
 
   const toggleAvatarMakeup = (label: string) => {
     setSelectedAvatarMakeups((previous) => {
-      if (previous.includes(label)) {
-        setMakeupSectionOpen(true);
-        return previous.filter((item) => item !== label);
-      }
+      if (previous.includes(label)) return previous.filter((item) => item !== label);
       if (previous.length >= AVATAR_MAKEUP_PICK_COUNT) return previous;
-      const next = [...previous, label];
-      if (next.length === AVATAR_MAKEUP_PICK_COUNT) setMakeupSectionOpen(false);
-      return next;
+      return [...previous, label];
     });
     setAvatarMessage(null);
   };
@@ -390,8 +391,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       }));
       setSelectedAvatarHairstyles(result.hairstyles);
       setSelectedAvatarMakeups(result.makeups);
-      if (kind === 'hair') setHairSectionOpen(false);
-      else setMakeupSectionOpen(false);
+      if (kind === 'hair') setHairReveal(false);
+      else setMakeupReveal(false);
       setAvatarMessage(
         kind === 'hair'
           ? 'Hairstyles saved. They stay selected after refresh.'
@@ -1352,7 +1353,9 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               <div className="space-y-3 rounded-2xl border border-[#242326]/8 bg-white/60 p-3 sm:p-4">
                 <button
                   type="button"
-                  onClick={() => setHairSectionOpen((open) => !open)}
+                  onClick={() => {
+                    if (hairComplete) setHairReveal((open) => !open);
+                  }}
                   aria-expanded={hairSectionOpen}
                   className="w-full flex items-start justify-between gap-3 text-left cursor-pointer"
                 >
@@ -1369,10 +1372,12 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                       {selectedAvatarHairstyles[0] ? ` · Avatar wears “${selectedAvatarHairstyles[0]}”` : ''}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[#9C6A61]">
-                    {hairSectionOpen ? 'Hide' : selectedAvatarHairstyles.length === AVATAR_HAIRSTYLE_PICK_COUNT ? 'Change' : 'Open'}
-                    <ChevronDown className={`w-4 h-4 transition-transform ${hairSectionOpen ? 'rotate-180' : ''}`} />
-                  </span>
+                  {hairComplete ? (
+                    <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[#9C6A61]">
+                      {hairReveal ? 'Hide' : 'Change'}
+                      <ChevronDown className={`w-4 h-4 transition-transform ${hairReveal ? 'rotate-180' : ''}`} />
+                    </span>
+                  ) : null}
                 </button>
                 {hairSectionOpen ? (
                   <>
@@ -1484,7 +1489,9 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               <div className="space-y-3 rounded-2xl border border-[#242326]/8 bg-white/60 p-3 sm:p-4">
                 <button
                   type="button"
-                  onClick={() => setMakeupSectionOpen((open) => !open)}
+                  onClick={() => {
+                    if (makeupComplete) setMakeupReveal((open) => !open);
+                  }}
                   aria-expanded={makeupSectionOpen}
                   className="w-full flex items-start justify-between gap-3 text-left cursor-pointer"
                 >
@@ -1501,10 +1508,12 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                       {selectedAvatarMakeups[0] ? ` · Avatar wears “${selectedAvatarMakeups[0]}”` : ''}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[#9C6A61]">
-                    {makeupSectionOpen ? 'Hide' : selectedAvatarMakeups.length === AVATAR_MAKEUP_PICK_COUNT ? 'Change' : 'Open'}
-                    <ChevronDown className={`w-4 h-4 transition-transform ${makeupSectionOpen ? 'rotate-180' : ''}`} />
-                  </span>
+                  {makeupComplete ? (
+                    <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[#9C6A61]">
+                      {makeupReveal ? 'Hide' : 'Change'}
+                      <ChevronDown className={`w-4 h-4 transition-transform ${makeupReveal ? 'rotate-180' : ''}`} />
+                    </span>
+                  ) : null}
                 </button>
                 {makeupSectionOpen ? (
                   <>
