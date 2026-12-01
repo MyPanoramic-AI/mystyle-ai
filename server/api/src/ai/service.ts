@@ -16,7 +16,7 @@ import { readOwnedMedia, saveMedia } from '../media/store.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
 import { readAvatarMakeups } from '../domain/avatarMakeups.js';
-import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
+import { identityMediaIdsForLookGeneration, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
 import {
   buildLookVisualPrompt,
@@ -25,9 +25,15 @@ import {
   ensureMakeupInLookPrompt,
   generateLookImage,
   isAdditiveLookEdit,
+  isCompleteOutfitLookBrief,
   isHairOrMakeupEdit,
+  isNonGarmentLookPiece,
   shouldAttachLookImage,
 } from './lookImage.js';
+import {
+  assembleLookProviderPrompt,
+  numberedGarmentBlock,
+} from './voiceVisual.js';
 import {
   isFinishingFollowUp,
   loadLatestOutfitRecommendation,
@@ -327,12 +333,15 @@ export function stylistAvailability(config: AiConfig): Record<string, unknown> {
   };
 }
 
-function loadProfileReferenceImages(runtime: StylistRuntime, userId: string): ProviderImagePart[] {
+function loadProfileReferenceImages(
+  runtime: StylistRuntime,
+  userId: string,
+  mode: 'default' | 'concept' = 'default',
+): ProviderImagePart[] {
   if (!runtime.mediaDir) return [];
   try {
     const slots = readProfilePhotoSlots(runtime.db, userId);
-    // Prefer baked style avatar; otherwise full-body then portrait (max 2 raw slots).
-    const ids = identityMediaIdsForLooks(slots);
+    const ids = identityMediaIdsForLookGeneration(slots, mode);
     const images: ProviderImagePart[] = [];
     for (const id of ids) {
       const ownedMedia = readOwnedMedia(runtime.db, runtime.mediaDir, userId, id);
@@ -342,6 +351,29 @@ function loadProfileReferenceImages(runtime: StylistRuntime, userId: string): Pr
   } catch {
     return [];
   }
+}
+
+function garmentPiecesFromReply(reply: StylistReply): Array<{
+  name: string;
+  category: string | null;
+  colour: string | null;
+  notes: string | null;
+}> {
+  const source = reply.outfitComponents.length
+    ? reply.outfitComponents
+    : (reply.outfitOptions[0]?.components ?? []);
+  const pieces: Array<{ name: string; category: string | null; colour: string | null; notes: string | null }> = [];
+  for (const piece of source.slice(0, 8)) {
+    if (!piece?.name?.trim()) continue;
+    if (isNonGarmentLookPiece(piece.name, piece.category)) continue;
+    pieces.push({
+      name: piece.name.trim(),
+      category: piece.category || null,
+      colour: piece.colour,
+      notes: piece.notes,
+    });
+  }
+  return pieces;
 }
 
 function pushComponentBits(bits: string[], piece: unknown): void {
@@ -461,32 +493,47 @@ async function maybeAttachLookImage(
   const priorLook = attachmentImages.length
     ? null
     : loadLatestLookReference(runtime, userId, conversationId);
-  const profileImages = loadProfileReferenceImages(runtime, userId);
-  const composed = composeLookReferences({
-    profileImages,
-    priorLookImage: priorLook?.image ?? null,
-    attachmentImages,
-  });
-  const references = composed.references;
-  const hasPriorLook = composed.hasPriorLook;
-  const hasCustomerPhoto = composed.hasCustomerPhoto;
+  const garmentPieces = garmentPiecesFromReply(reply);
+  const garmentBlock = garmentPieces.length ? numberedGarmentBlock(garmentPieces) : null;
   // Prefer the CURRENT reply's full outfit (includes newly added sneakers) over a stale prior look brief.
-  const replyOutfit = outfitContextFromReply(reply);
+  const replyOutfit = garmentBlock || outfitContextFromReply(reply);
   const priorContext = priorLook?.outfitContext ?? null;
   const outfitContext = replyOutfit || priorContext;
 
   const finishingAsk = isFinishingFollowUp(userText)
     || isAdditiveLookEdit(`${userText} ${reply.lookVisualPrompt ?? ''}`)
     || isHairOrMakeupEdit(userText);
-  const additive = finishingAsk || isAdditiveLookEdit(`${userText} ${outfitContext ?? ''}`);
+  const completeNew = isCompleteOutfitLookBrief(
+    `${userText} ${reply.lookVisualPrompt ?? ''} ${outfitContext ?? ''} ${garmentBlock ?? ''}`,
+  ) || (Boolean(garmentPieces.length) && !finishingAsk);
+  const additive = !completeNew && (finishingAsk || isAdditiveLookEdit(`${userText} ${outfitContext ?? ''}`));
 
   if (!shouldAttachLookImage({
     userText,
-    modelIntent: reply.lookVisualIntent || (finishingAsk && Boolean(outfitContext || hasPriorLook)),
-    hasPriorLook,
+    modelIntent: reply.lookVisualIntent || (finishingAsk && Boolean(outfitContext || priorLook)),
+    hasPriorLook: Boolean(priorLook),
   })) {
     return reply;
   }
+
+  const conceptMode = completeNew && !additive;
+  const profileImages = loadProfileReferenceImages(runtime, userId, conceptMode ? 'concept' : 'default');
+  // Fail closed: never invent a stranger for "of me" looks.
+  if (!profileImages.length && !attachmentImages.length) {
+    logEvent('look_image_attach_skipped', { reason: 'look_identity_required' }, 'warn');
+    return reply;
+  }
+
+  const composed = composeLookReferences({
+    profileImages,
+    priorLookImage: conceptMode ? null : (priorLook?.image ?? null),
+    attachmentImages,
+    max: 3,
+    maxProfile: 2,
+  });
+  const references = composed.references;
+  const hasPriorLook = composed.hasPriorLook;
+  const hasCustomerPhoto = composed.hasCustomerPhoto;
 
   const lookCost = runtime.config.lookImageUsd;
   if (spent(runtime.db) + lookCost > runtime.config.maxBudgetUsd) return reply;
@@ -516,25 +563,31 @@ async function maybeAttachLookImage(
         preferredMakeups,
       )
       : null;
-    const prompt = buildLookVisualPrompt({
+    const promptBody = buildLookVisualPrompt({
       userText,
       modelPrompt,
       hasReferencePhoto: references.length > 0,
       hasPriorLook: hasPriorLook || (isHairOrMakeupEdit(userText) && Boolean(lockedOutfit)),
       hasCustomerPhoto,
+      hasGarmentReferences: false,
       outfitContext: lockedOutfit,
       preferredHairstyles,
       preferredMakeups,
     });
-    // Never invent a stranger when the customer uploaded photos. For additive edits without
-    // customer photos, also avoid text-only fallback that can become a product shot.
+    const prompt = assembleLookProviderPrompt({
+      garmentBlock,
+      body: promptBody,
+      maxLen: 3200,
+    });
     const image = await generateLookImage({
       config: runtime.config,
       prompt,
       referenceImages: references,
       fetchImpl: runtime.fetchImpl,
-      // Never invent a stranger when we have the customer's photos — text-only fallback drifts likeness.
-      allowTextFallback: !hasCustomerPhoto && !(hasPriorLook && additive && !lockedOutfit),
+      // Never invent a stranger when customer identity photos exist.
+      allowTextFallback: !hasCustomerPhoto && !attachmentImages.length,
+      maxReferenceImages: Math.max(2, references.length),
+      inputFidelity: 'high',
     });
     const saved = saveMedia({
       db: runtime.db,

@@ -12,6 +12,10 @@ import {
   shouldAttachLookImage,
   wantsLookVisualization,
 } from '../src/ai/lookImage.js';
+import {
+  assembleLookProviderPrompt,
+  numberedGarmentBlock,
+} from '../src/ai/voiceVisual.js';
 
 test('wantsLookVisualization detects hair and accessory requests', () => {
   assert.equal(wantsLookVisualization('Can you style my hair and add accessories?', false), true);
@@ -276,7 +280,7 @@ test('buildLookVisualPrompt requires garment photo fidelity when refs exist', ()
     outfitContext: 'outerwear: Nkanyiso Denim Jacket - Black; bottoms: Super Skinny Denim - Black',
   });
   assert.match(prompt, /GARMENT PHOTO REFERENCES/i);
-  assert.match(prompt, /exact garments/i);
+  assert.match(prompt, /exact photographed garments|MUST-WEAR/i);
   assert.match(prompt, /Nkanyiso Denim Jacket/i);
 });
 
@@ -291,7 +295,7 @@ test('concept complete outfit without garment photos forces text must-wear repla
     outfitContext: 'TEXT-ONLY GARMENT LIST (mandatory — wear every item, invent nothing else): 1. outerwear Black faux-leather moto jacket 2. tops Charcoal band tee 3. bottoms Dark skinny jeans 4. shoes Black ankle boots',
   });
   assert.match(prompt, /CONCEPT OUTFIT|FACE AND BODY identity only/i);
-  assert.match(prompt, /replace every garment|MUST-WEAR-EXACTLY|TEXT-ONLY GARMENT LIST/i);
+  assert.match(prompt, /MUST-WEAR OUTFIT|MUST-WEAR-EXACTLY|TEXT-ONLY GARMENT LIST/i);
   assert.match(prompt, /Black faux-leather moto jacket/i);
   assert.match(prompt, /Dark skinny jeans/i);
   assert.match(prompt, /Black ankle boots/i);
@@ -299,4 +303,36 @@ test('concept complete outfit without garment photos forces text must-wear repla
   assert.match(prompt, /exact customer|Changing the outfit must NOT change the face|Never swap in a different face/i);
   assert.doesNotMatch(prompt, /additive edit of an existing look/i);
   assert.doesNotMatch(prompt, /Edit the previous fashion look visualization/i);
+  // Must-wear appears before hairstyle lock text when locks are present.
+  const withLocks = buildLookVisualPrompt({
+    userText: 'NEW COMPLETE OUTFIT. Outfit pieces: tops: band tee; bottoms: skinny jeans.',
+    modelPrompt: null,
+    hasReferencePhoto: true,
+    hasCustomerPhoto: true,
+    hasGarmentReferences: false,
+    outfitContext: 'TEXT-ONLY GARMENT LIST: 1. tops band tee 2. bottoms skinny jeans',
+    preferredHairstyles: ['Sleek low bun'],
+  });
+  const mustIdx = withLocks.indexOf('MUST-WEAR OUTFIT');
+  const hairIdx = withLocks.indexOf('HAIRSTYLE LOCK');
+  assert.ok(mustIdx >= 0 && hairIdx >= 0 && mustIdx < hairIdx);
+});
+
+test('assembleLookProviderPrompt keeps garment list first under the char budget', () => {
+  const block = numberedGarmentBlock([
+    { name: 'Black faux-leather moto jacket', category: 'outerwear', colour: 'black', notes: null },
+    { name: 'Charcoal band tee', category: 'tops', colour: 'charcoal', notes: null },
+    { name: 'Dark skinny jeans', category: 'bottoms', colour: 'black', notes: null },
+    { name: 'Black ankle boots', category: 'shoes', colour: 'black', notes: null },
+  ]);
+  assert.ok(block);
+  const assembled = assembleLookProviderPrompt({
+    garmentBlock: block,
+    body: `${'x'.repeat(4000)} trailing body`,
+    hairMakeupLocks: 'HAIRSTYLE LOCK: Soft waves',
+    maxLen: 500,
+  });
+  assert.ok(assembled.startsWith('TEXT-ONLY GARMENT LIST'));
+  assert.match(assembled, /Black faux-leather moto jacket/);
+  assert.ok(assembled.length <= 500);
 });

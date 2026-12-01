@@ -388,20 +388,30 @@ export function buildLookVisualPrompt(input: {
       : (completeNewOutfit
         ? 'This is a NEW complete outfit: replace every garment with the listed pieces. Do not keep clothes from any previous look.'
         : ''));
+  const outfitMustWear = (input.outfitContext || '').trim()
+    ? `MUST-WEAR OUTFIT (mandatory): ${input.outfitContext!.trim()}`
+    : '';
   const garmentHint = input.hasGarmentReferences
-    ? 'GARMENT PHOTO REFERENCES: images after the customer identity photos are the exact clothes (product or wardrobe photos). Dress the customer in those exact garments — same colour, fabric, wash, silhouette, hardware, and branding details. Do not invent substitute clothes or a different outfit.'
-    : (completeNewOutfit
-      ? 'CONCEPT OUTFIT (no product photos): customer reference photos are for FACE AND BODY identity only — preserve that exact person. Completely replace every garment in those photos with the TEXT-ONLY / MUST-WEAR garment list (colour, fabric, and silhouette). Do not keep beige trousers, rust blouses, grey tees, or any other clothes from the identity photos. Never swap in a different face or model.'
+    ? [
+      'GARMENT PHOTO REFERENCES: images after the customer identity photos are product/wardrobe photos of clothes to wear.',
+      'Dress the customer in those exact photographed garments where provided.',
+      outfitMustWear
+        ? 'Also wear every remaining item in the MUST-WEAR / TEXT-ONLY garment list — do not invent substitutes for missing pieces.'
+        : 'Do not invent substitute clothes or a different outfit.',
+    ].filter(Boolean).join(' ')
+    : (completeNewOutfit || outfitMustWear
+      ? 'CONCEPT OUTFIT: customer reference photos are for FACE AND BODY identity only — preserve that exact person. Completely replace every garment with the MUST-WEAR / TEXT-ONLY list. Do not keep beige trousers, rust blouses, grey tees, or any clothes from the identity photos. Never swap in a different face or model.'
       : '');
   const identity = input.hasCustomerPhoto || input.hasReferencePhoto ? CUSTOMER_IDENTITY_RULES : '';
+  // Identity + must-wear first; hair/makeup locks last so they cannot bury the outfit.
+  const tailLocks = [hairLock, makeupLock].filter(Boolean);
 
   if (usePriorLookEdit && (input.hasCustomerPhoto || input.hasReferencePhoto)) {
     return [
       'Edit the fashion look using the reference images.',
       identity,
+      outfitMustWear,
       'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
-      hairLock,
-      makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
       'Apply the requested addition or change from the styling request while keeping a complete styled outfit.',
@@ -411,6 +421,7 @@ export function buildLookVisualPrompt(input: {
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
       'No logos, no retailer watermarks, no text overlays, no price tags.',
       `Styling request: ${brief}`,
+      ...tailLocks,
     ].filter(Boolean).join(' ');
   }
 
@@ -418,8 +429,7 @@ export function buildLookVisualPrompt(input: {
     return [
       'Edit the previous fashion look visualization image provided as the reference.',
       'Preserve the same person, pose, and framing. Preserve styled garments unless the brief changes them.',
-      hairLock,
-      makeupLock,
+      outfitMustWear,
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
       'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never avatar base clothes or accessory-only shots.',
@@ -428,6 +438,7 @@ export function buildLookVisualPrompt(input: {
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
       'No logos, no retailer watermarks, no text overlays, no price tags.',
       `Styling request: ${brief}`,
+      ...tailLocks,
     ].filter(Boolean).join(' ');
   }
 
@@ -435,8 +446,7 @@ export function buildLookVisualPrompt(input: {
     return [
       "Create a polished fashion look visualization of this exact customer — not a model, not a lookalike.",
       identity,
-      hairLock,
-      makeupLock,
+      outfitMustWear,
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
       'Dress THIS customer in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
@@ -446,13 +456,13 @@ export function buildLookVisualPrompt(input: {
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
       'No logos, no retailer watermarks, no text overlays, no price tags.',
       `Styling request: ${brief}`,
+      ...tailLocks,
     ].filter(Boolean).join(' ');
   }
 
   return [
     'Create a photorealistic fashion look visualization for an adult customer in a complete styled outfit with a finished hairstyle.',
-    hairLock,
-    makeupLock,
+    outfitMustWear,
     NEVER_AVATAR_OUTFIT_RULES,
     garmentHint,
     LOOK_COMPOSITION_RULES,
@@ -460,6 +470,7 @@ export function buildLookVisualPrompt(input: {
     'South African fashion context, natural lighting, editorial quality.',
     'No logos, watermarks, or readable text.',
     `Styling request: ${brief}`,
+    ...tailLocks,
   ].filter(Boolean).join(' ');
 }
 

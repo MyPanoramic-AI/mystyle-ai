@@ -71,22 +71,11 @@ export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlot
   };
 }
 
-/**
- * Media IDs used as customer identity for look visualizations.
- * Prefer styling avatar + original portrait so face likeness stays anchored to real photos
- * (avatar alone can drift). Fall back to full-body front + portrait.
- */
-export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
-  const ids = [
-    slots.styleAvatarMediaId,
-    slots.portraitMediaId,
-    slots.fullBodyFrontMediaId,
-    slots.fullBodyBackMediaId,
-  ].filter((id): id is string => Boolean(id));
+function uniqueMediaIds(ids: Array<string | null | undefined>, max: number): string[] {
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const id of ids) {
-    if (seen.has(id) || unique.length >= 3) continue;
+    if (!id || seen.has(id) || unique.length >= max) continue;
     seen.add(id);
     unique.push(id);
   }
@@ -94,24 +83,52 @@ export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
 }
 
 /**
- * Identity refs for concept-only "See this look" (no garment product photos).
- * Portrait / full-body only — never the clothed style avatar, which high-fidelity
- * edits tend to keep instead of dressing the listed pieces.
+ * Media IDs used as customer identity for look visualizations.
+ * Prefer styling avatar + original portrait so face likeness stays anchored to real photos
+ * (avatar alone can drift). Fall back to full-body front + portrait.
  */
-export function identityMediaIdsForConceptLooks(slots: ProfilePhotoSlotIds): string[] {
-  const ids = [
+export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
+  return uniqueMediaIds([
+    slots.styleAvatarMediaId,
     slots.portraitMediaId,
     slots.fullBodyFrontMediaId,
     slots.fullBodyBackMediaId,
-  ].filter((id): id is string => Boolean(id));
-  const seen = new Set<string>();
-  const unique: string[] = [];
-  for (const id of ids) {
-    if (seen.has(id) || unique.length >= 2) continue;
-    seen.add(id);
-    unique.push(id);
-  }
-  return unique;
+  ], 3);
+}
+
+/**
+ * Identity refs for concept-only "See this look" (no garment product photos).
+ * Portrait / full-body only — never the clothed style avatar, which high-fidelity
+ * edits tend to keep instead of dressing the listed pieces.
+ * If portrait+body are missing, fall back to avatar rather than empty refs (stranger risk).
+ */
+export function identityMediaIdsForConceptLooks(slots: ProfilePhotoSlotIds): string[] {
+  const withoutAvatar = uniqueMediaIds([
+    slots.portraitMediaId,
+    slots.fullBodyFrontMediaId,
+    slots.fullBodyBackMediaId,
+  ], 2);
+  if (withoutAvatar.length) return withoutAvatar;
+  return uniqueMediaIds([slots.styleAvatarMediaId], 1);
+}
+
+/**
+ * Unified identity selection for look generation.
+ * - always anchors on portrait when present
+ * - concept / no-garment: exclude avatar when portrait or body exists; avatar-only as last resort
+ * - product / default: portrait first, then avatar or full-body
+ */
+export function identityMediaIdsForLookGeneration(
+  slots: ProfilePhotoSlotIds,
+  mode: 'default' | 'concept' = 'default',
+): string[] {
+  if (mode === 'concept') return identityMediaIdsForConceptLooks(slots);
+  return uniqueMediaIds([
+    slots.portraitMediaId,
+    slots.styleAvatarMediaId,
+    slots.fullBodyFrontMediaId,
+    slots.fullBodyBackMediaId,
+  ], 3);
 }
 
 function slotMediaId(slots: ReturnType<typeof readProfilePhotoSlots>, slot: PhotoSlot): string | null {

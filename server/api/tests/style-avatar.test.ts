@@ -8,6 +8,7 @@ import {
 } from '../src/ai/styleAvatar.js';
 import {
   identityMediaIdsForConceptLooks,
+  identityMediaIdsForLookGeneration,
   identityMediaIdsForLooks,
   type ProfilePhotoSlotIds,
 } from '../src/domain/profilePhotos.js';
@@ -67,7 +68,7 @@ test('identityMediaIdsForLooks prefers avatar plus portrait for likeness', () =>
   })), ['p1', 'f1', 'b1']);
 });
 
-test('identityMediaIdsForConceptLooks excludes style avatar', () => {
+test('identityMediaIdsForConceptLooks excludes style avatar when portrait exists', () => {
   assert.deepEqual(identityMediaIdsForConceptLooks(slots({
     styleAvatarMediaId: 'avatar-1',
     portraitMediaId: 'p1',
@@ -75,9 +76,24 @@ test('identityMediaIdsForConceptLooks excludes style avatar', () => {
     fullBodyBackMediaId: 'b1',
   })), ['p1', 'f1']);
 
+  // Avatar-only is last resort so we never emit empty refs (stranger risk).
   assert.deepEqual(identityMediaIdsForConceptLooks(slots({
     styleAvatarMediaId: 'avatar-only',
-  })), []);
+  })), ['avatar-only']);
+});
+
+test('identityMediaIdsForLookGeneration anchors on portrait first for product mode', () => {
+  assert.deepEqual(identityMediaIdsForLookGeneration(slots({
+    styleAvatarMediaId: 'avatar-1',
+    portraitMediaId: 'p1',
+    fullBodyFrontMediaId: 'f1',
+  }), 'default'), ['p1', 'avatar-1', 'f1']);
+
+  assert.deepEqual(identityMediaIdsForLookGeneration(slots({
+    styleAvatarMediaId: 'avatar-1',
+    portraitMediaId: 'p1',
+    fullBodyFrontMediaId: 'f1',
+  }), 'concept'), ['p1', 'f1']);
 });
 
 test('buildStyleAvatarPrompt locks identity from portrait and body from front', () => {

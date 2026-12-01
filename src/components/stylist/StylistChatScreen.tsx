@@ -288,11 +288,18 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
             rationale: opts.outfit.stylistRationale,
             pieces: opts.outfit.pieces
               .filter((piece) => piece.name.trim())
-              .map((piece) => ({
-                name: piece.name.trim(),
-                category: piece.category,
-                imageUrl: piece.imageUrl || undefined,
-              })),
+              .map((piece) => {
+                const name = piece.name.trim();
+                const colourMatch = name.match(
+                  /\b(black|white|navy|charcoal|cream|beige|red|blue|green|brown|grey|gray|pink|gold|silver|nude|tan|rust|orange|purple|burgundy|olive|camel|ivory|stone|denim)\b/i,
+                );
+                return {
+                  name,
+                  category: piece.category,
+                  imageUrl: piece.imageUrl || undefined,
+                  colour: colourMatch?.[1],
+                };
+              }),
           }
         : undefined;
       const result = await accountApi.createStylistVoiceVisual(conversation, cleaned, {
@@ -350,6 +357,8 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         message = 'Grant External AI photograph consent in Privacy, then tap See this look again.';
       } else if (error instanceof AccountApiError && error.code === 'look_image_disabled') {
         message = 'Look visualization is not enabled on the server right now.';
+      } else if (error instanceof AccountApiError && error.code === 'look_identity_required') {
+        message = 'Upload a profile portrait (and ideally a full-body photo) so looks can show you — not a model.';
       }
       setVoiceLookError(message);
       setServiceNotice(message);
