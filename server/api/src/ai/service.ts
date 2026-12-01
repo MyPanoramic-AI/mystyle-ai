@@ -19,6 +19,7 @@ import type { ProviderImagePart } from './mockProvider.js';
 import {
   buildLookVisualPrompt,
   composeLookReferences,
+  ensureHairstyleInLookPrompt,
   generateLookImage,
   isAdditiveLookEdit,
   isHairOrMakeupEdit,
@@ -480,12 +481,15 @@ async function maybeAttachLookImage(
     const lockedOutfit = isHairOrMakeupEdit(userText)
       ? (priorContext || replyOutfit)
       : outfitContext;
-    const modelPrompt = reply.lookVisualPrompt
+    const rawModelPrompt = reply.lookVisualPrompt
       || (additive
         ? buildFinishingLookPrompt(userText, lockedOutfit)
         : (lockedOutfit
           ? `Full-body look of the customer wearing: ${lockedOutfit}. Keep their face and body from the reference photos.`
           : null));
+    const modelPrompt = rawModelPrompt
+      ? ensureHairstyleInLookPrompt(rawModelPrompt, reply.occasion ?? lockedOutfit)
+      : null;
     const prompt = buildLookVisualPrompt({
       userText,
       modelPrompt,

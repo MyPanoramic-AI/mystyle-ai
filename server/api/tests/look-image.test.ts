@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   buildLookVisualPrompt,
   composeLookReferences,
+  ensureHairstyleInLookPrompt,
   isAdditiveLookEdit,
   isHairOrMakeupEdit,
   normalizeLookBrief,
@@ -86,7 +87,18 @@ test('normalizeLookBrief forces full-body framing for additive shoe edits', () =
   assert.match(brief, /nude pumps/i);
   assert.match(brief, /Deep Plum Wine/i);
   assert.match(brief, /shoes clearly on their feet/i);
+  assert.match(brief, /Hairstyle|waves|bun|blowout|hair/i);
   assert.doesNotMatch(brief, /^nude pumps$/i);
+});
+
+test('ensureHairstyleInLookPrompt always names a hairstyle', () => {
+  const withHair = ensureHairstyleInLookPrompt('Coral knit, indigo jeans, white sneakers. Soft loose curls.');
+  assert.match(withHair, /curls/i);
+  assert.equal(withHair.includes('Hairstyle:'), false);
+
+  const without = ensureHairstyleInLookPrompt('Coral knit, indigo jeans, white sneakers', 'casual bar night');
+  assert.match(without, /Hairstyle:/i);
+  assert.match(without, /waves|texture|bun|blowout/i);
 });
 
 test('buildLookVisualPrompt keeps identity when a reference photo is present', () => {

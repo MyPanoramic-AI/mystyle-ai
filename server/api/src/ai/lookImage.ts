@@ -83,14 +83,34 @@ export const NEVER_AVATAR_OUTFIT_RULES = [
 ].join(' ');
 
 const LOOK_COMPOSITION_RULES = [
-  'OUTPUT REQUIREMENT: one complete full-body fashion photograph of a person standing head-to-toe in a REAL styled outfit.',
-  'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, redesigning the whole look into a single item, or keeping avatar base clothes.',
+  'OUTPUT REQUIREMENT: one complete full-body fashion photograph of a person standing head-to-toe in a REAL styled outfit WITH a clear intentional hairstyle.',
+  'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, redesigning the whole look into a single item, keeping avatar base clothes, or leaving hair flat/unfinished/unspecified.',
   NEVER_AVATAR_OUTFIT_RULES,
+  'EVERY look must include a finished hairstyle (for example soft waves, loose curls, sleek low bun, polished blowout, or neat natural texture) that suits the outfit and occasion.',
+  'Prefer light complementary makeup with the hairstyle unless the brief says otherwise.',
   'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other styled garment unchanged — but if the baseline is still avatar base clothes, replace them with the planned outfit first, then apply the finishing piece.',
   'HAIR / MAKEUP EDITS: change only hair and/or makeup. Do NOT change dress, top, bottoms, outerwear, shoes, bag, jewellery, pose, or background unless the brief explicitly asks.',
   'When a complete garment list is provided, dress the person in ALL of those pieces together — tops, bottoms/dress, outerwear, and shoes — not footwear alone.',
   'Place additions correctly on the person: shoes laced/worn on both feet, bag held or worn, jewellery on ears/neck/wrists, jacket worn on the body; hair on the head; makeup on the face.',
 ].join(' ');
+
+const HAIR_IN_BRIEF = /\b(hair|hairstyle|hairdo|curls?|curly|waves?|wavy|bun|braid|ponytail|updo|blowout|fringe|bangs|parting|natural texture|sleek|blow-dry)\b/i;
+
+/** Every look brief must name a hairstyle so images never ship with unfinished hair. */
+export function ensureHairstyleInLookPrompt(prompt: string, occasionHint?: string | null): string {
+  const trimmed = prompt.trim();
+  if (HAIR_IN_BRIEF.test(trimmed)) return trimmed;
+  const occasion = (occasionHint || '').toLowerCase();
+  let hairstyle = 'soft polished waves';
+  if (/\b(wedding|evening|formal|gala|black.?tie)\b/.test(occasion) || /\b(wedding|evening|formal)\b/.test(trimmed)) {
+    hairstyle = 'sleek low bun or soft glam waves';
+  } else if (/\b(work|office|meeting|professional)\b/.test(occasion) || /\b(work|office|meeting)\b/.test(trimmed)) {
+    hairstyle = 'neat polished blowout or smooth tucked style';
+  } else if (/\b(weekend|casual|daytime|brunch|bar)\b/.test(occasion) || /\b(casual|weekend|brunch)\b/.test(trimmed)) {
+    hairstyle = 'soft loose waves or relaxed natural texture';
+  }
+  return `${trimmed} Hairstyle: ${hairstyle} that flatters the outfit; light complementary makeup.`.slice(0, 900);
+}
 
 /** Rewrite short “add X” briefs so image models cannot treat the item as the whole subject. */
 export function normalizeLookBrief(input: {
@@ -106,7 +126,7 @@ export function normalizeLookBrief(input: {
     const dressed = context
       ? `${raw} Dress them in this complete outfit (never avatar base clothes): ${context}`
       : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
-    return dressed.slice(0, 900);
+    return ensureHairstyleInLookPrompt(dressed, context);
   }
   if (hairMakeup) {
     const parts = [
@@ -122,10 +142,11 @@ export function normalizeLookBrief(input: {
     'Show the SAME full-body outfitted person as before in a REAL styled outfit (never avatar base clothes).',
     'Keep the dress/top/bottom/outerwear exactly as they already appear unless those garments are still a plain grey tee or charcoal avatar trousers — in that case replace them with the planned outfit first.',
     `Only apply this finishing change: ${raw}`,
+    'Keep a finished hairstyle that suits the outfit (do not leave hair unfinished).',
     'Example of correct result for shoes: the person still wears the same styled outfit, now with the requested shoes clearly on their feet — not a photo of shoes alone, and not avatar loungewear.',
   ];
   if (context) parts.push(`Outfit that must remain visible: ${context}`);
-  return parts.join(' ').slice(0, 900);
+  return ensureHairstyleInLookPrompt(parts.join(' '), context);
 }
 
 const CUSTOMER_IDENTITY_RULES = [
@@ -234,7 +255,7 @@ export function buildLookVisualPrompt(input: {
       "Create a polished fashion look visualization of this customer.",
       identity,
       NEVER_AVATAR_OUTFIT_RULES,
-      'Dress them in a complete styled outfit from the styling request (garments, hair, accessories, makeup accents, shoes on the feet).',
+      'Dress them in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
       'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
@@ -245,7 +266,7 @@ export function buildLookVisualPrompt(input: {
   }
 
   return [
-    'Create a photorealistic fashion look visualization for an adult customer in a complete styled outfit.',
+    'Create a photorealistic fashion look visualization for an adult customer in a complete styled outfit with a finished hairstyle.',
     NEVER_AVATAR_OUTFIT_RULES,
     LOOK_COMPOSITION_RULES,
     additiveHint,

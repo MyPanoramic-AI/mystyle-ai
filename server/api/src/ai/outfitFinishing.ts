@@ -118,6 +118,7 @@ export function synthesizeFinishingReply(
   const lookVisualPrompt = [
     'Full-body look of the customer wearing this complete styled outfit:',
     outfitList,
+    'Hairstyle: soft polished waves that suit the look, with light complementary makeup.',
     'Keep their face and body from profile photos for identity only.',
     'NEVER keep styling-avatar base clothes (light-grey tee, charcoal trousers).',
     'Replace any avatar base-layer garments with these pieces.',
