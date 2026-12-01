@@ -299,6 +299,8 @@ export async function generateLookImage(input: {
    * Set false for additive follow-ups so “add nude pumps” cannot become a shoe product shot.
    */
   allowTextFallback?: boolean;
+  /** Override config lookImageQuality for high-likeness jobs (e.g. style avatar bake). */
+  quality?: AiConfig['lookImageQuality'];
 }): Promise<LookImageResult> {
   const apiKey = input.config.apiKey;
   if (!input.config.lookImageAllowLive || input.config.provider !== 'openai' || !apiKey) {
@@ -310,6 +312,7 @@ export async function generateLookImage(input: {
 
   const fetchImpl = input.fetchImpl ?? fetch;
   const model = input.config.lookImageModel;
+  const quality = input.quality ?? input.config.lookImageQuality;
   const started = Date.now();
   const refs = (input.referenceImages ?? []).slice(0, 3);
   const controller = new AbortController();
@@ -363,7 +366,7 @@ export async function generateLookImage(input: {
           model,
           prompt: input.prompt.slice(0, 3200),
           size: '1024x1536',
-          quality: input.config.lookImageQuality,
+          quality,
           output_format: 'png',
         }),
         signal: controller.signal,
@@ -380,7 +383,7 @@ export async function generateLookImage(input: {
     form.set('model', model);
     form.set('prompt', input.prompt.slice(0, 3200));
     form.set('size', '1024x1536');
-    form.set('quality', input.config.lookImageQuality);
+    form.set('quality', quality);
     form.set('output_format', 'png');
     form.set('input_fidelity', 'high');
     for (const [index, image] of refs.entries()) {

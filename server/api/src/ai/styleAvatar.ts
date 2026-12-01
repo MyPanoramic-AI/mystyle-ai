@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
 import { assertExactlyFourHairstyles, saveAvatarHairstyles } from '../domain/avatarHairstyles.js';
+import { readHairstylePreviewCache, type HairTraits } from '../domain/hairstylePreviews.js';
 import {
   identityMediaIdsForLooks,
   readProfilePhotoSlots,
@@ -20,10 +21,11 @@ import type { ProviderImagePart } from './mockProvider.js';
 
 const STYLE_AVATAR_PROMPT_BASE = [
   'Create one photorealistic full-body standing identity photograph of the SAME adult customer shown in the reference photographs.',
-  'IDENTITY LOCK: preserve their exact face, bone structure, age, skin tone, hairline, hair colour, hair length and cut silhouette, body shape, height proportions, and every distinguishing feature.',
-  'Do not invent a fashion model or different person. Do not change who they are — likeness must stay unmistakable.',
-  'LIGHT MAKEUP FOR WOMEN: if the person appears to be a woman or feminine-presenting adult, apply only light natural everyday makeup — soft even complexion, gently defined brows, subtle mascara, soft natural lip tint. No glam, heavy contour, false lashes, bold colour, filters, or anything that changes facial shape or age. If they already wear makeup in the references, keep a similarly light natural look — do not escalate it.',
-  'If the person appears to be a man or masculine-presenting adult: clean groomed skin only, no makeup look.',
+  'REFERENCE ROLES: the first/clearest portrait reference is the FACE identity source; the full-body front reference is the BODY proportions source. Merge them into one unmistakable person — never invent a third person.',
+  'IDENTITY LOCK (critical): preserve their exact face, bone structure, age, ethnicity, skin tone, eye shape and colour, brow shape, nose, lips, jaw, cheekbones, freckles, moles, scars, facial asymmetry, hairline, and every distinguishing feature.',
+  'Do NOT beautify, slim, smooth, reshape, rejuvenate, or “improve” the face or body into a different person. Do not invent a fashion model, stock model, celebrity, or different ethnicity. Likeness must stay unmistakable — a friend who knows them should recognise them instantly.',
+  'BODY LOCK: keep the same body shape, height proportions, shoulder/waist/hip relationship, and posture cues from the full-body front reference.',
+  'MAKEUP: match the portrait closely. If feminine-presenting and makeup is present, keep it at the same light natural level — never escalate to glam, contour, false lashes, filters, or anything that changes facial shape or age. If masculine-presenting: clean groomed skin only, no makeup look. Never change bone structure via makeup.',
   'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
   'Plain soft light-grey studio backdrop, even soft lighting, head-to-toe framing, arms relaxed at sides, facing camera.',
   'No jewellery, no logos, no retailer watermarks, no text overlays, no fashion editorial styling, no outfit recommendation.',
@@ -34,12 +36,12 @@ export function canBakeStyleAvatar(slots: ProfilePhotoSlotIds): boolean {
   return Boolean(slots.portraitMediaId && slots.fullBodyFrontMediaId);
 }
 
-/** Source photo IDs for the bake (max 3). Portrait + front required; back then 45° optional. */
+/** Source photo IDs for the bake (max 3). Portrait first for face, then front for body. */
 export function styleAvatarSourceIds(slots: ProfilePhotoSlotIds): string[] {
   if (!canBakeStyleAvatar(slots)) return [];
   const ids = [
-    slots.fullBodyFrontMediaId!,
     slots.portraitMediaId!,
+    slots.fullBodyFrontMediaId!,
     slots.fullBodyBackMediaId,
     slots.fullBodyAdditionalMediaId,
   ].filter((id): id is string => Boolean(id));
@@ -53,11 +55,24 @@ export function styleAvatarSourceIds(slots: ProfilePhotoSlotIds): string[] {
   return unique;
 }
 
-export function buildStyleAvatarPrompt(primaryHairstyle?: string | null): string {
+/** Avatar bake uses at least medium quality so likeness stays closer to the photos. */
+export function styleAvatarImageQuality(
+  configQuality: AiConfig['lookImageQuality'],
+): 'medium' | 'high' {
+  return configQuality === 'high' ? 'high' : 'medium';
+}
+
+export function buildStyleAvatarPrompt(
+  primaryHairstyle?: string | null,
+  hairTraits?: HairTraits | null,
+): string {
   const hair = primaryHairstyle?.trim();
+  const traitsLine = hairTraits
+    ? `HAIR TRAITS FROM THEIR PHOTOS (mandatory): colour “${hairTraits.colour}”, length “${hairTraits.lengthLabel}” (${hairTraits.length}), texture “${hairTraits.texture}”. Keep that exact colour and approximate length — no dye change, no extensions that add length, no dramatic cut that removes most of their length.`
+    : 'HAIR TRAITS: keep the exact hair colour, hairline, and approximate length visible in the reference photographs.';
   const hairLine = hair
-    ? `HAIR STYLE: keep their exact hair colour, hairline, and length from the references, but style the hair as “${hair}” — polished and intentional, still unmistakably the same person. Do not change hair colour or invent a different person.`
-    : 'HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.';
+    ? `${traitsLine} HAIR STYLE: restyle only into “${hair}”, adapted to their real length and texture so it looks natural on them — still unmistakably the same person.`
+    : `${traitsLine} HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.`;
   return `${STYLE_AVATAR_PROMPT_BASE} ${hairLine}`;
 }
 
@@ -171,13 +186,16 @@ export async function bakeStyleAvatar(options: {
     references.push({ mimeType: owned.contentType, base64: owned.bytes.toString('base64') });
   }
 
+  const hairTraits = readHairstylePreviewCache(db, userId)?.hair ?? null;
+
   try {
     const image = await generateLookImage({
       config,
-      prompt: buildStyleAvatarPrompt(primaryHairstyle),
+      prompt: buildStyleAvatarPrompt(primaryHairstyle, hairTraits),
       referenceImages: references,
       fetchImpl: options.fetchImpl,
       allowTextFallback: false,
+      quality: styleAvatarImageQuality(config.lookImageQuality),
     });
     assertPurpose('style_avatar');
     const saved = saveMedia({
