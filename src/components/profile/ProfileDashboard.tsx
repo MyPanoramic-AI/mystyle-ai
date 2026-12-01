@@ -30,6 +30,7 @@ import {
   MessageCircle,
   BookOpen,
   Maximize2,
+  ChevronDown,
 } from 'lucide-react';
 import { savedLooksService } from '../../services/savedLooksService';
 import { familyService } from '../../services/familyService';
@@ -149,6 +150,12 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const [makeupPreviewCache, setMakeupPreviewCache] = useState<MakeupPreviewCache | null>(null);
   const [makeupPreviewBusy, setMakeupPreviewBusy] = useState(false);
   const [lookPrefsBusy, setLookPrefsBusy] = useState<'hair' | 'makeup' | null>(null);
+  const [hairSectionOpen, setHairSectionOpen] = useState(
+    () => (photos.styleAvatarHairstyles ?? []).length !== AVATAR_HAIRSTYLE_PICK_COUNT,
+  );
+  const [makeupSectionOpen, setMakeupSectionOpen] = useState(
+    () => (photos.styleAvatarMakeups ?? []).length !== AVATAR_MAKEUP_PICK_COUNT,
+  );
   const [accountCreditBalance, setAccountCreditBalance] = useState<number | null>(null);
   const [accountMembership, setAccountMembership] = useState<UserMembership | null>(null);
 
@@ -248,18 +255,28 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
   const toggleAvatarHairstyle = (label: string) => {
     setSelectedAvatarHairstyles((previous) => {
-      if (previous.includes(label)) return previous.filter((item) => item !== label);
+      if (previous.includes(label)) {
+        setHairSectionOpen(true);
+        return previous.filter((item) => item !== label);
+      }
       if (previous.length >= AVATAR_HAIRSTYLE_PICK_COUNT) return previous;
-      return [...previous, label];
+      const next = [...previous, label];
+      if (next.length === AVATAR_HAIRSTYLE_PICK_COUNT) setHairSectionOpen(false);
+      return next;
     });
     setAvatarMessage(null);
   };
 
   const toggleAvatarMakeup = (label: string) => {
     setSelectedAvatarMakeups((previous) => {
-      if (previous.includes(label)) return previous.filter((item) => item !== label);
+      if (previous.includes(label)) {
+        setMakeupSectionOpen(true);
+        return previous.filter((item) => item !== label);
+      }
       if (previous.length >= AVATAR_MAKEUP_PICK_COUNT) return previous;
-      return [...previous, label];
+      const next = [...previous, label];
+      if (next.length === AVATAR_MAKEUP_PICK_COUNT) setMakeupSectionOpen(false);
+      return next;
     });
     setAvatarMessage(null);
   };
@@ -373,6 +390,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       }));
       setSelectedAvatarHairstyles(result.hairstyles);
       setSelectedAvatarMakeups(result.makeups);
+      if (kind === 'hair') setHairSectionOpen(false);
+      else setMakeupSectionOpen(false);
       setAvatarMessage(
         kind === 'hair'
           ? 'Hairstyles saved. They stay selected after refresh.'
@@ -1297,220 +1316,258 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </button>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-[11px] font-semibold text-[#242326]">
-                    Choose {AVATAR_HAIRSTYLE_PICK_COUNT} looks on your face
-                  </p>
-                  <p className="text-[10px] text-[#5C585E]">
-                    {selectedAvatarHairstyles.length}/{AVATAR_HAIRSTYLE_PICK_COUNT} selected
-                    {selectedAvatarHairstyles[0] ? ` · Avatar wears “${selectedAvatarHairstyles[0]}”` : ''}
-                  </p>
-                </div>
-                <p className="text-[11px] text-[#5C585E] leading-relaxed">
-                  We read your hair colour and length from your uploaded photos, then show styles on your exact face. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
-                </p>
-                {hairstylePreviewCache?.hair ? (
-                  <p className="text-[11px] text-[#242326] leading-relaxed rounded-xl bg-white border border-[#242326]/8 px-3 py-2">
-                    From your photos:{' '}
-                    <span className="font-semibold">{hairstylePreviewCache.hair.colour}</span>
-                    {' · '}
-                    <span className="font-semibold">{hairstylePreviewCache.hair.lengthLabel}</span>
-                    {' · '}
-                    <span className="font-semibold">{hairstylePreviewCache.hair.texture}</span>
-                  </p>
-                ) : null}
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={hairstylePreviewBusy || makeupPreviewBusy || avatarBusy || !usesAccount || !canBakeAvatar}
-                    onClick={() => { void handleGenerateHairstylePreviews(Boolean(hairstylePreviewCache)); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#9C6A61] text-white hover:bg-[#83554D] disabled:opacity-60 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    {hairstylePreviewBusy
-                      ? 'Creating looks on your face…'
-                      : hairstylePreviewCache
-                        ? 'Refresh face previews'
-                        : 'Show styles on my face'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      lookPrefsBusy !== null
-                      || avatarBusy
-                      || hairstylePreviewBusy
-                      || !usesAccount
-                      || selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT
-                      || !hairPrefsDirty
-                    }
-                    onClick={() => { void handleSaveLookPreferences('hair'); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#242326]/15 bg-white text-[#242326] hover:border-[#9C6A61]/50 disabled:opacity-60 cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    {lookPrefsBusy === 'hair' ? 'Saving…' : hairPrefsDirty ? 'Save hairstyles' : 'Hairstyles saved'}
-                  </button>
-                </div>
-                {hairstylePreviewBusy ? (
-                  <p className="text-[11px] text-[#5C585E] leading-relaxed" role="status">
-                    Matching styles to your face and hair. This can take a minute or two.
-                  </p>
-                ) : null}
-                {hairstylePreviewCache?.previews?.length ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                    {hairstylePreviewCache.previews.map((preview) => {
-                      const selected = selectedAvatarHairstyles.includes(preview.label);
-                      const order = selected ? selectedAvatarHairstyles.indexOf(preview.label) + 1 : 0;
-                      const atLimit = !selected && selectedAvatarHairstyles.length >= AVATAR_HAIRSTYLE_PICK_COUNT;
-                      return (
-                        <button
-                          key={`${preview.label}-${preview.mediaId}`}
-                          type="button"
-                          disabled={avatarBusy || hairstylePreviewBusy || lookPrefsBusy !== null || atLimit}
-                          onClick={() => toggleAvatarHairstyle(preview.label)}
-                          aria-pressed={selected}
-                          className={[
-                            'relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
-                            selected
-                              ? 'border-[#9C6A61] shadow-sm ring-2 ring-[#9C6A61]/25'
-                              : 'border-[#242326]/10 hover:border-[#9C6A61]/45',
-                          ].join(' ')}
-                        >
-                          <div className="aspect-[3/4] bg-[#F6F2EC] overflow-hidden">
-                            <img
-                              src={mediaDisplayUrl(preview.mediaId)}
-                              alt={`${preview.label} on you`}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                            />
-                          </div>
-                          <div className="p-2 space-y-1">
-                            <p className="text-[11px] font-semibold text-[#242326] leading-snug line-clamp-2">
-                              {preview.label}
-                            </p>
-                            <p className="text-[10px] text-[#5C585E]">
-                              {selected ? `Selected · ${order}` : 'Tap to select'}
-                            </p>
-                          </div>
-                          {selected ? (
-                            <span className="absolute top-2 left-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9C6A61] text-white text-[11px] font-bold shadow">
-                              {order}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-[#242326]/15 bg-white/70 px-4 py-6 text-center">
-                    <p className="text-[12px] text-[#5C585E] leading-relaxed max-w-sm mx-auto">
-                      Tap <span className="font-semibold text-[#242326]">Show styles on my face</span> to generate pictures with your exact face, hair colour, and length — then pick four.
+              <div className="space-y-3 rounded-2xl border border-[#242326]/8 bg-white/60 p-3 sm:p-4">
+                <button
+                  type="button"
+                  onClick={() => setHairSectionOpen((open) => !open)}
+                  aria-expanded={hairSectionOpen}
+                  className="w-full flex items-start justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[11px] font-semibold text-[#242326]">
+                      {selectedAvatarHairstyles.length === AVATAR_HAIRSTYLE_PICK_COUNT
+                        ? 'Hairstyles selected'
+                        : `Choose ${AVATAR_HAIRSTYLE_PICK_COUNT} looks on your face`}
+                    </p>
+                    <p className="text-[10px] text-[#5C585E] leading-relaxed">
+                      {selectedAvatarHairstyles.length === AVATAR_HAIRSTYLE_PICK_COUNT
+                        ? selectedAvatarHairstyles.map((label, index) => `${index + 1}. ${label}`).join(' · ')
+                        : `${selectedAvatarHairstyles.length}/${AVATAR_HAIRSTYLE_PICK_COUNT} selected`}
+                      {selectedAvatarHairstyles[0] ? ` · Avatar wears “${selectedAvatarHairstyles[0]}”` : ''}
                     </p>
                   </div>
-                )}
+                  <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[#9C6A61]">
+                    {hairSectionOpen ? 'Hide' : selectedAvatarHairstyles.length === AVATAR_HAIRSTYLE_PICK_COUNT ? 'Change' : 'Open'}
+                    <ChevronDown className={`w-4 h-4 transition-transform ${hairSectionOpen ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+                {hairSectionOpen ? (
+                  <>
+                    <p className="text-[11px] text-[#5C585E] leading-relaxed">
+                      We read your hair colour and length from your uploaded photos, then show styles on your exact face. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
+                    </p>
+                    {hairstylePreviewCache?.hair ? (
+                      <p className="text-[11px] text-[#242326] leading-relaxed rounded-xl bg-white border border-[#242326]/8 px-3 py-2">
+                        From your photos:{' '}
+                        <span className="font-semibold">{hairstylePreviewCache.hair.colour}</span>
+                        {' · '}
+                        <span className="font-semibold">{hairstylePreviewCache.hair.lengthLabel}</span>
+                        {' · '}
+                        <span className="font-semibold">{hairstylePreviewCache.hair.texture}</span>
+                      </p>
+                    ) : null}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={hairstylePreviewBusy || makeupPreviewBusy || avatarBusy || !usesAccount || !canBakeAvatar}
+                        onClick={() => { void handleGenerateHairstylePreviews(Boolean(hairstylePreviewCache)); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#9C6A61] text-white hover:bg-[#83554D] disabled:opacity-60 cursor-pointer"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        {hairstylePreviewBusy
+                          ? 'Creating looks on your face…'
+                          : hairstylePreviewCache
+                            ? 'Refresh face previews'
+                            : 'Show styles on my face'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          lookPrefsBusy !== null
+                          || avatarBusy
+                          || hairstylePreviewBusy
+                          || !usesAccount
+                          || selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT
+                          || !hairPrefsDirty
+                        }
+                        onClick={() => { void handleSaveLookPreferences('hair'); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#242326]/15 bg-white text-[#242326] hover:border-[#9C6A61]/50 disabled:opacity-60 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {lookPrefsBusy === 'hair' ? 'Saving…' : hairPrefsDirty ? 'Save hairstyles' : 'Hairstyles saved'}
+                      </button>
+                    </div>
+                    {hairstylePreviewBusy ? (
+                      <p className="text-[11px] text-[#5C585E] leading-relaxed" role="status">
+                        Matching styles to your face and hair. This can take a minute or two.
+                      </p>
+                    ) : null}
+                    {hairstylePreviewCache?.previews?.length ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                        {hairstylePreviewCache.previews.map((preview) => {
+                          const selected = selectedAvatarHairstyles.includes(preview.label);
+                          const order = selected ? selectedAvatarHairstyles.indexOf(preview.label) + 1 : 0;
+                          const atLimit = !selected && selectedAvatarHairstyles.length >= AVATAR_HAIRSTYLE_PICK_COUNT;
+                          return (
+                            <button
+                              key={`${preview.label}-${preview.mediaId}`}
+                              type="button"
+                              disabled={avatarBusy || hairstylePreviewBusy || lookPrefsBusy !== null || atLimit}
+                              onClick={() => toggleAvatarHairstyle(preview.label)}
+                              aria-pressed={selected}
+                              className={[
+                                'relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+                                selected
+                                  ? 'border-[#9C6A61] shadow-sm ring-2 ring-[#9C6A61]/25'
+                                  : 'border-[#242326]/10 hover:border-[#9C6A61]/45',
+                              ].join(' ')}
+                            >
+                              <div className="aspect-[3/4] bg-[#F6F2EC] overflow-hidden">
+                                <img
+                                  src={mediaDisplayUrl(preview.mediaId)}
+                                  alt={`${preview.label} on you`}
+                                  className="w-full h-full object-cover"
+                                  loading="lazy"
+                                />
+                              </div>
+                              <div className="p-2 space-y-1">
+                                <p className="text-[11px] font-semibold text-[#242326] leading-snug line-clamp-2">
+                                  {preview.label}
+                                </p>
+                                <p className="text-[10px] text-[#5C585E]">
+                                  {selected ? `Selected · ${order}` : 'Tap to select'}
+                                </p>
+                              </div>
+                              {selected ? (
+                                <span className="absolute top-2 left-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9C6A61] text-white text-[11px] font-bold shadow">
+                                  {order}
+                                </span>
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl border border-dashed border-[#242326]/15 bg-white/70 px-4 py-6 text-center">
+                        <p className="text-[12px] text-[#5C585E] leading-relaxed max-w-sm mx-auto">
+                          Tap <span className="font-semibold text-[#242326]">Show styles on my face</span> to generate pictures with your exact face, hair colour, and length — then pick four.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                ) : null}
               </div>
 
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-[11px] font-semibold text-[#242326]">
-                    Choose {AVATAR_MAKEUP_PICK_COUNT} makeup looks on your face
-                  </p>
-                  <p className="text-[10px] text-[#5C585E]">
-                    {selectedAvatarMakeups.length}/{AVATAR_MAKEUP_PICK_COUNT} selected
-                    {selectedAvatarMakeups[0] ? ` · Avatar wears “${selectedAvatarMakeups[0]}”` : ''}
-                  </p>
-                </div>
-                <p className="text-[11px] text-[#5C585E] leading-relaxed">
-                  We apply each makeup look on your exact face from your uploaded photos. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={makeupPreviewBusy || hairstylePreviewBusy || avatarBusy || !usesAccount || !canBakeAvatar}
-                    onClick={() => { void handleGenerateMakeupPreviews(Boolean(makeupPreviewCache)); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#9C6A61] text-white hover:bg-[#83554D] disabled:opacity-60 cursor-pointer"
-                  >
-                    <Palette className="w-3.5 h-3.5" />
-                    {makeupPreviewBusy
-                      ? 'Creating makeup on your face…'
-                      : makeupPreviewCache
-                        ? 'Refresh makeup previews'
-                        : 'Show makeup on my face'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      lookPrefsBusy !== null
-                      || avatarBusy
-                      || makeupPreviewBusy
-                      || !usesAccount
-                      || selectedAvatarMakeups.length !== AVATAR_MAKEUP_PICK_COUNT
-                      || !makeupPrefsDirty
-                    }
-                    onClick={() => { void handleSaveLookPreferences('makeup'); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#242326]/15 bg-white text-[#242326] hover:border-[#9C6A61]/50 disabled:opacity-60 cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    {lookPrefsBusy === 'makeup' ? 'Saving…' : makeupPrefsDirty ? 'Save makeup' : 'Makeup saved'}
-                  </button>
-                </div>
-                {makeupPreviewBusy ? (
-                  <p className="text-[11px] text-[#5C585E] leading-relaxed" role="status">
-                    Matching makeup to your face. This can take a minute or two.
-                  </p>
-                ) : null}
-                {makeupPreviewCache?.previews?.length ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                    {makeupPreviewCache.previews.map((preview) => {
-                      const selected = selectedAvatarMakeups.includes(preview.label);
-                      const order = selected ? selectedAvatarMakeups.indexOf(preview.label) + 1 : 0;
-                      const atLimit = !selected && selectedAvatarMakeups.length >= AVATAR_MAKEUP_PICK_COUNT;
-                      return (
-                        <button
-                          key={`${preview.label}-${preview.mediaId}`}
-                          type="button"
-                          disabled={avatarBusy || makeupPreviewBusy || lookPrefsBusy !== null || atLimit}
-                          onClick={() => toggleAvatarMakeup(preview.label)}
-                          aria-pressed={selected}
-                          className={[
-                            'relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
-                            selected
-                              ? 'border-[#9C6A61] shadow-sm ring-2 ring-[#9C6A61]/25'
-                              : 'border-[#242326]/10 hover:border-[#9C6A61]/45',
-                          ].join(' ')}
-                        >
-                          <div className="aspect-[3/4] bg-[#F6F2EC] overflow-hidden">
-                            <img
-                              src={mediaDisplayUrl(preview.mediaId)}
-                              alt={`${preview.label} on you`}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                            />
-                          </div>
-                          <div className="p-2 space-y-1">
-                            <p className="text-[11px] font-semibold text-[#242326] leading-snug line-clamp-2">
-                              {preview.label}
-                            </p>
-                            <p className="text-[10px] text-[#5C585E]">
-                              {selected ? `Selected · ${order}` : 'Tap to select'}
-                            </p>
-                          </div>
-                          {selected ? (
-                            <span className="absolute top-2 left-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9C6A61] text-white text-[11px] font-bold shadow">
-                              {order}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-[#242326]/15 bg-white/70 px-4 py-6 text-center">
-                    <p className="text-[12px] text-[#5C585E] leading-relaxed max-w-sm mx-auto">
-                      Tap <span className="font-semibold text-[#242326]">Show makeup on my face</span> to generate pictures with your exact face — then pick four.
+              <div className="space-y-3 rounded-2xl border border-[#242326]/8 bg-white/60 p-3 sm:p-4">
+                <button
+                  type="button"
+                  onClick={() => setMakeupSectionOpen((open) => !open)}
+                  aria-expanded={makeupSectionOpen}
+                  className="w-full flex items-start justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[11px] font-semibold text-[#242326]">
+                      {selectedAvatarMakeups.length === AVATAR_MAKEUP_PICK_COUNT
+                        ? 'Makeup looks selected'
+                        : `Choose ${AVATAR_MAKEUP_PICK_COUNT} makeup looks on your face`}
+                    </p>
+                    <p className="text-[10px] text-[#5C585E] leading-relaxed">
+                      {selectedAvatarMakeups.length === AVATAR_MAKEUP_PICK_COUNT
+                        ? selectedAvatarMakeups.map((label, index) => `${index + 1}. ${label}`).join(' · ')
+                        : `${selectedAvatarMakeups.length}/${AVATAR_MAKEUP_PICK_COUNT} selected`}
+                      {selectedAvatarMakeups[0] ? ` · Avatar wears “${selectedAvatarMakeups[0]}”` : ''}
                     </p>
                   </div>
-                )}
+                  <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[#9C6A61]">
+                    {makeupSectionOpen ? 'Hide' : selectedAvatarMakeups.length === AVATAR_MAKEUP_PICK_COUNT ? 'Change' : 'Open'}
+                    <ChevronDown className={`w-4 h-4 transition-transform ${makeupSectionOpen ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+                {makeupSectionOpen ? (
+                  <>
+                    <p className="text-[11px] text-[#5C585E] leading-relaxed">
+                      We apply each makeup look on your exact face from your uploaded photos. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={makeupPreviewBusy || hairstylePreviewBusy || avatarBusy || !usesAccount || !canBakeAvatar}
+                        onClick={() => { void handleGenerateMakeupPreviews(Boolean(makeupPreviewCache)); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#9C6A61] text-white hover:bg-[#83554D] disabled:opacity-60 cursor-pointer"
+                      >
+                        <Palette className="w-3.5 h-3.5" />
+                        {makeupPreviewBusy
+                          ? 'Creating makeup on your face…'
+                          : makeupPreviewCache
+                            ? 'Refresh makeup previews'
+                            : 'Show makeup on my face'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          lookPrefsBusy !== null
+                          || avatarBusy
+                          || makeupPreviewBusy
+                          || !usesAccount
+                          || selectedAvatarMakeups.length !== AVATAR_MAKEUP_PICK_COUNT
+                          || !makeupPrefsDirty
+                        }
+                        onClick={() => { void handleSaveLookPreferences('makeup'); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#242326]/15 bg-white text-[#242326] hover:border-[#9C6A61]/50 disabled:opacity-60 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {lookPrefsBusy === 'makeup' ? 'Saving…' : makeupPrefsDirty ? 'Save makeup' : 'Makeup saved'}
+                      </button>
+                    </div>
+                    {makeupPreviewBusy ? (
+                      <p className="text-[11px] text-[#5C585E] leading-relaxed" role="status">
+                        Matching makeup to your face. This can take a minute or two.
+                      </p>
+                    ) : null}
+                    {makeupPreviewCache?.previews?.length ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                        {makeupPreviewCache.previews.map((preview) => {
+                          const selected = selectedAvatarMakeups.includes(preview.label);
+                          const order = selected ? selectedAvatarMakeups.indexOf(preview.label) + 1 : 0;
+                          const atLimit = !selected && selectedAvatarMakeups.length >= AVATAR_MAKEUP_PICK_COUNT;
+                          return (
+                            <button
+                              key={`${preview.label}-${preview.mediaId}`}
+                              type="button"
+                              disabled={avatarBusy || makeupPreviewBusy || lookPrefsBusy !== null || atLimit}
+                              onClick={() => toggleAvatarMakeup(preview.label)}
+                              aria-pressed={selected}
+                              className={[
+                                'relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+                                selected
+                                  ? 'border-[#9C6A61] shadow-sm ring-2 ring-[#9C6A61]/25'
+                                  : 'border-[#242326]/10 hover:border-[#9C6A61]/45',
+                              ].join(' ')}
+                            >
+                              <div className="aspect-[3/4] bg-[#F6F2EC] overflow-hidden">
+                                <img
+                                  src={mediaDisplayUrl(preview.mediaId)}
+                                  alt={`${preview.label} on you`}
+                                  className="w-full h-full object-cover"
+                                  loading="lazy"
+                                />
+                              </div>
+                              <div className="p-2 space-y-1">
+                                <p className="text-[11px] font-semibold text-[#242326] leading-snug line-clamp-2">
+                                  {preview.label}
+                                </p>
+                                <p className="text-[10px] text-[#5C585E]">
+                                  {selected ? `Selected · ${order}` : 'Tap to select'}
+                                </p>
+                              </div>
+                              {selected ? (
+                                <span className="absolute top-2 left-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9C6A61] text-white text-[11px] font-bold shadow">
+                                  {order}
+                                </span>
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl border border-dashed border-[#242326]/15 bg-white/70 px-4 py-6 text-center">
+                        <p className="text-[12px] text-[#5C585E] leading-relaxed max-w-sm mx-auto">
+                          Tap <span className="font-semibold text-[#242326]">Show makeup on my face</span> to generate pictures with your exact face — then pick four.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                ) : null}
               </div>
 
               {!canBakeAvatar && (
