@@ -21,11 +21,13 @@ import { generateLookImage } from './lookImage.js';
 import type { ProviderImagePart } from './mockProvider.js';
 
 const STYLE_AVATAR_PROMPT_BASE = [
-  'Create one photorealistic full-body standing identity photograph of the SAME adult customer shown in the reference photographs.',
-  'REFERENCE ROLES: the first/clearest portrait reference is the FACE identity source; the full-body front reference is the BODY proportions source. Merge them into one unmistakable person — never invent a third person.',
-  'IDENTITY LOCK (critical): preserve their exact face, bone structure, age, ethnicity, skin tone, eye shape and colour, brow shape, nose, lips, jaw, cheekbones, freckles, moles, scars, facial asymmetry, hairline, and every distinguishing feature.',
-  'Do NOT beautify, slim, smooth, reshape, rejuvenate, or “improve” the face or body into a different person. Do not invent a fashion model, stock model, celebrity, or different ethnicity. Likeness must stay unmistakable — a friend who knows them should recognise them instantly.',
-  'BODY LOCK: keep the same body shape, height proportions, shoulder/waist/hip relationship, and posture cues from the full-body front reference.',
+  'Create one photorealistic full-body standing identity photograph of the SAME adult customer shown in the uploaded reference photographs.',
+  'This is an IDENTITY TRANSFER from their real photos — not a creative reinterpretation, not a fashion editorial, and not a new person.',
+  'IMAGE ROLES (mandatory): Image 1 is the FACE identity photograph — copy their face from Image 1. Image 2 is the BODY proportions photograph — copy body shape from Image 2. Any further images are supporting angles of the same person only.',
+  'FACE LOCK from Image 1 (critical): preserve their exact face, bone structure, age, ethnicity, skin tone, eye shape and colour, brow shape, nose, lips, jaw, cheekbones, freckles, moles, scars, facial asymmetry, hairline, ear shape, and every distinguishing feature. The face must be recognisable as Image 1 — not a cousin, sibling, or “similar” lookalike.',
+  'BODY LOCK from Image 2 (critical): keep the same body shape, height proportions, shoulder/waist/hip relationship, limb length, posture cues, and overall silhouette from Image 2.',
+  'Do NOT beautify, slim, smooth, reshape, rejuvenate, re-light into glam, or “improve” the face or body into a different person. Do not invent a fashion model, stock model, celebrity, or different ethnicity.',
+  'Change ONLY clothing, backdrop, and (if specified below) surface hair style / makeup. Everything else must stay locked to the uploaded photographs.',
   'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
   'Plain soft light-grey studio backdrop, even soft lighting, head-to-toe framing, arms relaxed at sides, facing camera.',
   'No jewellery, no logos, no retailer watermarks, no text overlays, no fashion editorial styling, no outfit recommendation.',
@@ -36,30 +38,31 @@ export function canBakeStyleAvatar(slots: ProfilePhotoSlotIds): boolean {
   return Boolean(slots.portraitMediaId && slots.fullBodyFrontMediaId);
 }
 
-/** Source photo IDs for the bake (max 3). Portrait first for face, then front for body. */
+/** Source photo IDs for the bake. Portrait first for face, front for body, then optional angles. */
 export function styleAvatarSourceIds(slots: ProfilePhotoSlotIds): string[] {
   if (!canBakeStyleAvatar(slots)) return [];
   const ids = [
     slots.portraitMediaId!,
     slots.fullBodyFrontMediaId!,
-    slots.fullBodyBackMediaId,
+    // Prefer 45°/additional before back — it usually helps face/body 3D cues more than a rear view.
     slots.fullBodyAdditionalMediaId,
+    slots.fullBodyBackMediaId,
   ].filter((id): id is string => Boolean(id));
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const id of ids) {
-    if (seen.has(id) || unique.length >= 3) continue;
+    if (seen.has(id) || unique.length >= 4) continue;
     seen.add(id);
     unique.push(id);
   }
   return unique;
 }
 
-/** Avatar bake uses at least medium quality so likeness stays closer to the photos. */
+/** Avatar bake always uses high quality for maximum likeness to uploaded photos. */
 export function styleAvatarImageQuality(
-  configQuality: AiConfig['lookImageQuality'],
-): 'medium' | 'high' {
-  return configQuality === 'high' ? 'high' : 'medium';
+  _configQuality?: AiConfig['lookImageQuality'],
+): 'high' {
+  return 'high';
 }
 
 export function buildStyleAvatarPrompt(
@@ -73,11 +76,11 @@ export function buildStyleAvatarPrompt(
     ? `HAIR TRAITS FROM THEIR PHOTOS (mandatory): colour “${hairTraits.colour}”, length “${hairTraits.lengthLabel}” (${hairTraits.length}), texture “${hairTraits.texture}”. Keep that exact colour and approximate length — no dye change, no extensions that add length, no dramatic cut that removes most of their length.`
     : 'HAIR TRAITS: keep the exact hair colour, hairline, and approximate length visible in the reference photographs.';
   const hairLine = hair
-    ? `${traitsLine} HAIR STYLE: restyle only into “${hair}”, adapted to their real length and texture so it looks natural on them — still unmistakably the same person.`
-    : `${traitsLine} HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.`;
+    ? `${traitsLine} HAIR STYLE (surface only): restyle into “${hair}” adapted to their real length and texture. Do not change face geometry, hairline shape identity, or head shape while restyling.`
+    : `${traitsLine} HAIR FINISH (surface only): keep the same hairstyle, length, colour, and part as Image 1 / the references. Only neaten and finish it (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.`;
   const makeupLine = makeup
-    ? `MAKEUP: apply “${makeup}” only — keep their exact face structure, skin tone, and age. Never reshape the face, never escalate beyond this look, never invent a different makeup style.`
-    : 'MAKEUP: match the portrait closely. If feminine-presenting and makeup is present, keep it at the same light natural level — never escalate to glam, contour, false lashes, filters, or anything that changes facial shape or age. If masculine-presenting: clean groomed skin only, no makeup look. Never change bone structure via makeup.';
+    ? `MAKEUP (surface only): apply “${makeup}” on their real face from Image 1. Keep exact face structure, skin tone, and age. Never reshape the face, never escalate beyond this look, never invent a different makeup style.`
+    : 'MAKEUP (surface only): match Image 1 closely. If feminine-presenting and makeup is present, keep the same light natural level — never escalate to glam, contour, false lashes, filters, or anything that changes facial shape or age. If masculine-presenting: clean groomed skin only, no makeup look. Never change bone structure via makeup.';
   return `${STYLE_AVATAR_PROMPT_BASE} ${hairLine} ${makeupLine}`;
 }
 
@@ -205,6 +208,8 @@ export async function bakeStyleAvatar(options: {
       fetchImpl: options.fetchImpl,
       allowTextFallback: false,
       quality: styleAvatarImageQuality(config.lookImageQuality),
+      maxReferenceImages: 4,
+      inputFidelity: 'high',
     });
     assertPurpose('style_avatar');
     const saved = saveMedia({

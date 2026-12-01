@@ -400,6 +400,10 @@ export async function generateLookImage(input: {
   allowTextFallback?: boolean;
   /** Override config lookImageQuality for high-likeness jobs (e.g. style avatar bake). */
   quality?: AiConfig['lookImageQuality'];
+  /** Max reference photos to send (OpenAI GPT Image edits allow up to 16). Defaults to 3. */
+  maxReferenceImages?: number;
+  /** Override input_fidelity for face/identity-critical edits. Defaults to high when refs exist. */
+  inputFidelity?: 'high' | 'low';
 }): Promise<LookImageResult> {
   const apiKey = input.config.apiKey;
   if (!input.config.lookImageAllowLive || input.config.provider !== 'openai' || !apiKey) {
@@ -413,7 +417,9 @@ export async function generateLookImage(input: {
   const model = input.config.lookImageModel;
   const quality = input.quality ?? input.config.lookImageQuality;
   const started = Date.now();
-  const refs = (input.referenceImages ?? []).slice(0, 3);
+  const maxRefs = Math.max(1, Math.min(16, input.maxReferenceImages ?? 3));
+  const refs = (input.referenceImages ?? []).slice(0, maxRefs);
+  const inputFidelity = input.inputFidelity ?? 'high';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), input.config.lookImageTimeoutMs);
 
@@ -484,7 +490,7 @@ export async function generateLookImage(input: {
     form.set('size', '1024x1536');
     form.set('quality', quality);
     form.set('output_format', 'png');
-    form.set('input_fidelity', 'high');
+    form.set('input_fidelity', inputFidelity);
     for (const [index, image] of refs.entries()) {
       const bytes = Buffer.from(image.base64, 'base64');
       const blob = new Blob([Uint8Array.from(bytes)], { type: image.mimeType || 'image/png' });
