@@ -578,6 +578,8 @@ async function maybeAttachLookImage(
       garmentBlock,
       body: promptBody,
       maxLen: 3200,
+      identityProfileCount: Math.min(2, profileImages.length),
+      garmentRefCount: 0,
     });
     const image = await generateLookImage({
       config: runtime.config,
@@ -585,9 +587,11 @@ async function maybeAttachLookImage(
       referenceImages: references,
       fetchImpl: runtime.fetchImpl,
       // Never invent a stranger when customer identity photos exist.
-      allowTextFallback: !hasCustomerPhoto && !attachmentImages.length,
+      allowTextFallback: false,
+      requireIdentityRefs: true,
       maxReferenceImages: Math.max(2, references.length),
       inputFidelity: 'high',
+      quality: 'high',
     });
     const saved = saveMedia({
       db: runtime.db,

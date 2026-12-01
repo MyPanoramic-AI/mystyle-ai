@@ -130,27 +130,46 @@ function loadProfileReferenceImages(
   }
 }
 
-/** Keep the mandatory garment list at the front of the provider prompt budget. */
+/**
+ * Assemble the provider prompt with IDENTITY first, then garments.
+ * Garment-first prompts caused the model to invent a fashion model instead of the customer.
+ */
 export function assembleLookProviderPrompt(parts: {
   garmentBlock: string | null;
   body: string;
   hairMakeupLocks?: string;
   maxLen?: number;
+  identityProfileCount?: number;
+  garmentRefCount?: number;
 }): string {
   const maxLen = parts.maxLen ?? 3200;
   const garment = (parts.garmentBlock || '').trim();
   const locks = (parts.hairMakeupLocks || '').trim();
   const body = parts.body.trim();
-  if (!garment) {
-    return [body, locks].filter(Boolean).join(' ').slice(0, maxLen);
-  }
-  const prefix = `${garment} `;
-  const reservedLocks = locks ? Math.min(locks.length + 1, Math.floor(maxLen * 0.25)) : 0;
-  const bodyBudget = Math.max(200, maxLen - prefix.length - reservedLocks);
-  const trimmedBody = body.slice(0, bodyBudget);
-  const remainder = maxLen - prefix.length - trimmedBody.length;
-  const trimmedLocks = locks && remainder > 20 ? ` ${locks.slice(0, remainder - 1)}` : '';
-  return `${prefix}${trimmedBody}${trimmedLocks}`.slice(0, maxLen);
+  const profileCount = Math.max(0, parts.identityProfileCount ?? 0);
+  const garmentCount = Math.max(0, parts.garmentRefCount ?? 0);
+  const roles = profileCount > 0
+    ? [
+      'REFERENCE IMAGE ROLES (critical):',
+      profileCount === 1
+        ? 'Image 1 is the EXACT customer (face and body identity).'
+        : `Images 1–${profileCount} are the EXACT customer (face/body identity only).`,
+      garmentCount > 0
+        ? `Images ${profileCount + 1}–${profileCount + garmentCount} are garment product photos to dress onto that same person.`
+        : 'There are no garment product photos — dress them using the MUST-WEAR text list only.',
+      'The output person MUST be the customer from Image 1 — never a stock model, influencer, or lookalike.',
+    ].join(' ')
+    : 'IDENTITY FIRST: the output person must be the real customer from the reference photograph(s).';
+
+  const identityPrefix = `${roles} `;
+  const garmentBudget = garment ? Math.min(garment.length + 1, Math.floor(maxLen * 0.4)) : 0;
+  const locksBudget = locks ? Math.min(locks.length + 1, Math.floor(maxLen * 0.15)) : 0;
+  const bodyBudget = Math.max(200, maxLen - identityPrefix.length - garmentBudget - locksBudget);
+  const garmentPart = garment ? ` ${garment}`.slice(0, garmentBudget) : '';
+  const trimmedBody = ` ${body}`.slice(0, bodyBudget);
+  const locksPart = locks ? ` ${locks}`.slice(0, locksBudget) : '';
+  // Identity → garments → body → hair/makeup locks (never bury face or must-wear).
+  return `${identityPrefix}${garmentPart}${trimmedBody}${locksPart}`.replace(/\s+/g, ' ').trim().slice(0, maxLen);
 }
 
 /** Numbered must-wear list so hair/makeup locks cannot bury the garments. */
@@ -423,13 +442,14 @@ export async function createVoiceLookVisual(opts: {
   const priorLook = forceNewOutfit
     ? null
     : loadLatestLookReference(opts.db, opts.mediaDir, opts.userId, conversationId);
+  // Cap garment photos so identity refs stay dominant (face cannot be drowned out).
   const garmentImages = outfitInput?.components.length
     ? await loadGarmentReferenceImages(outfitInput.components, {
       db: opts.db,
       mediaDir: opts.mediaDir,
       userId: opts.userId,
       fetchImpl: opts.fetchImpl,
-      max: 6,
+      max: 3,
     })
     : [];
   const piecesNeedingPhotos = (outfitInput?.components ?? []).filter((piece) => piece.imageUrl).length;
@@ -441,11 +461,12 @@ export async function createVoiceLookVisual(opts: {
     && Boolean(outfitInput?.components.length)
     && garmentImages.length > 0
     && (piecesNeedingPhotos === 0 || garmentImages.length < Math.max(piecesNeedingPhotos, outfitInput!.components.length));
+  // Always prefer portrait-first identity (concept mode) so a clothed avatar cannot replace the face.
   const profileImages = loadProfileReferenceImages(
     opts.db,
     opts.mediaDir,
     opts.userId,
-    conceptOnlyNewOutfit ? 'concept' : 'default',
+    forceNewOutfit ? 'concept' : 'default',
   );
   // Fail closed: never invent a stranger when the customer asked to see themselves.
   if (!profileImages.length) {
@@ -460,16 +481,21 @@ export async function createVoiceLookVisual(opts: {
     garmentImages,
     // New outfit requests must not morph the previous look's garments.
     priorLookImage: forceNewOutfit ? null : (priorLook?.image ?? null),
-    max: garmentImages.length ? 8 : (conceptOnlyNewOutfit ? 2 : 3),
+    max: 5,
     maxProfile: 2,
   });
   const references = composed.references;
   const hasPriorLook = composed.hasPriorLook;
   const hasCustomerPhoto = composed.hasCustomerPhoto;
   const hasGarmentReferences = composed.hasGarmentReferences;
-  if (references.length) {
-    requireExternalPhotoConsentForVision(opts.db, opts.userId);
+  if (!hasCustomerPhoto || !references.length) {
+    throw new ApiError(
+      'look_identity_required',
+      'Upload a profile portrait (and ideally a full-body photo) before generating a look of you.',
+      400,
+    );
   }
+  requireExternalPhotoConsentForVision(opts.db, opts.userId);
 
   const persona = resolvePersonaFromProfile(getProfile(opts.db, opts.userId) as Record<string, unknown>);
   const garmentBlock = outfitInput?.components.length
@@ -527,6 +553,8 @@ export async function createVoiceLookVisual(opts: {
     body: imagePromptBody,
     hairMakeupLocks,
     maxLen: 3200,
+    identityProfileCount: Math.min(2, profileImages.length),
+    garmentRefCount: garmentImages.length,
   });
 
   try {
@@ -537,8 +565,10 @@ export async function createVoiceLookVisual(opts: {
       fetchImpl: opts.fetchImpl,
       // Never invent a stranger — identity refs are required above.
       allowTextFallback: false,
+      requireIdentityRefs: true,
       maxReferenceImages: Math.max(2, references.length),
       inputFidelity: 'high',
+      quality: 'high',
     });
     const saved = saveMedia({
       db: opts.db,

@@ -36,8 +36,9 @@ export function loadAiConfig(env: NodeJS.ProcessEnv = process.env): AiConfig {
   const allowLive = env.AI_ALLOW_LIVE === 'true';
   const lookImageAllowLive = env.AI_LOOK_IMAGE_ALLOW_LIVE === 'true'
     || (env.AI_LOOK_IMAGE_ALLOW_LIVE !== 'false' && allowLive && provider === 'openai');
-  const qualityRaw = (env.AI_LOOK_IMAGE_QUALITY ?? 'low').trim().toLowerCase();
-  const lookImageQuality = qualityRaw === 'high' || qualityRaw === 'medium' ? qualityRaw : 'low';
+  // Default high — low quality invents lookalike strangers instead of the customer.
+  const qualityRaw = (env.AI_LOOK_IMAGE_QUALITY ?? 'high').trim().toLowerCase();
+  const lookImageQuality = qualityRaw === 'low' || qualityRaw === 'medium' ? qualityRaw : 'high';
   return {
     allowLive,
     provider,

@@ -490,6 +490,11 @@ export async function generateLookImage(input: {
   maxReferenceImages?: number;
   /** Override input_fidelity for face/identity-critical edits. Defaults to high when refs exist. */
   inputFidelity?: 'high' | 'low';
+  /**
+   * When true, refuse text-only generation entirely — customer looks must edit reference photos.
+   * Prevents inventing a fashion model when refs are missing or edits fail.
+   */
+  requireIdentityRefs?: boolean;
 }): Promise<LookImageResult> {
   const apiKey = input.config.apiKey;
   if (!input.config.lookImageAllowLive || input.config.provider !== 'openai' || !apiKey) {
@@ -501,7 +506,9 @@ export async function generateLookImage(input: {
 
   const fetchImpl = input.fetchImpl ?? fetch;
   const model = input.config.lookImageModel;
-  const quality = input.quality ?? input.config.lookImageQuality;
+  // Customer looks always use high quality unless an explicit override asks for lower.
+  const quality = input.quality
+    ?? (input.requireIdentityRefs ? 'high' : input.config.lookImageQuality);
   const started = Date.now();
   const maxRefs = Math.max(1, Math.min(16, input.maxReferenceImages ?? 3));
   const refs = (input.referenceImages ?? []).slice(0, maxRefs);
@@ -566,6 +573,13 @@ export async function generateLookImage(input: {
     };
 
     if (!refs.length) {
+      if (input.requireIdentityRefs || input.allowTextFallback === false) {
+        throw new ApiError(
+          'look_identity_required',
+          'A customer photograph is required to generate a look of you.',
+          400,
+        );
+      }
       return await generateWithoutRefs();
     }
 

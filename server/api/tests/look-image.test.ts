@@ -318,7 +318,7 @@ test('concept complete outfit without garment photos forces text must-wear repla
   assert.ok(mustIdx >= 0 && hairIdx >= 0 && mustIdx < hairIdx);
 });
 
-test('assembleLookProviderPrompt keeps garment list first under the char budget', () => {
+test('assembleLookProviderPrompt keeps identity roles before garments under the char budget', () => {
   const block = numberedGarmentBlock([
     { name: 'Black faux-leather moto jacket', category: 'outerwear', colour: 'black', notes: null },
     { name: 'Charcoal band tee', category: 'tops', colour: 'charcoal', notes: null },
@@ -330,9 +330,12 @@ test('assembleLookProviderPrompt keeps garment list first under the char budget'
     garmentBlock: block,
     body: `${'x'.repeat(4000)} trailing body`,
     hairMakeupLocks: 'HAIRSTYLE LOCK: Soft waves',
-    maxLen: 500,
+    maxLen: 800,
+    identityProfileCount: 2,
+    garmentRefCount: 2,
   });
-  assert.ok(assembled.startsWith('TEXT-ONLY GARMENT LIST'));
+  assert.match(assembled, /^REFERENCE IMAGE ROLES/i);
+  assert.match(assembled, /EXACT customer/i);
   assert.match(assembled, /Black faux-leather moto jacket/);
-  assert.ok(assembled.length <= 500);
+  assert.ok(assembled.length <= 800);
 });
