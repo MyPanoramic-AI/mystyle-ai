@@ -182,7 +182,7 @@ export function ensureMakeupInLookPrompt(
   if (!saved.length) return trimmed;
   if (briefNamesPreferredMakeup(trimmed, saved)) return trimmed;
   const pick = pickPreferredMakeup(saved);
-  return `${trimmed} CRITICAL MAKEUP OVERRIDE: ignore any other makeup description above. Use exactly “${pick}” from the customer's saved makeup looks only (${saved.join('; ')}).`.slice(0, 900);
+  return `${trimmed} CRITICAL MAKEUP OVERRIDE: ignore any other makeup description above. Use exactly “${pick}” from the customer's saved makeup looks only (${saved.join('; ')}).`.slice(0, 1400);
 }
 
 /** Every look brief must name a hairstyle so images never ship with unfinished hair. */
@@ -193,10 +193,12 @@ export function ensureHairstyleInLookPrompt(
 ): string {
   const trimmed = prompt.trim();
   const saved = normalizePreferredHairstyles(preferredHairstyles);
+  // Keep room for numbered garment lists — locks append after clothes, not over them.
+  const maxLen = 1400;
   if (saved.length) {
     if (briefNamesPreferredHairstyle(trimmed, saved)) return trimmed;
     const pick = pickPreferredHairstyle(saved);
-    return `${trimmed} CRITICAL HAIRSTYLE OVERRIDE: ignore any other hair description above. Use exactly “${pick}” from the customer's saved styles only (${saved.join('; ')}); light complementary makeup.`.slice(0, 900);
+    return `${trimmed} CRITICAL HAIRSTYLE OVERRIDE: ignore any other hair description above. Use exactly “${pick}” from the customer's saved styles only (${saved.join('; ')}); light complementary makeup.`.slice(0, maxLen);
   }
   if (HAIR_IN_BRIEF.test(trimmed)) return trimmed;
   const occasion = (occasionHint || '').toLowerCase();
@@ -208,7 +210,7 @@ export function ensureHairstyleInLookPrompt(
   } else if (/\b(weekend|casual|daytime|brunch|bar)\b/.test(occasion) || /\b(casual|weekend|brunch)\b/.test(trimmed)) {
     hairstyle = 'soft loose waves or relaxed natural texture';
   }
-  return `${trimmed} Hairstyle: ${hairstyle} that flatters the outfit; light complementary makeup.`.slice(0, 900);
+  return `${trimmed} Hairstyle: ${hairstyle} that flatters the outfit; light complementary makeup.`.slice(0, maxLen);
 }
 
 /** Rewrite short “add X” briefs so image models cannot treat the item as the whole subject. */
@@ -220,17 +222,18 @@ export function normalizeLookBrief(input: {
   preferredHairstyles?: string[] | null;
   preferredMakeups?: string[] | null;
 }): string {
-  const raw = (input.modelPrompt || input.userText).trim().slice(0, 700);
-  const context = (input.outfitContext || '').trim().slice(0, 400);
+  const raw = (input.modelPrompt || input.userText).trim().slice(0, 900);
+  const context = (input.outfitContext || '').trim().slice(0, 700);
   const preferred = normalizePreferredHairstyles(input.preferredHairstyles);
   const preferredMakeups = normalizePreferredMakeups(input.preferredMakeups);
   const hairMakeup = isHairOrMakeupEdit(`${input.userText} ${input.modelPrompt ?? ''}`);
   if (!input.additive) {
+    // Put the garment list first so later hair/makeup locks cannot truncate it away.
     const dressed = context
-      ? `${raw} CRITICAL: dress them in MUST-WEAR-EXACTLY these garments only (never avatar base clothes, never leftovers from a previous look): ${context}`
+      ? `${context} CRITICAL: dress them in MUST-WEAR-EXACTLY these garments only (never avatar base clothes, never leftovers from a previous look). Styling request: ${raw}`
       : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
     return ensureMakeupInLookPrompt(
-      ensureHairstyleInLookPrompt(dressed, context, preferred),
+      ensureHairstyleInLookPrompt(dressed.slice(0, 1200), context, preferred),
       preferredMakeups,
     );
   }
@@ -386,7 +389,9 @@ export function buildLookVisualPrompt(input: {
         : ''));
   const garmentHint = input.hasGarmentReferences
     ? 'GARMENT PHOTO REFERENCES: images after the customer identity photos are the exact clothes (product or wardrobe photos). Dress the customer in those exact garments — same colour, fabric, wash, silhouette, hardware, and branding details. Do not invent substitute clothes or a different outfit.'
-    : '';
+    : (completeNewOutfit
+      ? 'CONCEPT OUTFIT (no product photos): customer reference photos are for FACE AND BODY identity only. Completely replace every garment in those photos with the TEXT-ONLY / MUST-WEAR garment list (colour, fabric, and silhouette). Do not keep beige trousers, rust blouses, grey tees, or any other clothes from the identity photos.'
+      : '');
   const identity = input.hasCustomerPhoto || input.hasReferencePhoto ? CUSTOMER_IDENTITY_RULES : '';
 
   if (usePriorLookEdit && (input.hasCustomerPhoto || input.hasReferencePhoto)) {

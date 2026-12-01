@@ -9,7 +9,11 @@ import { ApiError, logEvent } from '../errors.js';
 import { getProfile } from '../domain/profiles.js';
 import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
 import { readAvatarMakeups } from '../domain/avatarMakeups.js';
-import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
+import {
+  identityMediaIdsForConceptLooks,
+  identityMediaIdsForLooks,
+  readProfilePhotoSlots,
+} from '../domain/profilePhotos.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
 import type { AiConfig } from './aiConfig.js';
@@ -107,10 +111,17 @@ function ownConversation(db: Sql, userId: string, conversationId: string): strin
   return row.id;
 }
 
-function loadProfileReferenceImages(db: Sql, mediaDir: string, userId: string): ProviderImagePart[] {
+function loadProfileReferenceImages(
+  db: Sql,
+  mediaDir: string,
+  userId: string,
+  mode: 'default' | 'concept' = 'default',
+): ProviderImagePart[] {
   try {
     const slots = readProfilePhotoSlots(db, userId);
-    const ids = identityMediaIdsForLooks(slots);
+    const ids = mode === 'concept'
+      ? identityMediaIdsForConceptLooks(slots)
+      : identityMediaIdsForLooks(slots);
     const images: ProviderImagePart[] = [];
     for (const id of ids) {
       const ownedMedia = readOwnedMedia(db, mediaDir, userId, id);
@@ -120,6 +131,25 @@ function loadProfileReferenceImages(db: Sql, mediaDir: string, userId: string): 
   } catch {
     return [];
   }
+}
+
+/** Numbered must-wear list so hair/makeup locks cannot bury the garments. */
+export function numberedGarmentBlock(
+  components: Array<{ name: string; category: string | null; colour: string | null; notes: string | null }>,
+): string | null {
+  if (!components.length) return null;
+  const lines = components.slice(0, 8).map((piece, index) => {
+    const label = [piece.category, piece.colour, piece.name, piece.notes]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return `${index + 1}. ${label}`;
+  });
+  return [
+    'TEXT-ONLY GARMENT LIST (mandatory — wear every item, invent nothing else):',
+    ...lines,
+  ].join(' ');
 }
 
 function outfitContextFromRecommendation(parsed: Record<string, unknown>, content?: string): string | null {
@@ -373,7 +403,6 @@ export async function createVoiceLookVisual(opts: {
   const priorLook = forceNewOutfit
     ? null
     : loadLatestLookReference(opts.db, opts.mediaDir, opts.userId, conversationId);
-  const profileImages = loadProfileReferenceImages(opts.db, opts.mediaDir, opts.userId);
   const garmentImages = outfitInput?.components.length
     ? await loadGarmentReferenceImages(outfitInput.components, {
       db: opts.db,
@@ -383,13 +412,23 @@ export async function createVoiceLookVisual(opts: {
       max: 6,
     })
     : [];
+  // Concept-only: no product photos — use portrait/body only so avatar clothes are not locked in.
+  const conceptOnlyNewOutfit = forceNewOutfit
+    && Boolean(outfitInput?.components.length)
+    && garmentImages.length === 0;
+  const profileImages = loadProfileReferenceImages(
+    opts.db,
+    opts.mediaDir,
+    opts.userId,
+    conceptOnlyNewOutfit ? 'concept' : 'default',
+  );
   const composed = composeLookReferences({
     profileImages,
     garmentImages,
     // New outfit requests must not morph the previous look's garments.
     priorLookImage: forceNewOutfit ? null : (priorLook?.image ?? null),
-    max: garmentImages.length ? 8 : 3,
-    maxProfile: garmentImages.length ? 2 : 3,
+    max: garmentImages.length ? 8 : (conceptOnlyNewOutfit ? 2 : 3),
+    maxProfile: garmentImages.length ? 2 : (conceptOnlyNewOutfit ? 2 : 3),
   });
   const references = composed.references;
   const hasPriorLook = composed.hasPriorLook;
@@ -400,7 +439,11 @@ export async function createVoiceLookVisual(opts: {
   }
 
   const persona = resolvePersonaFromProfile(getProfile(opts.db, opts.userId) as Record<string, unknown>);
-  const outfitContext = outfitInput?.context
+  const garmentBlock = outfitInput?.components.length
+    ? numberedGarmentBlock(outfitInput.components)
+    : null;
+  const outfitContext = garmentBlock
+    || outfitInput?.context
     || priorLook?.outfitContext
     || null;
   const additive = !forceNewOutfit && (isAdditiveLookEdit(promptText) || hasPriorLook);
@@ -412,22 +455,25 @@ export async function createVoiceLookVisual(opts: {
       'Replace any previous look. Do not crop to a close-up.',
       hasGarmentReferences
         ? 'Match the garment reference photos exactly — same jackets, denim, shoes, and accessories shown.'
-        : '',
+        : 'Reference photos are for FACE AND BODY identity only — completely replace every garment with the TEXT-ONLY GARMENT LIST.',
     ].filter(Boolean).join(' ')
     : 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
-  const promptWithHair = outfitInput?.hairstyleNote
-    ? `${promptText} Hairstyle: ${outfitInput.hairstyleNote}.`
-    : promptText;
+  // Put the numbered garment list first so hair/makeup locks cannot truncate it away.
+  const promptCore = [
+    garmentBlock,
+    promptText,
+    outfitInput?.hairstyleNote ? `Hairstyle: ${outfitInput.hairstyleNote}.` : '',
+  ].filter(Boolean).join(' ');
   const modelPrompt = ensureMakeupInLookPrompt(
     ensureHairstyleInLookPrompt(
-      promptWithHair,
+      promptCore,
       outfitContext,
       preferredHairstyles,
     ),
     preferredMakeups,
   );
   const imagePrompt = buildLookVisualPrompt({
-    userText: `${promptWithHair}. ${voiceFraming}`,
+    userText: `${promptCore}. ${voiceFraming}`,
     modelPrompt,
     hasReferencePhoto: references.length > 0,
     hasPriorLook,
@@ -444,8 +490,12 @@ export async function createVoiceLookVisual(opts: {
       prompt: imagePrompt,
       referenceImages: references,
       fetchImpl: opts.fetchImpl,
-      allowTextFallback: !hasCustomerPhoto && !hasGarmentReferences && !(hasPriorLook && additive),
-      maxReferenceImages: Math.max(3, references.length),
+      // Concept-only still needs edits for likeness, but low fidelity so listed clothes can replace refs.
+      allowTextFallback: conceptOnlyNewOutfit
+        ? true
+        : (!hasCustomerPhoto && !hasGarmentReferences && !(hasPriorLook && additive)),
+      maxReferenceImages: Math.max(conceptOnlyNewOutfit ? 2 : 3, references.length),
+      inputFidelity: conceptOnlyNewOutfit ? 'low' : 'high',
     });
     const saved = saveMedia({
       db: opts.db,

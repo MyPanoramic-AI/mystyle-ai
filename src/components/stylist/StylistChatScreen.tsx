@@ -306,16 +306,36 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         promptUsed: result.promptUsed,
       });
       setActiveLookImageUrl(result.imageUrl);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `voice-look-${result.mediaId}`,
-          sender: 'stylist',
-          text: `Here is a look visualization for what we discussed.`,
-          timestamp: new Date().toISOString(),
-          lookImageUrl: result.imageUrl,
-        },
-      ]);
+      const outfitId = opts?.outfit?.id;
+      setMessages((prev) => {
+        const withHero = outfitId
+          ? prev.map((message) => {
+            if (message.outfitCard?.id === outfitId) {
+              // Hero only — never copy the look onto piece.imageUrl.
+              return { ...message, outfitCard: { ...message.outfitCard, imageUrl: result.imageUrl } };
+            }
+            if (message.outfitCards?.some((card) => card.id === outfitId)) {
+              return {
+                ...message,
+                outfitCards: message.outfitCards.map((card) => (
+                  card.id === outfitId ? { ...card, imageUrl: result.imageUrl } : card
+                )),
+              };
+            }
+            return message;
+          })
+          : prev;
+        return [
+          ...withHero,
+          {
+            id: `voice-look-${result.mediaId}`,
+            sender: 'stylist' as const,
+            text: `Here is a look visualization for what we discussed.`,
+            timestamp: new Date().toISOString(),
+            lookImageUrl: result.imageUrl,
+          },
+        ];
+      });
       setVoiceLookError(null);
       voiceAnnounceRef.current(result.title);
       window.setTimeout(() => {
@@ -342,13 +362,32 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   }, [connection, localDemo]);
 
   const handleGenerateLook = useCallback(async (outfit: StylistOutfitRecommendation) => {
-    setActiveShopOutfit(outfit);
-    await requestVoiceLookVisual(lookPromptFromOutfit(outfit), {
+    // Prefer live product photos as garment refs before generation.
+    try {
+      await hydrateLiveShopMatchesForOutfit(outfit, profile);
+    } catch {
+      // Catalogue miss is fine — concept text path still runs on the server.
+    }
+    const enriched = enrichOutfitWithShopMatches(outfit, profile, wardrobeItemsRef.current);
+    setActiveShopOutfit(enriched);
+    setMessages((prev) => prev.map((message) => {
+      if (message.outfitCard?.id === outfit.id) {
+        return { ...message, outfitCard: enriched };
+      }
+      if (message.outfitCards?.some((card) => card.id === outfit.id)) {
+        return {
+          ...message,
+          outfitCards: message.outfitCards.map((card) => (card.id === outfit.id ? enriched : card)),
+        };
+      }
+      return message;
+    }));
+    await requestVoiceLookVisual(lookPromptFromOutfit(enriched), {
       force: true,
       mode: 'new',
-      outfit,
+      outfit: enriched,
     });
-  }, [lookPromptFromOutfit, requestVoiceLookVisual]);
+  }, [lookPromptFromOutfit, profile, requestVoiceLookVisual]);
 
   const buildVoiceLookPrompt = useCallback((seed: string) => {
     const recentAssistant = [...messagesRef.current].reverse().find((message) => message.sender === 'stylist');

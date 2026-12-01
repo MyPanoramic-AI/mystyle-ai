@@ -93,6 +93,27 @@ export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
   return unique;
 }
 
+/**
+ * Identity refs for concept-only "See this look" (no garment product photos).
+ * Portrait / full-body only — never the clothed style avatar, which high-fidelity
+ * edits tend to keep instead of dressing the listed pieces.
+ */
+export function identityMediaIdsForConceptLooks(slots: ProfilePhotoSlotIds): string[] {
+  const ids = [
+    slots.portraitMediaId,
+    slots.fullBodyFrontMediaId,
+    slots.fullBodyBackMediaId,
+  ].filter((id): id is string => Boolean(id));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const id of ids) {
+    if (seen.has(id) || unique.length >= 2) continue;
+    seen.add(id);
+    unique.push(id);
+  }
+  return unique;
+}
+
 function slotMediaId(slots: ReturnType<typeof readProfilePhotoSlots>, slot: PhotoSlot): string | null {
   if (slot === 'portrait') return slots.portraitMediaId;
   if (slot === 'full_body_front') return slots.fullBodyFrontMediaId;

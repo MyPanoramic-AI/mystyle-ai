@@ -6,7 +6,11 @@ import {
   styleAvatarImageQuality,
   styleAvatarSourceIds,
 } from '../src/ai/styleAvatar.js';
-import { identityMediaIdsForLooks, type ProfilePhotoSlotIds } from '../src/domain/profilePhotos.js';
+import {
+  identityMediaIdsForConceptLooks,
+  identityMediaIdsForLooks,
+  type ProfilePhotoSlotIds,
+} from '../src/domain/profilePhotos.js';
 import { normalizeHairTraits } from '../src/domain/hairstylePreviews.js';
 
 function slots(partial: Partial<ProfilePhotoSlotIds>): ProfilePhotoSlotIds {
@@ -61,6 +65,19 @@ test('identityMediaIdsForLooks prefers avatar plus portrait for likeness', () =>
     fullBodyFrontMediaId: 'f1',
     fullBodyBackMediaId: 'b1',
   })), ['p1', 'f1', 'b1']);
+});
+
+test('identityMediaIdsForConceptLooks excludes style avatar', () => {
+  assert.deepEqual(identityMediaIdsForConceptLooks(slots({
+    styleAvatarMediaId: 'avatar-1',
+    portraitMediaId: 'p1',
+    fullBodyFrontMediaId: 'f1',
+    fullBodyBackMediaId: 'b1',
+  })), ['p1', 'f1']);
+
+  assert.deepEqual(identityMediaIdsForConceptLooks(slots({
+    styleAvatarMediaId: 'avatar-only',
+  })), []);
 });
 
 test('buildStyleAvatarPrompt locks identity from portrait and body from front', () => {
