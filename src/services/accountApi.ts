@@ -105,7 +105,13 @@ export interface AccountApi {
         occasion?: string;
         aesthetic?: string;
         rationale?: string;
-        pieces?: Array<{ name: string; category?: string; colour?: string; notes?: string }>;
+        pieces?: Array<{
+          name: string;
+          category?: string;
+          colour?: string;
+          notes?: string;
+          imageUrl?: string;
+        }>;
       };
     },
   ): Promise<StylistVoiceVisualResult>;

@@ -7,6 +7,7 @@ import {
   isAdditiveLookEdit,
   isCompleteOutfitLookBrief,
   isHairOrMakeupEdit,
+  isNonGarmentLookPiece,
   normalizeLookBrief,
   shouldAttachLookImage,
   wantsLookVisualization,
@@ -229,6 +230,52 @@ test('composeLookReferences always puts customer photos before prior looks', () 
   });
   assert.equal(composed.hasCustomerPhoto, true);
   assert.equal(composed.hasPriorLook, true);
+  assert.equal(composed.hasGarmentReferences, false);
   assert.equal(composed.references[0]?.base64, 'profile-face-bytes');
   assert.equal(composed.references[1]?.base64, 'prior-look-bytes');
+});
+
+test('composeLookReferences keeps room for garment product photos', () => {
+  const profile = [
+    { mimeType: 'image/jpeg', base64: 'profile-face-bytes' },
+    { mimeType: 'image/jpeg', base64: 'profile-body-bytes' },
+    { mimeType: 'image/jpeg', base64: 'profile-extra-bytes' },
+  ];
+  const garments = [
+    { mimeType: 'image/jpeg', base64: 'jacket-product-bytes' },
+    { mimeType: 'image/jpeg', base64: 'jean-product-bytes' },
+  ];
+  const composed = composeLookReferences({
+    profileImages: profile,
+    garmentImages: garments,
+    max: 8,
+    maxProfile: 2,
+  });
+  assert.equal(composed.hasCustomerPhoto, true);
+  assert.equal(composed.hasGarmentReferences, true);
+  assert.equal(composed.references[0]?.base64, 'profile-face-bytes');
+  assert.equal(composed.references[1]?.base64, 'profile-body-bytes');
+  assert.equal(composed.references[2]?.base64, 'jacket-product-bytes');
+  assert.equal(composed.references[3]?.base64, 'jean-product-bytes');
+  assert.equal(composed.references.length, 4);
+});
+
+test('isNonGarmentLookPiece filters hairstyle accessory rows', () => {
+  assert.equal(isNonGarmentLookPiece('Hairstyle: Soft polished waves', 'accessories'), true);
+  assert.equal(isNonGarmentLookPiece('High-fashion curation Hairstyle: Soft polished waves', 'accessories'), true);
+  assert.equal(isNonGarmentLookPiece('Nkanyiso Denim Jacket - Black', 'outerwear'), false);
+});
+
+test('buildLookVisualPrompt requires garment photo fidelity when refs exist', () => {
+  const prompt = buildLookVisualPrompt({
+    userText: 'NEW COMPLETE OUTFIT. Outfit pieces: outerwear: Nkanyiso Denim Jacket - Black; bottoms: Super Skinny Denim - Black.',
+    modelPrompt: null,
+    hasReferencePhoto: true,
+    hasCustomerPhoto: true,
+    hasGarmentReferences: true,
+    outfitContext: 'outerwear: Nkanyiso Denim Jacket - Black; bottoms: Super Skinny Denim - Black',
+  });
+  assert.match(prompt, /GARMENT PHOTO REFERENCES/i);
+  assert.match(prompt, /exact garments/i);
+  assert.match(prompt, /Nkanyiso Denim Jacket/i);
 });

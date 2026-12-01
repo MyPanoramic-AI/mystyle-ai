@@ -200,23 +200,30 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   }, [connection]);
 
   const lookPromptFromOutfit = useCallback((outfit: StylistOutfitRecommendation) => {
-    const pieces = outfit.pieces
-      .map((piece) => {
-        const label = piece.name.trim();
-        if (!label) return '';
-        return `${piece.category}: ${label}`;
-      })
+    const garmentPieces = outfit.pieces.filter((piece) => {
+      const label = piece.name.trim().toLowerCase();
+      if (!label) return false;
+      if (/^(hairstyle|hairdo|hair style|makeup|make-up|nails?)\b/.test(label)) return false;
+      if (/\bhairstyle\s*:/.test(label)) return false;
+      return true;
+    });
+    const pieces = garmentPieces
+      .map((piece) => `${piece.category}: ${piece.name.trim()}`)
       .filter(Boolean)
       .join('; ');
+    const hasPiecePhotos = garmentPieces.some((piece) => Boolean(piece.imageUrl));
     return [
       'NEW COMPLETE OUTFIT visualization — replace any previous look; do not keep old garments.',
       `Show me a full-body look visualization of me wearing ${outfit.title}.`,
       outfit.occasion ? `Occasion: ${outfit.occasion}.` : '',
       outfit.aesthetic ? `Aesthetic: ${outfit.aesthetic}.` : '',
       pieces ? `Outfit pieces: ${pieces}. Must wear exactly these garments.` : '',
+      hasPiecePhotos
+        ? 'Use the attached product/wardrobe photos as the exact clothes to put on my body.'
+        : '',
       outfit.stylistRationale ? `Styling note: ${outfit.stylistRationale}` : '',
       'Keep my face and body from my profile photos. Head-to-toe fashion photograph, not a product shot.',
-    ].filter(Boolean).join(' ').slice(0, 700);
+    ].filter(Boolean).join(' ').slice(0, 900);
   }, []);
 
   const requestVoiceLookVisual = useCallback(async (
@@ -284,6 +291,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
               .map((piece) => ({
                 name: piece.name.trim(),
                 category: piece.category,
+                imageUrl: piece.imageUrl || undefined,
               })),
           }
         : undefined;

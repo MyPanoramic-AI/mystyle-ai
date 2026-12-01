@@ -269,21 +269,44 @@ const CUSTOMER_IDENTITY_RULES = [
   'Use reference photos for face and body identity only — never copy plain avatar base-layer clothing into the output.',
 ].join(' ');
 
+/** Hair/makeup rows sometimes land in outfitComponents — they are not clothes to dress. */
+export function isNonGarmentLookPiece(name: string, category?: string | null): boolean {
+  const label = name.trim().toLowerCase();
+  if (!label) return true;
+  if (/^(hairstyle|hairdo|hair style|makeup|make-up|nails?)\b/.test(label)) return true;
+  if (/\bhairstyle\s*:/.test(label)) return true;
+  if (/\b(soft polished waves|loose curls|sleek low bun|blowout|natural texture)\b/.test(label)
+    && (category === 'accessories' || !/\b(dress|jacket|jean|trouser|shoe|boot|bag|top|shirt|skirt)\b/.test(label))) {
+    return true;
+  }
+  if (/\b(lipstick|mascara|eyeliner|eyeshadow|blush|contour)\b/.test(label) && category === 'accessories') {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Always put the customer's uploaded photos first so likeness is preserved.
- * Prior look / chat attachments come after for outfit continuity (max 3 refs).
+ * Garment / product photos come next so the model can copy those exact clothes.
+ * Prior look / chat attachments come after for outfit continuity.
  */
 export function composeLookReferences(input: {
   profileImages: ProviderImagePart[];
   priorLookImage?: ProviderImagePart | null;
   attachmentImages?: ProviderImagePart[];
+  /** Product or wardrobe photos of the exact pieces to wear. */
+  garmentImages?: ProviderImagePart[];
   max?: number;
+  /** Cap how many identity photos are kept so garment refs still fit. Defaults to 2. */
+  maxProfile?: number;
 }): {
   references: ProviderImagePart[];
   hasPriorLook: boolean;
   hasCustomerPhoto: boolean;
+  hasGarmentReferences: boolean;
 } {
   const max = input.max ?? 3;
+  const maxProfile = Math.max(1, Math.min(input.maxProfile ?? 2, max));
   const seen = new Set<string>();
   const references: ProviderImagePart[] = [];
   const push = (image: ProviderImagePart | null | undefined) => {
@@ -294,15 +317,25 @@ export function composeLookReferences(input: {
     references.push(image);
   };
 
-  for (const image of input.profileImages) push(image);
+  let profileCount = 0;
+  for (const image of input.profileImages) {
+    if (profileCount >= maxProfile) break;
+    const before = references.length;
+    push(image);
+    if (references.length > before) profileCount += 1;
+  }
+  const hasCustomerPhoto = profileCount > 0;
+  const garmentStart = references.length;
+  for (const image of input.garmentImages ?? []) push(image);
+  const hasGarmentReferences = references.length > garmentStart;
   for (const image of input.attachmentImages ?? []) push(image);
-  const hasCustomerPhoto = references.length > 0;
   if (input.priorLookImage) push(input.priorLookImage);
 
   return {
     references,
     hasPriorLook: Boolean(input.priorLookImage),
     hasCustomerPhoto,
+    hasGarmentReferences,
   };
 }
 
@@ -320,6 +353,8 @@ export function buildLookVisualPrompt(input: {
   preferredHairstyles?: string[] | null;
   /** Exactly the customer's saved avatar makeups — images must not invent others. */
   preferredMakeups?: string[] | null;
+  /** Product/wardrobe photos of the exact garments are included as references. */
+  hasGarmentReferences?: boolean;
 }): string {
   const preferred = normalizePreferredHairstyles(input.preferredHairstyles);
   const preferredMakeups = normalizePreferredMakeups(input.preferredMakeups);
@@ -349,6 +384,9 @@ export function buildLookVisualPrompt(input: {
       : (completeNewOutfit
         ? 'This is a NEW complete outfit: replace every garment with the listed pieces. Do not keep clothes from any previous look.'
         : ''));
+  const garmentHint = input.hasGarmentReferences
+    ? 'GARMENT PHOTO REFERENCES: images after the customer identity photos are the exact clothes (product or wardrobe photos). Dress the customer in those exact garments — same colour, fabric, wash, silhouette, hardware, and branding details. Do not invent substitute clothes or a different outfit.'
+    : '';
   const identity = input.hasCustomerPhoto || input.hasReferencePhoto ? CUSTOMER_IDENTITY_RULES : '';
 
   if (usePriorLookEdit && (input.hasCustomerPhoto || input.hasReferencePhoto)) {
@@ -359,6 +397,7 @@ export function buildLookVisualPrompt(input: {
       hairLock,
       makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
+      garmentHint,
       'Apply the requested addition or change from the styling request while keeping a complete styled outfit.',
       'The subject of the photo must remain the dressed customer, never the added accessory alone and never avatar loungewear.',
       LOOK_COMPOSITION_RULES,
@@ -376,6 +415,7 @@ export function buildLookVisualPrompt(input: {
       hairLock,
       makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
+      garmentHint,
       'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never avatar base clothes or accessory-only shots.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
@@ -392,6 +432,7 @@ export function buildLookVisualPrompt(input: {
       hairLock,
       makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
+      garmentHint,
       'Dress them in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
       'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
       LOOK_COMPOSITION_RULES,
@@ -407,6 +448,7 @@ export function buildLookVisualPrompt(input: {
     hairLock,
     makeupLock,
     NEVER_AVATAR_OUTFIT_RULES,
+    garmentHint,
     LOOK_COMPOSITION_RULES,
     additiveHint,
     'South African fashion context, natural lighting, editorial quality.',

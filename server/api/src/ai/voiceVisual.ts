@@ -22,6 +22,7 @@ import {
   generateLookImage,
   isAdditiveLookEdit,
   isCompleteOutfitLookBrief,
+  isNonGarmentLookPiece,
   shouldAttachLookImage,
   wantsLookVisualization,
 } from './lookImage.js';
@@ -32,6 +33,7 @@ export type VoiceLookOutfitPiece = {
   category?: string | null;
   colour?: string | null;
   notes?: string | null;
+  imageUrl?: string | null;
 };
 
 export type VoiceLookOutfitInput = {
@@ -141,29 +143,47 @@ function outfitContextFromRecommendation(parsed: Record<string, unknown>, conten
   return bits.length ? bits.join('; ').slice(0, 400) : null;
 }
 
+type NormalizedOutfitPiece = {
+  name: string;
+  category: string | null;
+  colour: string | null;
+  notes: string | null;
+  imageUrl: string | null;
+};
+
 function normalizeOutfitInput(outfit?: VoiceLookOutfitInput | null): {
   title: string;
   occasion: string;
   aesthetic: string;
   rationale: string;
-  components: Array<{ name: string; category: string | null; colour: string | null; notes: string | null }>;
+  components: NormalizedOutfitPiece[];
   context: string | null;
+  hairstyleNote: string | null;
 } | null {
   if (!outfit || typeof outfit !== 'object') return null;
   const title = typeof outfit.title === 'string' ? outfit.title.trim() : '';
   const occasion = typeof outfit.occasion === 'string' ? outfit.occasion.trim() : '';
   const aesthetic = typeof outfit.aesthetic === 'string' ? outfit.aesthetic.trim() : '';
   const rationale = typeof outfit.rationale === 'string' ? outfit.rationale.trim() : '';
-  const components: Array<{ name: string; category: string | null; colour: string | null; notes: string | null }> = [];
-  for (const piece of Array.isArray(outfit.pieces) ? outfit.pieces.slice(0, 8) : []) {
+  const components: NormalizedOutfitPiece[] = [];
+  let hairstyleNote: string | null = null;
+  for (const piece of Array.isArray(outfit.pieces) ? outfit.pieces.slice(0, 10) : []) {
     if (!piece || typeof piece !== 'object') continue;
     const name = typeof piece.name === 'string' ? piece.name.trim() : '';
     if (!name) continue;
+    const category = typeof piece.category === 'string' && piece.category.trim() ? piece.category.trim() : null;
+    if (isNonGarmentLookPiece(name, category)) {
+      if (!hairstyleNote && /\b(hair|wave|curl|bun|blowout|updo|fringe|bang)/i.test(name)) {
+        hairstyleNote = name.replace(/^hairstyle\s*:\s*/i, '').trim() || name;
+      }
+      continue;
+    }
     components.push({
       name,
-      category: typeof piece.category === 'string' && piece.category.trim() ? piece.category.trim() : null,
+      category,
       colour: typeof piece.colour === 'string' && piece.colour.trim() ? piece.colour.trim() : null,
       notes: typeof piece.notes === 'string' && piece.notes.trim() ? piece.notes.trim() : null,
+      imageUrl: typeof piece.imageUrl === 'string' && piece.imageUrl.trim() ? piece.imageUrl.trim() : null,
     });
   }
   if (!title && !components.length) return null;
@@ -184,8 +204,87 @@ function normalizeOutfitInput(outfit?: VoiceLookOutfitInput | null): {
     aesthetic,
     rationale,
     components,
-    context: bits.length ? bits.join('; ').slice(0, 500) : null,
+    context: bits.length ? bits.join('; ').slice(0, 700) : null,
+    hairstyleNote,
   };
+}
+
+const OWNED_MEDIA_PATH = /^\/api\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const BLOCKED_HOST = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|::1|0\.0\.0\.0)/i;
+
+function isSafeRemoteImageUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return false;
+    if (BLOCKED_HOST.test(url.hostname)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function loadImagePartFromUrl(
+  imageUrl: string,
+  opts: {
+    db: Sql;
+    mediaDir: string;
+    userId: string;
+    fetchImpl?: typeof fetch;
+  },
+): Promise<ProviderImagePart | null> {
+  const cleaned = imageUrl.trim();
+  if (!cleaned) return null;
+  const owned = OWNED_MEDIA_PATH.exec(cleaned);
+  if (owned?.[1]) {
+    try {
+      const media = readOwnedMedia(opts.db, opts.mediaDir, opts.userId, owned[1]);
+      return { mimeType: media.contentType, base64: media.bytes.toString('base64') };
+    } catch {
+      return null;
+    }
+  }
+  if (!isSafeRemoteImageUrl(cleaned)) return null;
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const response = await fetchImpl(cleaned, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: { accept: 'image/*,*/*;q=0.8' },
+    });
+    if (!response.ok) return null;
+    const mime = (response.headers.get('content-type') || '').split(';')[0]?.trim().toLowerCase() || '';
+    if (!mime.startsWith('image/')) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > 4_000_000) return null;
+    return { mimeType: mime, base64: bytes.toString('base64') };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function loadGarmentReferenceImages(
+  pieces: NormalizedOutfitPiece[],
+  opts: {
+    db: Sql;
+    mediaDir: string;
+    userId: string;
+    fetchImpl?: typeof fetch;
+    max?: number;
+  },
+): Promise<ProviderImagePart[]> {
+  const images: ProviderImagePart[] = [];
+  const max = opts.max ?? 6;
+  for (const piece of pieces) {
+    if (images.length >= max) break;
+    if (!piece.imageUrl) continue;
+    const part = await loadImagePartFromUrl(piece.imageUrl, opts);
+    if (part) images.push(part);
+  }
+  return images;
 }
 
 function loadLatestLookReference(
@@ -250,7 +349,7 @@ export async function createVoiceLookVisual(opts: {
   promptUsed: string;
 }> {
   const conversationId = ownConversation(opts.db, opts.userId, opts.conversationId);
-  const promptText = opts.prompt.trim().slice(0, 700);
+  const promptText = opts.prompt.trim().slice(0, 900);
   if (promptText.length < 4) {
     throw new ApiError('bad_request', 'A styling prompt is required for the look visualization.', 400);
   }
@@ -275,14 +374,27 @@ export async function createVoiceLookVisual(opts: {
     ? null
     : loadLatestLookReference(opts.db, opts.mediaDir, opts.userId, conversationId);
   const profileImages = loadProfileReferenceImages(opts.db, opts.mediaDir, opts.userId);
+  const garmentImages = outfitInput?.components.length
+    ? await loadGarmentReferenceImages(outfitInput.components, {
+      db: opts.db,
+      mediaDir: opts.mediaDir,
+      userId: opts.userId,
+      fetchImpl: opts.fetchImpl,
+      max: 6,
+    })
+    : [];
   const composed = composeLookReferences({
     profileImages,
+    garmentImages,
     // New outfit requests must not morph the previous look's garments.
     priorLookImage: forceNewOutfit ? null : (priorLook?.image ?? null),
+    max: garmentImages.length ? 8 : 3,
+    maxProfile: garmentImages.length ? 2 : 3,
   });
   const references = composed.references;
   const hasPriorLook = composed.hasPriorLook;
   const hasCustomerPhoto = composed.hasCustomerPhoto;
+  const hasGarmentReferences = composed.hasGarmentReferences;
   if (references.length) {
     requireExternalPhotoConsentForVision(opts.db, opts.userId);
   }
@@ -295,22 +407,32 @@ export async function createVoiceLookVisual(opts: {
   const preferredHairstyles = readAvatarHairstyles(opts.db, opts.userId);
   const preferredMakeups = readAvatarMakeups(opts.db, opts.userId);
   const voiceFraming = forceNewOutfit
-    ? 'Voice request: NEW complete full-length outfit head-to-toe — face, the listed garments, and shoes visible together. Replace any previous look. Do not crop to a close-up.'
+    ? [
+      'Voice request: NEW complete full-length outfit head-to-toe — face, the listed garments, and shoes visible together.',
+      'Replace any previous look. Do not crop to a close-up.',
+      hasGarmentReferences
+        ? 'Match the garment reference photos exactly — same jackets, denim, shoes, and accessories shown.'
+        : '',
+    ].filter(Boolean).join(' ')
     : 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
+  const promptWithHair = outfitInput?.hairstyleNote
+    ? `${promptText} Hairstyle: ${outfitInput.hairstyleNote}.`
+    : promptText;
   const modelPrompt = ensureMakeupInLookPrompt(
     ensureHairstyleInLookPrompt(
-      promptText,
+      promptWithHair,
       outfitContext,
       preferredHairstyles,
     ),
     preferredMakeups,
   );
   const imagePrompt = buildLookVisualPrompt({
-    userText: `${promptText}. ${voiceFraming}`,
+    userText: `${promptWithHair}. ${voiceFraming}`,
     modelPrompt,
     hasReferencePhoto: references.length > 0,
     hasPriorLook,
     hasCustomerPhoto,
+    hasGarmentReferences,
     outfitContext,
     preferredHairstyles,
     preferredMakeups,
@@ -322,7 +444,8 @@ export async function createVoiceLookVisual(opts: {
       prompt: imagePrompt,
       referenceImages: references,
       fetchImpl: opts.fetchImpl,
-      allowTextFallback: !hasCustomerPhoto && !(hasPriorLook && additive),
+      allowTextFallback: !hasCustomerPhoto && !hasGarmentReferences && !(hasPriorLook && additive),
+      maxReferenceImages: Math.max(3, references.length),
     });
     const saved = saveMedia({
       db: opts.db,
