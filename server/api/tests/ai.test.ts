@@ -29,6 +29,13 @@ test('the coordinator routes fashion requests and leaves shopping, try-on, and b
   assert.equal(routeSpecialist('Please generate a virtual try-on photograph'), 'try_on');
   assert.equal(routeSpecialist('What makeup should I wear?'), 'beauty');
   assert.equal(routeSpecialist('Use the clothes I own'), 'wardrobe');
+  // Outfit curation that mentions SA retailers must stay on style — not the shopping stub.
+  assert.equal(
+    routeSpecialist('Curate a sharp executive work outfit with SA retailers that stays under R1,200.'),
+    'style',
+  );
+  assert.equal(routeSpecialist('Power Workwear Under R1,200'), 'style');
+  assert.equal(routeSpecialist('Find retailer product links for this blazer'), 'shopping');
 });
 
 test('the mock provider styles from connected wardrobe and capsule pieces', async () => {
@@ -320,7 +327,8 @@ test('consent, message limits, and specialist availability are enforced', async 
     const shoppingBody = await shopping.json() as { message: { recommendation: { specialist: string; availability: string; responseText: string } } };
     assert.equal(shopping.status, 201);
     assert.equal(shoppingBody.message.recommendation.specialist, 'shopping');
-    assert.equal(shoppingBody.message.recommendation.availability, 'not_connected');
+    // Shopping stub stays available so Shop can attach live SA matches; it does not invent listings.
+    assert.equal(shoppingBody.message.recommendation.availability, 'ready');
     const tryOn = await fetch(`${api.base}/api/stylist/conversations/${conversation.id}/messages`, {
       method: 'POST',
       headers: authHeaders(ada.cookie, ada.body.csrfToken),

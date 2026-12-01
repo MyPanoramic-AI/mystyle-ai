@@ -59,7 +59,13 @@ export function routeSpecialist(text: string): 'style' | 'shopping' | 'try_on' |
   const lookVisual = /\b(generate|visuali[sz]e|create an? image|style my hair|change my hair|restyle|add accessories|with accessories|make me look|show (me )?how (it|this) (would|could) look)\b/.test(value)
     || (/\bshow me\b/.test(value) && !/\b(in stock|product link|buy|purchase|add to cart)\b/.test(value));
   if (!lookVisual && /\b(makeup|hairstyle|nail polish|nails|beauty studio)\b/.test(value)) return 'beauty';
-  if (/\b(buy|purchase|in stock|product link|add to cart|shop this)\b/.test(value) || /\bretailers?\b/.test(value)) return 'shopping';
+  // Transactional shopping only. Mentions like "SA retailers" on an outfit/budget ask
+  // stay on the style path so the stylist can curate looks (and attach shop matches later).
+  if (/\b(buy|purchase|in stock|product link|add to cart|shop this|checkout)\b/.test(value)) return 'shopping';
+  const outfitAsk = /\b(outfit|outfits|wear|look|looks|curate|style me|what should i wear|dress me|ensemble|workwear|capsule)\b/.test(value);
+  if (!outfitAsk && /\bretailers?\b/.test(value) && /\b(find|search|show|browse|link|price|stock|where (?:can|to) buy)\b/.test(value)) {
+    return 'shopping';
+  }
   if (/\b(my wardrobe|saved wardrobe|clothes i (own|have)|already own|from my (wardrobe|capsule)|my capsule|what i own)\b/.test(value)) return 'wardrobe';
   return 'style';
 }
