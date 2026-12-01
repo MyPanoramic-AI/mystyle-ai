@@ -5,6 +5,7 @@ import {
   composeLookReferences,
   ensureHairstyleInLookPrompt,
   isAdditiveLookEdit,
+  isCompleteOutfitLookBrief,
   isHairOrMakeupEdit,
   normalizeLookBrief,
   shouldAttachLookImage,
@@ -193,6 +194,30 @@ test('buildLookVisualPrompt treats prior looks as additive edits with customer i
   assert.match(prior, /shoes on both feet|shoes clearly on their feet/i);
   assert.match(prior, /never the added accessory alone/i);
   assert.match(prior, /Deep plum draped/i);
+});
+
+test('isCompleteOutfitLookBrief detects card See-this-look prompts', () => {
+  assert.equal(isCompleteOutfitLookBrief('NEW COMPLETE OUTFIT visualization. Outfit pieces: tops: navy blazer; bottoms: cream trousers.'), true);
+  assert.equal(isCompleteOutfitLookBrief('Show me a full-body look visualization of me wearing Option 1: Soft Tailoring.'), true);
+  assert.equal(isCompleteOutfitLookBrief('Add nude pumps to this look'), false);
+  assert.equal(isCompleteOutfitLookBrief('add loose curls please'), false);
+});
+
+test('buildLookVisualPrompt replaces garments for a new complete outfit even with a prior look', () => {
+  const prompt = buildLookVisualPrompt({
+    userText: 'NEW COMPLETE OUTFIT visualization. Show me a full-body look visualization of me wearing Soft Tailoring. Outfit pieces: tops: navy blazer; bottoms: cream trousers; shoes: loafers. Must wear exactly these garments.',
+    modelPrompt: 'Soft Tailoring with navy blazer, cream trousers, loafers',
+    hasReferencePhoto: true,
+    hasPriorLook: true,
+    hasCustomerPhoto: true,
+    outfitContext: 'Soft Tailoring; tops: navy blazer; bottoms: cream trousers; shoes: loafers',
+  });
+  assert.match(prompt, /NEW complete outfit|MUST-WEAR-EXACTLY|replace every garment/i);
+  assert.match(prompt, /navy blazer/i);
+  assert.match(prompt, /cream trousers/i);
+  assert.doesNotMatch(prompt, /additive edit of an existing look/i);
+  assert.doesNotMatch(prompt, /Edit the previous fashion look visualization/i);
+  assert.match(prompt, /IDENTITY LOCK/i);
 });
 
 test('composeLookReferences always puts customer photos before prior looks', () => {

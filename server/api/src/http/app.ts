@@ -1240,11 +1240,16 @@ export function createApp(deps: AppDeps): express.Express {
   app.post('/api/stylist/conversations/:id/voice-visual', route(async (req, res) => {
     const userId = requireUser(req).userId;
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt : '';
+    const modeRaw = typeof req.body?.mode === 'string' ? req.body.mode.trim().toLowerCase() : '';
+    const mode = modeRaw === 'new' || modeRaw === 'edit' ? modeRaw : null;
+    const outfit = req.body?.outfit && typeof req.body.outfit === 'object' ? req.body.outfit : null;
     const result = await createVoiceLookVisual({
       db: deps.db,
       userId,
       conversationId: String(req.params.id),
       prompt,
+      mode,
+      outfit,
       config: aiConfig,
       mediaDir: deps.config.mediaDir,
       mediaMaxBytes: deps.config.mediaMaxBytes,

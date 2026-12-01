@@ -200,16 +200,33 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   }, [connection]);
 
   const lookPromptFromOutfit = useCallback((outfit: StylistOutfitRecommendation) => {
-    const pieces = outfit.pieces.map((piece) => piece.name).filter(Boolean).join(', ');
+    const pieces = outfit.pieces
+      .map((piece) => {
+        const label = piece.name.trim();
+        if (!label) return '';
+        return `${piece.category}: ${label}`;
+      })
+      .filter(Boolean)
+      .join('; ');
     return [
+      'NEW COMPLETE OUTFIT visualization — replace any previous look; do not keep old garments.',
       `Show me a full-body look visualization of me wearing ${outfit.title}.`,
-      pieces ? `Outfit pieces: ${pieces}.` : '',
+      outfit.occasion ? `Occasion: ${outfit.occasion}.` : '',
+      outfit.aesthetic ? `Aesthetic: ${outfit.aesthetic}.` : '',
+      pieces ? `Outfit pieces: ${pieces}. Must wear exactly these garments.` : '',
       outfit.stylistRationale ? `Styling note: ${outfit.stylistRationale}` : '',
       'Keep my face and body from my profile photos. Head-to-toe fashion photograph, not a product shot.',
     ].filter(Boolean).join(' ').slice(0, 700);
   }, []);
 
-  const requestVoiceLookVisual = useCallback(async (prompt: string, opts?: { force?: boolean }) => {
+  const requestVoiceLookVisual = useCallback(async (
+    prompt: string,
+    opts?: {
+      force?: boolean;
+      mode?: 'new' | 'edit';
+      outfit?: StylistOutfitRecommendation;
+    },
+  ) => {
     const cleaned = prompt.replace(/\s+/g, ' ').trim();
     if (cleaned.length < 8) {
       setVoiceLookError('Add a bit more outfit detail before generating a look.');
@@ -256,7 +273,24 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         setConversationId(fresh.id);
         conversationIdRef.current = fresh.id;
       }
-      const result = await accountApi.createStylistVoiceVisual(conversation, cleaned);
+      const outfitPayload = opts?.outfit
+        ? {
+            title: opts.outfit.title,
+            occasion: opts.outfit.occasion,
+            aesthetic: opts.outfit.aesthetic,
+            rationale: opts.outfit.stylistRationale,
+            pieces: opts.outfit.pieces
+              .filter((piece) => piece.name.trim())
+              .map((piece) => ({
+                name: piece.name.trim(),
+                category: piece.category,
+              })),
+          }
+        : undefined;
+      const result = await accountApi.createStylistVoiceVisual(conversation, cleaned, {
+        mode: opts?.mode ?? (outfitPayload ? 'new' : undefined),
+        outfit: outfitPayload,
+      });
       voiceVisualDoneForPromptRef.current = dedupeKey;
       setVoiceLookVisual({
         imageUrl: result.imageUrl,
@@ -301,7 +335,11 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
 
   const handleGenerateLook = useCallback(async (outfit: StylistOutfitRecommendation) => {
     setActiveShopOutfit(outfit);
-    await requestVoiceLookVisual(lookPromptFromOutfit(outfit), { force: true });
+    await requestVoiceLookVisual(lookPromptFromOutfit(outfit), {
+      force: true,
+      mode: 'new',
+      outfit,
+    });
   }, [lookPromptFromOutfit, requestVoiceLookVisual]);
 
   const buildVoiceLookPrompt = useCallback((seed: string) => {

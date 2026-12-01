@@ -74,6 +74,24 @@ export function shouldAttachLookImage(input: {
   return input.hasPriorLook && isAdditiveLookEdit(input.userText);
 }
 
+/**
+ * True when the brief describes a full replacement outfit (card “See this look”, multi-piece list),
+ * not a finishing edit of whatever was on screen before.
+ */
+export function isCompleteOutfitLookBrief(text: string): boolean {
+  const value = text.toLowerCase();
+  if (isAdditiveLookEdit(value) && !/\boutfit pieces\s*:/.test(value) && !/\bnew complete outfit\b/.test(value)) {
+    return false;
+  }
+  if (/\bnew complete outfit\b/.test(value)) return true;
+  if (/\boutfit pieces\s*:/.test(value)) return true;
+  if (/\bfull-body look visualization of me wearing\b/.test(value)) return true;
+  if (/\bdress (?:them|me|her|him) in (?:this |the )?complete outfit\b/.test(value)) return true;
+  if (/\bmust wear (?:exactly )?these garments?\b/.test(value)) return true;
+  const categoryHits = value.match(/\b(?:tops?|bottoms?|dresses?|shoes?|footwear|outerwear|accessories)\s*:/g);
+  return Boolean(categoryHits && categoryHits.length >= 2);
+}
+
 /** Hard ban: styling-avatar neutral clothes must never appear in look visualizations. */
 export const NEVER_AVATAR_OUTFIT_RULES = [
   'NEVER output the styling-avatar base outfit.',
@@ -91,6 +109,7 @@ const LOOK_COMPOSITION_RULES = [
   'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other styled garment unchanged — but if the baseline is still avatar base clothes, replace them with the planned outfit first, then apply the finishing piece.',
   'HAIR / MAKEUP EDITS: change only hair and/or makeup. Do NOT change dress, top, bottoms, outerwear, shoes, bag, jewellery, pose, or background unless the brief explicitly asks.',
   'When a complete garment list is provided, dress the person in ALL of those pieces together — tops, bottoms/dress, outerwear, and shoes — not footwear alone.',
+  'GARMENT FIDELITY: when the brief lists specific garments (colour, fabric, silhouette, category), those exact pieces MUST appear. Do not substitute a different dress, top, bottom, shoe, or bag for ones named in the brief.',
   'Place additions correctly on the person: shoes laced/worn on both feet, bag held or worn, jewellery on ears/neck/wrists, jacket worn on the body; hair on the head; makeup on the face.',
 ].join(' ');
 
@@ -208,7 +227,7 @@ export function normalizeLookBrief(input: {
   const hairMakeup = isHairOrMakeupEdit(`${input.userText} ${input.modelPrompt ?? ''}`);
   if (!input.additive) {
     const dressed = context
-      ? `${raw} Dress them in this complete outfit (never avatar base clothes): ${context}`
+      ? `${raw} CRITICAL: dress them in MUST-WEAR-EXACTLY these garments only (never avatar base clothes, never leftovers from a previous look): ${context}`
       : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
     return ensureMakeupInLookPrompt(
       ensureHairstyleInLookPrompt(dressed, context, preferred),
@@ -307,24 +326,32 @@ export function buildLookVisualPrompt(input: {
   const hairLock = savedHairstyleLockRule(preferred);
   const makeupLock = savedMakeupLockRule(preferredMakeups);
   const combined = `${input.userText} ${input.modelPrompt ?? ''} ${input.outfitContext ?? ''}`;
-  const additive = isAdditiveLookEdit(combined) || Boolean(input.hasPriorLook && isAdditiveLookEdit(`${input.userText} ${input.modelPrompt ?? ''}`));
+  const completeNewOutfit = isCompleteOutfitLookBrief(combined);
+  const additive = !completeNewOutfit && (
+    isAdditiveLookEdit(combined)
+    || Boolean(input.hasPriorLook && isAdditiveLookEdit(`${input.userText} ${input.modelPrompt ?? ''}`))
+  );
+  // A full outfit brief (See this look / Outfit pieces) must replace garments even if a prior look exists.
+  const usePriorLookEdit = Boolean(input.hasPriorLook) && !completeNewOutfit;
   const brief = normalizeLookBrief({
     userText: input.userText,
     modelPrompt: input.modelPrompt,
     outfitContext: input.outfitContext,
-    additive: additive || Boolean(input.hasPriorLook),
+    additive: additive || usePriorLookEdit,
     preferredHairstyles: preferred,
     preferredMakeups,
   });
   const hairMakeup = isHairOrMakeupEdit(combined);
-  const additiveHint = hairMakeup
+  const additiveHint = hairMakeup && !completeNewOutfit
     ? 'This is a HAIR/MAKEUP edit only: preserve every garment of the existing styled outfit exactly. Change only hair and/or makeup. Do not invent a new outfit.'
-    : (additive || input.hasPriorLook
+    : (additive || usePriorLookEdit
       ? 'This is an additive edit of an existing look: preserve the existing outfit and only apply the requested addition or swap. Do not invent a new outfit concept.'
-      : '');
+      : (completeNewOutfit
+        ? 'This is a NEW complete outfit: replace every garment with the listed pieces. Do not keep clothes from any previous look.'
+        : ''));
   const identity = input.hasCustomerPhoto || input.hasReferencePhoto ? CUSTOMER_IDENTITY_RULES : '';
 
-  if (input.hasPriorLook && (input.hasCustomerPhoto || input.hasReferencePhoto)) {
+  if (usePriorLookEdit && (input.hasCustomerPhoto || input.hasReferencePhoto)) {
     return [
       'Edit the fashion look using the reference images.',
       'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
@@ -342,7 +369,7 @@ export function buildLookVisualPrompt(input: {
     ].filter(Boolean).join(' ');
   }
 
-  if (input.hasPriorLook) {
+  if (usePriorLookEdit) {
     return [
       'Edit the previous fashion look visualization image provided as the reference.',
       'Preserve the same person, pose, and framing. Preserve styled garments unless the brief changes them.',

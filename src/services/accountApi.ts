@@ -95,7 +95,20 @@ export interface AccountApi {
     content: string;
     idempotencyKey?: string | null;
   }>): Promise<{ inserted: number }>;
-  createStylistVoiceVisual(conversationId: string, prompt: string): Promise<StylistVoiceVisualResult>;
+  createStylistVoiceVisual(
+    conversationId: string,
+    prompt: string,
+    options?: {
+      mode?: 'new' | 'edit';
+      outfit?: {
+        title?: string;
+        occasion?: string;
+        aesthetic?: string;
+        rationale?: string;
+        pieces?: Array<{ name: string; category?: string; colour?: string; notes?: string }>;
+      };
+    },
+  ): Promise<StylistVoiceVisualResult>;
   stylistConversations(): Promise<{ conversations: { id: string; title: string; lastActivityAt: string; createdAt?: string }[] }>;
   createStylistConversation(): Promise<{ id: string; title?: string; createdAt?: string; lastActivityAt?: string }>;
   stylistConversation(id: string): Promise<{ id: string; title?: string; createdAt?: string; lastActivityAt?: string; messages: StylistServerMessage[] }>;
@@ -880,9 +893,13 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
       body: { turns },
       csrf: true,
     }),
-    createStylistVoiceVisual: (conversationId, prompt) => request(`/api/stylist/conversations/${encodeURIComponent(conversationId)}/voice-visual`, {
+    createStylistVoiceVisual: (conversationId, prompt, options) => request(`/api/stylist/conversations/${encodeURIComponent(conversationId)}/voice-visual`, {
       method: 'POST',
-      body: { prompt },
+      body: {
+        prompt,
+        mode: options?.mode,
+        outfit: options?.outfit,
+      },
       csrf: true,
       timeoutMs: 90_000,
     }),

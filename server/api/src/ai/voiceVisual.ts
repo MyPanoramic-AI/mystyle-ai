@@ -21,10 +21,26 @@ import {
   ensureMakeupInLookPrompt,
   generateLookImage,
   isAdditiveLookEdit,
+  isCompleteOutfitLookBrief,
   shouldAttachLookImage,
   wantsLookVisualization,
 } from './lookImage.js';
 import type { ProviderImagePart } from './mockProvider.js';
+
+export type VoiceLookOutfitPiece = {
+  name: string;
+  category?: string | null;
+  colour?: string | null;
+  notes?: string | null;
+};
+
+export type VoiceLookOutfitInput = {
+  title?: string | null;
+  occasion?: string | null;
+  aesthetic?: string | null;
+  rationale?: string | null;
+  pieces?: VoiceLookOutfitPiece[] | null;
+};
 
 function stamp(now: number): string {
   return new Date(now).toISOString();
@@ -112,13 +128,64 @@ function outfitContextFromRecommendation(parsed: Record<string, unknown>, conten
   if (prompt) bits.push(prompt);
   const components = Array.isArray(parsed.outfitComponents) ? parsed.outfitComponents : [];
   for (const piece of components.slice(0, 6)) {
-    if (piece && typeof piece === 'object' && typeof (piece as { name?: unknown }).name === 'string') {
-      const name = (piece as { name: string }).name.trim();
-      if (name) bits.push(name);
-    }
+    if (!piece || typeof piece !== 'object') continue;
+    const row = piece as { name?: unknown; category?: unknown; colour?: unknown; notes?: unknown };
+    const name = typeof row.name === 'string' ? row.name.trim() : '';
+    if (!name) continue;
+    const colour = typeof row.colour === 'string' ? row.colour.trim() : '';
+    const category = typeof row.category === 'string' ? row.category.trim() : '';
+    const notes = typeof row.notes === 'string' ? row.notes.trim() : '';
+    bits.push([category ? `${category}:` : '', colour, name, notes].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim());
   }
   if (!bits.length && content) bits.push(content.replace(/\s+/g, ' ').trim().slice(0, 220));
   return bits.length ? bits.join('; ').slice(0, 400) : null;
+}
+
+function normalizeOutfitInput(outfit?: VoiceLookOutfitInput | null): {
+  title: string;
+  occasion: string;
+  aesthetic: string;
+  rationale: string;
+  components: Array<{ name: string; category: string | null; colour: string | null; notes: string | null }>;
+  context: string | null;
+} | null {
+  if (!outfit || typeof outfit !== 'object') return null;
+  const title = typeof outfit.title === 'string' ? outfit.title.trim() : '';
+  const occasion = typeof outfit.occasion === 'string' ? outfit.occasion.trim() : '';
+  const aesthetic = typeof outfit.aesthetic === 'string' ? outfit.aesthetic.trim() : '';
+  const rationale = typeof outfit.rationale === 'string' ? outfit.rationale.trim() : '';
+  const components: Array<{ name: string; category: string | null; colour: string | null; notes: string | null }> = [];
+  for (const piece of Array.isArray(outfit.pieces) ? outfit.pieces.slice(0, 8) : []) {
+    if (!piece || typeof piece !== 'object') continue;
+    const name = typeof piece.name === 'string' ? piece.name.trim() : '';
+    if (!name) continue;
+    components.push({
+      name,
+      category: typeof piece.category === 'string' && piece.category.trim() ? piece.category.trim() : null,
+      colour: typeof piece.colour === 'string' && piece.colour.trim() ? piece.colour.trim() : null,
+      notes: typeof piece.notes === 'string' && piece.notes.trim() ? piece.notes.trim() : null,
+    });
+  }
+  if (!title && !components.length) return null;
+  const bits: string[] = [];
+  if (title) bits.push(title);
+  if (occasion) bits.push(`occasion ${occasion}`);
+  if (aesthetic) bits.push(`aesthetic ${aesthetic}`);
+  for (const piece of components) {
+    bits.push([piece.category ? `${piece.category}:` : '', piece.colour, piece.name, piece.notes]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim());
+  }
+  return {
+    title,
+    occasion,
+    aesthetic,
+    rationale,
+    components,
+    context: bits.length ? bits.join('; ').slice(0, 500) : null,
+  };
 }
 
 function loadLatestLookReference(
@@ -173,6 +240,9 @@ export async function createVoiceLookVisual(opts: {
   retentionMs: number;
   fetchImpl?: typeof fetch;
   now?: () => number;
+  /** When 'new', never edit a previous look — dress the listed outfit from scratch. */
+  mode?: 'new' | 'edit' | null;
+  outfit?: VoiceLookOutfitInput | null;
 }): Promise<{
   mediaId: string;
   imageUrl: string;
@@ -197,11 +267,18 @@ export async function createVoiceLookVisual(opts: {
   }
 
   const nowMs = (opts.now ?? Date.now)();
-  const priorLook = loadLatestLookReference(opts.db, opts.mediaDir, opts.userId, conversationId);
+  const outfitInput = normalizeOutfitInput(opts.outfit);
+  const forceNewOutfit = opts.mode === 'new'
+    || Boolean(outfitInput?.components.length)
+    || isCompleteOutfitLookBrief(promptText);
+  const priorLook = forceNewOutfit
+    ? null
+    : loadLatestLookReference(opts.db, opts.mediaDir, opts.userId, conversationId);
   const profileImages = loadProfileReferenceImages(opts.db, opts.mediaDir, opts.userId);
   const composed = composeLookReferences({
     profileImages,
-    priorLookImage: priorLook?.image ?? null,
+    // New outfit requests must not morph the previous look's garments.
+    priorLookImage: forceNewOutfit ? null : (priorLook?.image ?? null),
   });
   const references = composed.references;
   const hasPriorLook = composed.hasPriorLook;
@@ -211,14 +288,19 @@ export async function createVoiceLookVisual(opts: {
   }
 
   const persona = resolvePersonaFromProfile(getProfile(opts.db, opts.userId) as Record<string, unknown>);
-  const additive = isAdditiveLookEdit(promptText) || hasPriorLook;
+  const outfitContext = outfitInput?.context
+    || priorLook?.outfitContext
+    || null;
+  const additive = !forceNewOutfit && (isAdditiveLookEdit(promptText) || hasPriorLook);
   const preferredHairstyles = readAvatarHairstyles(opts.db, opts.userId);
   const preferredMakeups = readAvatarMakeups(opts.db, opts.userId);
-  const voiceFraming = 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
+  const voiceFraming = forceNewOutfit
+    ? 'Voice request: NEW complete full-length outfit head-to-toe — face, the listed garments, and shoes visible together. Replace any previous look. Do not crop to a close-up.'
+    : 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
   const modelPrompt = ensureMakeupInLookPrompt(
     ensureHairstyleInLookPrompt(
       promptText,
-      priorLook?.outfitContext ?? null,
+      outfitContext,
       preferredHairstyles,
     ),
     preferredMakeups,
@@ -229,7 +311,7 @@ export async function createVoiceLookVisual(opts: {
     hasReferencePhoto: references.length > 0,
     hasPriorLook,
     hasCustomerPhoto,
-    outfitContext: priorLook?.outfitContext ?? null,
+    outfitContext,
     preferredHairstyles,
     preferredMakeups,
   });
@@ -271,6 +353,10 @@ export async function createVoiceLookVisual(opts: {
       source: 'gpt-live-1.1',
       responseText: `Here is a look visualization for what we discussed.`,
       lookVisualIntent: true,
+      lookVisualPrompt: promptText,
+      outfitTitle: outfitInput?.title || undefined,
+      occasion: outfitInput?.occasion || undefined,
+      outfitComponents: outfitInput?.components?.length ? outfitInput.components : undefined,
       generatedMediaId: saved.id,
       recommendationType: 'concept',
       availability: 'ready',
@@ -294,7 +380,7 @@ export async function createVoiceLookVisual(opts: {
     return {
       mediaId: saved.id,
       imageUrl: `/api/media/${saved.id}`,
-      title: `${persona.name}'s look`,
+      title: outfitInput?.title ? outfitInput.title.slice(0, 80) : `${persona.name}'s look`,
       promptUsed: promptText,
     };
   } catch (error) {
