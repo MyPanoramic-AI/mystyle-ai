@@ -151,7 +151,11 @@ export function AccountRoot() {
       }),
       savedProductsService.useAccount({
         list: () => accountApi.savedProducts(),
-        save: (externalProductId) => accountApi.saveProduct({ retailerSource: DEMO_CATALOGUE_SOURCE, externalProductId }),
+        save: ({ externalProductId, retailerSource }) =>
+          accountApi.saveProduct({
+            retailerSource: retailerSource || DEMO_CATALOGUE_SOURCE,
+            externalProductId,
+          }),
         remove: (id) => accountApi.deleteSavedProduct(id),
       }),
     ]);

@@ -1,6 +1,6 @@
 /**
- * Match stylist outfit concepts to demonstration catalogue listings,
- * preferring the customer's favourite retailers when set.
+ * Match stylist outfit concepts to verified live storefront listings when available.
+ * Falls back to demo catalogue only when the live cache is empty (offline).
  * Owned wardrobe pieces keep their names/images and are never sold as shop demos.
  */
 
@@ -10,6 +10,7 @@ import type { Product } from '../types/shop';
 import type { WardrobeItem } from '../types/wardrobe';
 import { SHOP_PRODUCTS, rankProductsForProfile } from '../data/shopData';
 import type { ShopPreloadedContext } from '../components/pages/ShopPlaceholder';
+import { ensureLiveCatalogueSearch, getCachedLiveProducts } from './liveCatalogueCache';
 
 const STOP = new Set([
   'the', 'and', 'with', 'from', 'your', 'wardrobe', 'already', 'owned', 'own',
@@ -90,16 +91,24 @@ function scoreProductForPiece(product: Product, piece: OutfitPieceItem, preferre
   return { score, nameHits };
 }
 
+function cataloguePool(): Product[] {
+  const live = getCachedLiveProducts();
+  if (live.length) return live;
+  return SHOP_PRODUCTS;
+}
+
 export function matchShopProductForPiece(
   piece: OutfitPieceItem,
   profile?: UserProfile | null,
 ): Product | null {
   if (piece.owned || isWardrobeLabeledPiece(piece)) return null;
   const preferred = profile?.shopping?.favoriteRetailers ?? [];
+  const pool = cataloguePool();
+  const liveOnly = getCachedLiveProducts().length > 0;
   let best: Product | null = null;
   let bestScore = 0;
   let bestNameHits = 0;
-  for (const product of SHOP_PRODUCTS) {
+  for (const product of pool) {
     const { score, nameHits } = scoreProductForPiece(product, piece, preferred);
     if (score > bestScore) {
       best = product;
@@ -108,8 +117,25 @@ export function matchShopProductForPiece(
     }
   }
   // Require real name overlap — category alone must never rename a wardrobe gown into an unrelated midi dress.
-  if (bestNameHits < 3 || bestScore < 10) return null;
+  const minHits = liveOnly ? 2 : 3;
+  const minScore = liveOnly ? 7 : 10;
+  if (bestNameHits < minHits || bestScore < minScore) return null;
+  // When live catalogue is active, never attach demo SKUs as verified matches.
+  if (liveOnly && best && !best.isLiveOffer) return null;
   return best;
+}
+
+/** Prefetch live listings for a shoppingSearchIntent / outfit gap query. */
+export async function hydrateLiveShopMatchesForIntent(
+  intent: string | null | undefined,
+  profile?: UserProfile | null,
+): Promise<Product[]> {
+  const q = (intent || '').trim();
+  if (!q) return [];
+  return ensureLiveCatalogueSearch({
+    q,
+    retailers: profile?.shopping?.favoriteRetailers,
+  });
 }
 
 export function matchWardrobeItemForPiece(
@@ -308,7 +334,8 @@ export function suggestedShopProductsForLook(
 ): Product[] {
   const gapNames = outfit.pieces.filter((piece) => !piece.owned).map((piece) => piece.name);
   const query = [outfit.title, outfit.occasion, ...(gapNames.length ? gapNames : outfit.pieces.map((piece) => piece.name))].join(' ');
-  const ranked = rankProductsForProfile(SHOP_PRODUCTS, profile ?? undefined, Math.max(limit * 3, 12));
+  const pool = cataloguePool();
+  const ranked = rankProductsForProfile(pool, profile ?? undefined, Math.max(limit * 3, 12));
   const preferred = profile?.shopping?.favoriteRetailers ?? [];
   const scored = ranked.map((product) => {
     let score = 0;
@@ -319,6 +346,7 @@ export function suggestedShopProductsForLook(
       const right = product.retailer.toLowerCase();
       return left.includes(right) || right.includes(left);
     })) score += 5;
+    if (product.isLiveOffer) score += 3;
     return { product, score };
   });
   return scored

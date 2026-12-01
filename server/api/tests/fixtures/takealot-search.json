@@ -1,0 +1,26 @@
+{
+  "sections": {
+    "products": {
+      "results": [
+        {
+          "product_views": {
+            "core": {
+              "id": 94928735,
+              "title": "Black Midi Dress",
+              "slug": "black-midi-dress",
+              "brand": "Demo Brand",
+              "subtitle": "Occasion dress"
+            },
+            "buybox_summary": {
+              "listing_price": 599.0,
+              "pretty_price": "R 599"
+            },
+            "gallery": {
+              "images": [{ "url": "https://cdn.takealot.com/example.jpg" }]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

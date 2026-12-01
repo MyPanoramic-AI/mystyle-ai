@@ -81,7 +81,7 @@ export function buildVoiceLiveInstructions(
     'Delegation policy:',
     'Backend tools:',
     '- Wardrobe (owned clothes) and capsule (basics checklist) are connected via preference context when listed below.',
-    '- Live shopping checkout, beauty studio control, and virtual try-on remain not_connected.',
+    '- Beauty studio control and virtual try-on remain not_connected. Shopping search can attach verified live listings when storefronts respond; never invent prices or URLs.',
     'Do not delegate when:',
     '- The customer greets you, asks for fashion advice, outfit ideas, colour help, occasion styling, wardrobe outfits, or wants to chat about style.',
     '- You can answer from conversation context, listed owned wardrobe pieces, capsule checklist gaps, or general fashion knowledge.',
@@ -122,7 +122,7 @@ export function buildVoiceDelegationInstructions(personaInput?: StylistPersonaCo
     'Return concise, grounded fashion guidance suitable for the voice assistant to speak aloud in the customer\'s language.',
     'When the customer is building an outfit, include finishing-piece ideas (shoes, bag, accessories) and suggest the voice assistant ask what extras they want.',
     'Do not invent retailer availability, prices, product URLs, or try-on results.',
-    'Wardrobe = owned clothes. Capsule = basics checklist — unowned capsule lines are buy targets. Shopping checkout, beauty execution, and virtual try-on remain not_connected — say so if asked.',
+    'Wardrobe = owned clothes. Capsule = basics checklist — unowned capsule lines are buy targets. Shopping can surface verified live listings via shoppingSearchIntent; beauty execution and virtual try-on remain not_connected — say so if asked.',
     'Mix owned wardrobe pieces with unowned capsule-to-buy and new shop concepts unless the customer asks for wardrobe-only.',
     'Never criticise body or appearance. Prefer actionable style advice.',
   ].join(' ');

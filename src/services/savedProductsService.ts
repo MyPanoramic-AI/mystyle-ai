@@ -5,6 +5,8 @@
  * Saved shopping products: browser demo localStorage, or authenticated account API.
  */
 
+import { parseLiveProductId } from './shopSearchApi';
+
 export const DEMO_CATALOGUE_SOURCE = 'mystyle_demo_catalogue';
 
 export interface SavedProductItem {
@@ -13,6 +15,7 @@ export interface SavedProductItem {
   serverId?: string;
   demonstration?: boolean;
   label?: string;
+  retailerSource?: string;
 }
 
 const STORAGE_KEY = 'mystyle_saved_products_v1';
@@ -25,8 +28,20 @@ const DEFAULT_SAVED_PRODUCTS: SavedProductItem[] = [
 class SavedProductsService {
   private listeners: Set<() => void> = new Set();
   private remote: {
-    list: () => Promise<{ products: { id: string; externalProductId: string; savedAt: string; demonstration?: boolean; label?: string }[] }>;
-    save: (externalProductId: string) => Promise<{ id: string; duplicate?: boolean; demonstration?: boolean; label?: string }>;
+    list: () => Promise<{
+      products: {
+        id: string;
+        externalProductId: string;
+        retailerSource?: string;
+        savedAt: string;
+        demonstration?: boolean;
+        label?: string;
+      }[];
+    }>;
+    save: (input: {
+      externalProductId: string;
+      retailerSource?: string;
+    }) => Promise<{ id: string; duplicate?: boolean; demonstration?: boolean; label?: string; retailerSource?: string }>;
     remove: (id: string) => Promise<void>;
   } | null = null;
   private remoteItems: SavedProductItem[] = [];
@@ -39,13 +54,21 @@ class SavedProductsService {
       return;
     }
     const listed = await remote.list();
-    this.remoteItems = listed.products.map((row) => ({
-      productId: row.externalProductId,
-      savedAt: row.savedAt.slice(0, 10),
-      serverId: row.id,
-      demonstration: row.demonstration !== false,
-      label: row.label,
-    }));
+    this.remoteItems = listed.products.map((row) => {
+      const retailerSource = row.retailerSource || DEMO_CATALOGUE_SOURCE;
+      const productId =
+        retailerSource !== DEMO_CATALOGUE_SOURCE && !retailerSource.startsWith('demo_')
+          ? `live:${retailerSource}:${row.externalProductId}`
+          : row.externalProductId;
+      return {
+        productId,
+        savedAt: row.savedAt.slice(0, 10),
+        serverId: row.id,
+        demonstration: row.demonstration !== false,
+        label: row.label,
+        retailerSource,
+      };
+    });
     this.notify();
   }
 
@@ -80,7 +103,10 @@ class SavedProductsService {
         this.notify();
         return false;
       }
-      const saved = await this.remote.save(productId);
+      const live = parseLiveProductId(productId);
+      const retailerSource = live?.retailerId ?? DEMO_CATALOGUE_SOURCE;
+      const externalProductId = live?.externalId ?? productId;
+      const saved = await this.remote.save({ externalProductId, retailerSource });
       this.remoteItems = [
         {
           productId,
@@ -88,6 +114,7 @@ class SavedProductsService {
           serverId: saved.id,
           demonstration: saved.demonstration !== false,
           label: saved.label,
+          retailerSource,
         },
         ...this.remoteItems.filter((item) => item.productId !== productId),
       ];
@@ -96,9 +123,15 @@ class SavedProductsService {
     }
     const current = this.getSavedProducts();
     const exists = current.some((item) => item.productId === productId);
+    const live = parseLiveProductId(productId);
     const updated = exists
       ? current.filter((item) => item.productId !== productId)
-      : [{ productId, savedAt: 'Just now', demonstration: true }, ...current];
+      : [{
+        productId,
+        savedAt: 'Just now',
+        demonstration: !live,
+        retailerSource: live?.retailerId ?? DEMO_CATALOGUE_SOURCE,
+      }, ...current];
     this.saveToStorage(updated);
     this.notify();
     return !exists;

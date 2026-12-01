@@ -23,7 +23,32 @@ export type SouthAfricanRetailer =
   | 'Cotton On'
   | 'H&M'
   | 'Zara'
-  | 'Takealot';
+  | 'Takealot'
+  | 'Country Road'
+  | 'Poetry'
+  | 'PnP Clothing'
+  | 'PEP'
+  | 'Ackermans'
+  | 'Jet'
+  | 'Exact'
+  | 'Foschini'
+  | 'Truworths'
+  | 'Edgars'
+  | 'Identity'
+  | 'Miladys'
+  | 'Queenspark'
+  | 'Markham'
+  | 'The Fix'
+  | 'YDE'
+  | 'Factorie'
+  | 'Old Khaki'
+  | 'Cape Union Mart'
+  | 'Sportscene'
+  | 'Totalsports'
+  | 'Fabiani'
+  | 'Trenery'
+  | 'Sheet Street'
+  | 'SHEIN';
 
 export type RetailerDataQualityState =
   | 'Verified Offer'
@@ -44,6 +69,7 @@ export interface ProductOffer {
   inStock: boolean;
   deliveryEstimate: string;
   note?: string;
+  purchaseUrl?: string | null;
 }
 
 export interface Product {
@@ -70,6 +96,11 @@ export interface Product {
   curatedForAesthetics?: string[];
   isDemoSale?: boolean;
   isNewArrival?: boolean;
+  /** Live storefront checkout URL when available. */
+  purchaseUrl?: string | null;
+  externalId?: string;
+  retailerId?: string;
+  isLiveOffer?: boolean;
 }
 
 export interface ShoppingFilters {

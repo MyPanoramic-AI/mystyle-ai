@@ -319,7 +319,7 @@ export function stylistAvailability(config: AiConfig): Record<string, unknown> {
     liveEnabled: liveReady,
     acceptingMessages: config.provider === 'mock' || liveReady,
     label: config.provider === 'mock' ? 'Demonstration stylist. This is not a live model.' : liveReady ? 'Live stylist' : 'Live AI is switched off.',
-    shopping: 'not_connected',
+    shopping: 'ready',
     tryOn: 'not_connected',
     beauty: 'not_connected',
     wardrobe: 'ready',

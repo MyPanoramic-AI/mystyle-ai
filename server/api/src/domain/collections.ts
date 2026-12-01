@@ -382,7 +382,7 @@ function savedProductView(row: Record<string, unknown>): Record<string, unknown>
 
 export function saveProduct(db: Sql, userId: string, body: Record<string, unknown>, now: number): Record<string, unknown> {
   const retailer = requiredText(body.retailerSource ?? DEMO_CATALOGUE_SOURCE, 'retailerSource', 80);
-  const externalId = requiredText(body.externalProductId, 'externalProductId', 120);
+  const externalId = requiredText(body.externalProductId, 'externalProductId', 240);
   if (/child|minor|dependent/i.test(retailer) || /child|minor|dependent/i.test(externalId)) {
     throw new ApiError('invalid_product', 'That product reference was not accepted.', 400);
   }

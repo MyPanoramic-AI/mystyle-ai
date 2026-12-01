@@ -312,42 +312,7 @@ export const SHOPPING_CATEGORIES = [
   { id: 'bags', name: 'Bags & Accessories', subtitle: 'Structured totes, clutches & fine jewelry' },
 ];
 
-export const SOUTH_AFRICAN_RETAILERS = [
-  'Woolworths',
-  'Superbalist',
-  'Mr Price',
-  'Bash',
-  'Cotton On',
-  'H&M',
-  'Zara',
-  'Takealot',
-  'Country Road',
-  'Poetry',
-  'PnP Clothing',
-  'Pep',
-  'Ackermans',
-  'Jet',
-  'Exact',
-  'Foschini',
-  'Truworths',
-  'Edgars',
-  'Identity',
-  'Miladys',
-  'Queenspark',
-  'Markham',
-  'The Fix',
-  'YDE',
-  'Factorie',
-  'Old Khaki',
-  'Cape Union Mart',
-  'Sportscene',
-  'Totalsports',
-  'Fabiani',
-  'Trenery',
-  'Sheet Street',
-  'Shein',
-  'Other',
-];
+export { SOUTH_AFRICAN_RETAILERS } from './saRetailers';
 
 export { SWATCH_COLORS, AVOID_COLORS_LIST } from './colourFamilies';
 

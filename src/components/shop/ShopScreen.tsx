@@ -21,6 +21,7 @@ import {
 } from '../../data/shopData';
 import type { SouthAfricanRetailer } from '../../types/shop';
 import { savedProductsService } from '../../services/savedProductsService';
+import { getShopProduct, parseLiveProductId, searchShopProducts } from '../../services/shopSearchApi';
 import { CategoryCardsCarousel } from './CategoryCardsCarousel';
 import { ShopTheLookBanner } from './ShopTheLookBanner';
 import { ShopFiltersDrawer } from './ShopFiltersDrawer';
@@ -82,6 +83,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
   // Toast message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [usedDemoFallback, setUsedDemoFallback] = useState(false);
+  const [liveMeta, setLiveMeta] = useState<{ succeeded: number; failed: number } | null>(null);
 
   // Saved items count
   const [savedCount, setSavedCount] = useState<number>(() =>
@@ -102,10 +108,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       const ownedOnlyLabels = preloadedContext.pieces.length > 0
         && preloadedContext.pieces.every((piece) => /in your wardrobe/i.test(piece));
       const seed = (preloadedContext.searchQuery || '').trim();
-      // Prefer explicit searchQuery only. Never seed garment/wardrobe labels into search —
-      // phrases like "shoes for your dress" match zero catalogue rows.
       setSearchQuery(/in your wardrobe/i.test(seed) ? '' : seed);
-      // Only apply a real shop category (not occasion strings like "Work / office tomorrow").
       if (preloadedContext.category) {
         const catMatch = [
           'Dresses',
@@ -129,11 +132,19 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         setFilters((prev) => ({ ...prev, retailers: [] }));
       }
       if (preloadedContext.focusProductId) {
-        const focused = SHOP_PRODUCTS.find((product) => product.id === preloadedContext.focusProductId);
-        if (focused) setSelectedProduct(focused);
+        const liveId = parseLiveProductId(preloadedContext.focusProductId);
+        if (liveId) {
+          void getShopProduct(liveId.retailerId, liveId.externalId)
+            .then((product) => setSelectedProduct(product))
+            .catch(() => {
+              const focused = SHOP_PRODUCTS.find((product) => product.id === preloadedContext.focusProductId);
+              if (focused) setSelectedProduct(focused);
+            });
+        } else {
+          const focused = SHOP_PRODUCTS.find((product) => product.id === preloadedContext.focusProductId);
+          if (focused) setSelectedProduct(focused);
+        }
       }
-      // Favourite retailers stay a soft ranking signal via profile — hard-filtering them
-      // often empties Shoes / Bags when those retailers have no demo listings.
     }
   }, [preloadedContext]);
 
@@ -143,6 +154,51 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       setToastMessage((cur) => (cur === message ? null : cur));
     }, 3200);
   };
+
+  const favouriteRetailers = profile?.shopping?.favoriteRetailers ?? [];
+  const effectiveRetailers = filters.retailers.length
+    ? filters.retailers
+    : (favouriteRetailers as SouthAfricanRetailer[]);
+
+  useEffect(() => {
+    const q = searchQuery.trim() || (filters.category !== 'All' ? filters.category : 'women clothing');
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setLiveLoading(true);
+      setLiveError(null);
+      void searchShopProducts({
+        q,
+        retailers: effectiveRetailers,
+        category: filters.category,
+        page: 1,
+        pageSize: 36,
+      })
+        .then((result) => {
+          if (cancelled) return;
+          setLiveProducts(result.products);
+          setLiveMeta({
+            succeeded: result.retailersSucceeded.length,
+            failed: result.retailersFailed.length,
+          });
+          const noLive = result.products.length === 0;
+          setUsedDemoFallback(noLive);
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          setLiveProducts([]);
+          setUsedDemoFallback(true);
+          setLiveError(error instanceof Error ? error.message : 'Live shop search unavailable');
+          setLiveMeta(null);
+        })
+        .finally(() => {
+          if (!cancelled) setLiveLoading(false);
+        });
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [searchQuery, filters.category, effectiveRetailers.join('|')]);
 
   // Active filter count
   const activeFilterCount = useMemo(() => {
@@ -158,24 +214,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     return count;
   }, [filters]);
 
-  // Filtered and sorted products
   const displayedProducts = useMemo(() => {
-    return filterAndSortProducts(
-      SHOP_PRODUCTS,
-      filters,
-      sortOption,
-      profile,
-      searchQuery
-    );
-  }, [filters, sortOption, profile, searchQuery]);
-
-  // Stylist/wardrobe handoffs sometimes seed an unmatchable phrase — drop search so the category grid shows.
-  useEffect(() => {
-    if (!preloadedContext) return;
-    if (searchQuery && displayedProducts.length === 0) {
-      setSearchQuery('');
+    if (!usedDemoFallback && liveProducts.length > 0) {
+      return filterAndSortProducts(liveProducts, filters, sortOption, profile, '');
     }
-  }, [preloadedContext, searchQuery, displayedProducts.length]);
+    return filterAndSortProducts(SHOP_PRODUCTS, filters, sortOption, profile, searchQuery);
+  }, [filters, sortOption, profile, searchQuery, liveProducts, usedDemoFallback]);
 
   const handleResetFilters = () => {
     setFilters(DEFAULT_FILTERS);
@@ -213,7 +257,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         </button>
 
         <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#866a40] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#B49361]/25 self-start max-w-full">
-          SA Smart Retail · Demo
+          {usedDemoFallback ? 'SA Smart Retail · Offline demo' : 'SA Smart Retail · Live search'}
         </span>
       </div>
 
@@ -234,8 +278,25 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           Shop Your Style
         </h1>
         <p className="text-xs sm:text-sm text-[#5C585E] max-w-xl">
-          Demonstration catalogue. These prices are not live retailer offers.
+          {usedDemoFallback
+            ? 'Live retailer search returned no verified listings right now. Showing the offline demonstration catalogue until a storefront responds.'
+            : 'Searching South African storefronts for verified prices and product links. Confirm checkout on the retailer site.'}
         </p>
+        {liveLoading && (
+          <p className="text-[11px] text-[#866a40]">Searching live retailers…</p>
+        )}
+        {liveError && (
+          <p className="text-[11px] text-[#91635a] flex items-center gap-1">
+            <Info className="w-3.5 h-3.5" />
+            {liveError}
+          </p>
+        )}
+        {liveMeta && !usedDemoFallback && (
+          <p className="text-[11px] text-[#5C585E]">
+            {liveMeta.succeeded} retailer{liveMeta.succeeded === 1 ? '' : 's'} responded
+            {liveMeta.failed ? ` · ${liveMeta.failed} unavailable` : ''}
+          </p>
+        )}
       </div>
 
       {/* Prominent Search Field with Presets */}

@@ -1,5 +1,5 @@
-export type DataClass = 'demo' | 'licensed';
-export type ConnectorMode = 'mock' | 'blocked';
+export type DataClass = 'demo' | 'licensed' | 'live_storefront';
+export type ConnectorMode = 'mock' | 'blocked' | 'live' | 'degraded';
 export type Availability = 'in_stock' | 'out_of_stock';
 export type SaleStatus = 'verified_sale' | 'not_on_sale';
 export type Freshness = 'fresh' | 'stale' | 'unknown';

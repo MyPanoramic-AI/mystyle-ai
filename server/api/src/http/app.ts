@@ -107,6 +107,9 @@ import {
 } from '../push/subscriptions.js';
 import { acknowledgePendingPush, listPendingPushForUser } from '../push/pending.js';
 import { dispatchScheduledPushTips, sendTestPushToUser } from '../push/dispatch.js';
+import { createShopOrchestrator, favouriteRetailerIdsFromProfile } from '../shop/orchestrator.js';
+import { mapSourceToUiProduct, mergeOffersByTitle } from '../shop/mapProduct.js';
+import { SA_RETAILER_REGISTRY } from '../shop/retailers.js';
 
 export interface AppDeps {
   db: Sql;
@@ -120,6 +123,7 @@ export interface AppDeps {
   tryOnConfig?: TryOnConfig;
   tryOnFetch?: typeof fetch;
   mailer?: Mailer;
+  shopFetch?: typeof fetch;
 }
 
 function securityHeaders(res: Response, page: boolean): void {
@@ -138,7 +142,7 @@ function securityHeaders(res: Response, page: boolean): void {
         "worker-src 'self' blob:",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: blob: https://images.unsplash.com",
+        "img-src 'self' data: blob: https:",
         // Voice preview Listen buttons play blob:/data: audio samples in the browser.
         "media-src 'self' blob: data:",
         "connect-src 'self' blob: data: https://staticimgly.com",
@@ -721,6 +725,77 @@ export function createApp(deps: AppDeps): express.Express {
   app.delete('/api/saved-products/:id', route((req, res) => {
     deleteSavedProduct(deps.db, requireUser(req).userId, String(req.params.id));
     res.json({ ok: true });
+  }));
+
+  const shop = createShopOrchestrator(deps.db, deps.shopFetch ?? deps.aiFetch ?? fetch);
+
+  app.get('/api/shop/retailers', route((_req, res) => {
+    res.json({
+      retailers: SA_RETAILER_REGISTRY.map((row) => ({
+        id: row.id,
+        name: row.name,
+        storefrontUrl: row.storefrontUrl,
+        family: row.family,
+      })),
+    });
+  }));
+
+  app.get('/api/shop/connectors', route((_req, res) => {
+    res.json({
+      connectors: shop.connectors(),
+      shoppingAvailability: shop.anyLiveHealthy() ? 'ready' : 'degraded',
+    });
+  }));
+
+  app.get('/api/shop/search', route(async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const category = typeof req.query.category === 'string' && req.query.category !== 'All'
+      ? req.query.category
+      : null;
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const pageSize = Math.min(48, Math.max(1, Number(req.query.pageSize) || 24));
+    let retailers: string[] = [];
+    if (typeof req.query.retailers === 'string' && req.query.retailers.trim()) {
+      retailers = req.query.retailers.split(',').map((part) => part.trim()).filter(Boolean);
+    }
+    const session = current(req);
+    if (!retailers.length && session) {
+      try {
+        const profile = getProfile(deps.db, session.userId) as Record<string, unknown>;
+        retailers = favouriteRetailerIdsFromProfile(profile);
+      } catch {
+        retailers = [];
+      }
+    }
+    if (!q) {
+      res.json({
+        products: [],
+        fromCache: false,
+        retailersQueried: retailers,
+        retailersSucceeded: [],
+        retailersFailed: [],
+        usedDemoFallback: false,
+        query: q,
+      });
+      return;
+    }
+    const result = await shop.search({ q, retailers, category, page, pageSize });
+    const mapped = mergeOffersByTitle(result.products.map(mapSourceToUiProduct));
+    res.json({
+      ...result,
+      products: mapped,
+      query: q,
+      page,
+      pageSize,
+    });
+  }));
+
+  app.get('/api/shop/products/:retailer/:externalId', route(async (req, res) => {
+    const retailer = String(req.params.retailer);
+    const externalId = decodeURIComponent(String(req.params.externalId));
+    const product = await shop.getProduct(retailer, externalId);
+    if (!product) throw new ApiError('not_found', 'That shop listing was not found.', 404);
+    res.json({ product: mapSourceToUiProduct(product) });
   }));
 
   app.post('/api/media', route((req, res) => {

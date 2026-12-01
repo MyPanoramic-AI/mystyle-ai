@@ -17,6 +17,7 @@ import {
 import { UserProfile } from '../types';
 import { colourMatchesFamily } from './colourFamilies';
 import { pickPreferredProductSize, profileSizeMatchesProduct } from '../utils/productSizeMatch';
+import { SOUTH_AFRICAN_RETAILERS } from './saRetailers';
 
 export { pickPreferredProductSize } from '../utils/productSizeMatch';
 
@@ -78,16 +79,7 @@ export const SHOP_CATEGORIES: CategoryInfo[] = [
   },
 ];
 
-export const SA_RETAILERS: SouthAfricanRetailer[] = [
-  'Woolworths',
-  'Superbalist',
-  'Zara',
-  'Bash',
-  'H&M',
-  'Cotton On',
-  'Mr Price',
-  'Takealot',
-];
+export const SA_RETAILERS: SouthAfricanRetailer[] = [...SOUTH_AFRICAN_RETAILERS];
 
 export const POPULAR_SEARCH_PRESETS = [
   'Black evening dresses',

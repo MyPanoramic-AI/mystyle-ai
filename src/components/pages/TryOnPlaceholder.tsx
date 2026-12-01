@@ -37,6 +37,7 @@ import {
 } from '../../services/accountApi';
 import { fileToBase64, mediaDisplayUrl } from '../../services/profilePhotosClient';
 import { SHOP_PRODUCTS, rankProductsForProfile } from '../../data/shopData';
+import { getCachedLiveProducts, ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
 import type { Product } from '../../types/shop';
 import { buildLocalTryOnOpinion, type TryOnOpinion } from '../../data/tryOnStylistOpinion';
 import {
@@ -156,8 +157,13 @@ function categoryFromText(raw?: string | null): TryOnCategory {
   return 'tops';
 }
 
+function tryOnCataloguePool(): Product[] {
+  const live = getCachedLiveProducts();
+  return live.length ? live : SHOP_PRODUCTS;
+}
+
 function shopProductsForLayer(meta: (typeof LAYER_META)[number], profile?: UserProfile | null): Product[] {
-  const pool = SHOP_PRODUCTS.filter((product) => meta.shopMatch.includes(product.category));
+  const pool = tryOnCataloguePool().filter((product) => meta.shopMatch.includes(product.category));
   return rankProductsForProfile(pool, profile ?? undefined, 8);
 }
 
@@ -185,7 +191,7 @@ function normalizeTryOnCategory(raw?: string | null): TryOnCategory | 'uncategor
 
 function shopProductsForTryOnCategory(tryOnCategory: TryOnCategory, profile?: UserProfile | null): Product[] {
   const match = SHOP_CATEGORY_BY_TRYON[tryOnCategory] ?? [];
-  const pool = SHOP_PRODUCTS.filter((product) => match.includes(product.category));
+  const pool = tryOnCataloguePool().filter((product) => match.includes(product.category));
   return rankProductsForProfile(pool, profile ?? undefined, 12);
 }
 
@@ -398,7 +404,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   const [browseCategory, setBrowseCategory] = useState<BrowseCategory>(
     categoryFromText(preloadedGarment?.category) || 'tops',
   );
-  const [shopNote, setShopNote] = useState('IStyleU Shop demonstration listings are not verified retailer products.');
+  const [shopNote, setShopNote] = useState('Searching live SA storefronts when available; demo catalogue is offline fallback only.');
+  const [catalogueTick, setCatalogueTick] = useState(0);
   const [garmentFile, setGarmentFile] = useState<File | null>(null);
   const [garmentPreview, setGarmentPreview] = useState<string | undefined>(preloadedGarment?.imageUrl);
   const [layers, setLayers] = useState<Partial<Record<LayerKind, LayerPick>>>({});
@@ -430,6 +437,23 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   const generationMode = availability?.generationMode || 'unavailable';
   const hasFullBody = Boolean(photos?.styleAvatarMediaId || photos?.fullBodyFrontMediaId);
   const hasBackPhoto = Boolean(backPerson?.mediaId);
+
+  useEffect(() => {
+    let cancelled = false;
+    void ensureLiveCatalogueSearch({
+      q: 'women clothing fashion',
+      retailers: profile?.shopping?.favoriteRetailers,
+    }).then((products) => {
+      if (cancelled) return;
+      if (products.length) {
+        setCatalogueTick((n) => n + 1);
+        setShopNote('Live storefront listings loaded for try-on browse. Confirm price on the retailer site.');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.shopping?.favoriteRetailers?.join('|')]);
 
   useEffect(() => {
     if (step !== 'progress') {
@@ -542,7 +566,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       }));
     // Wardrobe / uploads first, then profile-ranked shop pieces.
     return [...fromAccount, ...fromShop];
-  }, [browseCategory, categorizedAccountGarments, profile]);
+  }, [browseCategory, categorizedAccountGarments, profile, catalogueTick]);
 
   const selectedBrowseId = garmentMode === 'existing' && selectedGarmentId
     ? selectedGarmentId

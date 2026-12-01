@@ -26,9 +26,15 @@ function unavailable(specialist: StylistReply['specialist'], recommendationType:
 }
 
 export function shoppingUnavailable(request: string): StylistReply {
-  return unavailable('shopping', 'shopping_unavailable', 'Verified retailer shopping is not connected. I have not searched a shop, and I cannot give a price, a promotion, or a product link.', {
-    shoppingSearchIntent: request.slice(0, 160),
-  });
+  return unavailable(
+    'shopping',
+    'shopping_unavailable',
+    'I can search connected South African storefronts for verified listings. I will not invent a price, promotion, or product link — open Shop now once matches are attached, or browse when a retailer responds.',
+    {
+      shoppingSearchIntent: request.slice(0, 160),
+      availability: 'ready',
+    },
+  );
 }
 
 export function tryOnUnavailable(): StylistReply {

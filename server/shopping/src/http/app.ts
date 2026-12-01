@@ -112,13 +112,15 @@ export function createApp(deps: AppDeps): express.Express {
     const connectorId = typeof record.connectorId === 'string' ? record.connectorId : '';
     const connector = deps.connectors.find((item) => item.id === connectorId);
     if (!connector) throw new ShoppingError('unknown_connector', 'Unknown connector.', 404);
-    if (connector.mode === 'blocked' && record.source !== 'upload') {
-      throw new ShoppingError('connector_blocked', connector.limitations[0] ?? 'That connector is blocked.', 409);
+    if (connector.mode !== 'mock' && record.source !== 'upload') {
+      throw new ShoppingError('connector_blocked', connector.limitations[0] ?? 'That connector cannot be imported in the shopping lab.', 409);
     }
     const format = record.format === 'csv' ? 'csv' : record.format === 'json' ? 'json' : record.format === 'connector' ? 'connector' : '';
     const mode = record.mode === 'snapshot' ? 'snapshot' : 'upsert';
     if (format === 'connector') {
-      if (connector.mode === 'blocked') throw new ShoppingError('connector_blocked', connector.limitations[0] ?? 'That connector is blocked.', 409);
+      if (connector.mode !== 'mock') {
+        throw new ShoppingError('connector_blocked', connector.limitations[0] ?? 'That connector cannot be imported in the shopping lab.', 409);
+      }
       res.status(201).json(deps.catalogue.importRecords(connector.id, 'connector', connector.listProducts(), mode));
       return;
     }

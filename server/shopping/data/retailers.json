@@ -1,80 +1,35 @@
 [
-  {
-    "id": "superbalist",
-    "name": "Superbalist",
-    "operating": "operating",
-    "blocker": "Public shop is operating. No approved product API or feed is configured."
-  },
-  {
-    "id": "zando",
-    "name": "Zando",
-    "operating": "redirected",
-    "blocker": "zando.co.za currently presents Bash. No independent product feed is configured."
-  },
-  {
-    "id": "bash",
-    "name": "Bash",
-    "operating": "operating",
-    "blocker": "Public shop is operating. No approved product API or feed is configured."
-  },
-  {
-    "id": "woolworths",
-    "name": "Woolworths South Africa",
-    "operating": "operating",
-    "blocker": "No official public product API was verified. Unofficial scrapers are not used."
-  },
-  {
-    "id": "truworths",
-    "name": "Truworths",
-    "operating": "operating",
-    "blocker": "Public shop is operating. The public Truworths API found is an eLearning service, not a catalogue."
-  },
-  {
-    "id": "mr-price",
-    "name": "Mr Price",
-    "operating": "operating",
-    "blocker": "No approved product API or feed is configured."
-  },
-  {
-    "id": "the-fix",
-    "name": "The FIX",
-    "operating": "operating",
-    "blocker": "TFG brand. No approved product API or feed is configured."
-  },
-  {
-    "id": "foschini",
-    "name": "Foschini",
-    "operating": "operating",
-    "blocker": "TFG brand. No approved product API or feed is configured."
-  },
-  {
-    "id": "hm",
-    "name": "H&M South Africa",
-    "operating": "operating",
-    "blocker": "H&M Group partner portal requires an account. No South African feed is approved here."
-  },
-  {
-    "id": "cotton-on",
-    "name": "Cotton On South Africa",
-    "operating": "operating",
-    "blocker": "A public CSV directory exists. Commercial permission to cache or display it was not verified, so it is not ingested."
-  },
-  {
-    "id": "exact",
-    "name": "Exact",
-    "operating": "operating",
-    "blocker": "TFG brand. No approved product API or feed is configured."
-  },
-  {
-    "id": "legit",
-    "name": "Legit",
-    "operating": "operating",
-    "blocker": "No approved product API or feed is configured."
-  },
-  {
-    "id": "pnp-clothing",
-    "name": "Pick n Pay Clothing",
-    "operating": "operating",
-    "blocker": "No approved product API or feed is configured."
-  }
+  { "id": "woolworths", "name": "Woolworths", "family": "woolworths", "storefrontUrl": "https://www.woolworths.co.za" },
+  { "id": "mr-price", "name": "Mr Price", "family": "independent", "storefrontUrl": "https://www.mrp.com" },
+  { "id": "superbalist", "name": "Superbalist", "family": "independent", "storefrontUrl": "https://superbalist.com" },
+  { "id": "bash", "name": "Bash", "family": "bash", "storefrontUrl": "https://bash.com" },
+  { "id": "cotton-on", "name": "Cotton On", "family": "independent", "storefrontUrl": "https://cottonon.com/ZA" },
+  { "id": "hm", "name": "H&M", "family": "independent", "storefrontUrl": "https://www2.hm.com/en_za" },
+  { "id": "zara", "name": "Zara", "family": "independent", "storefrontUrl": "https://www.zara.com/za" },
+  { "id": "takealot", "name": "Takealot", "family": "independent", "storefrontUrl": "https://www.takealot.com" },
+  { "id": "country-road", "name": "Country Road", "family": "woolworths", "storefrontUrl": "https://www.woolworths.co.za" },
+  { "id": "poetry", "name": "Poetry", "family": "independent", "storefrontUrl": "https://www.poetrystores.co.za" },
+  { "id": "pnp-clothing", "name": "PnP Clothing", "family": "independent", "storefrontUrl": "https://www.pnp.co.za" },
+  { "id": "pep", "name": "PEP", "family": "independent", "storefrontUrl": "https://www.pepstores.com" },
+  { "id": "ackermans", "name": "Ackermans", "family": "independent", "storefrontUrl": "https://www.ackermans.co.za" },
+  { "id": "jet", "name": "Jet", "family": "bash", "storefrontUrl": "https://jetonline.co.za" },
+  { "id": "exact", "name": "Exact", "family": "bash", "storefrontUrl": "https://exact.co.za" },
+  { "id": "foschini", "name": "Foschini", "family": "bash", "storefrontUrl": "https://foschini.co.za" },
+  { "id": "truworths", "name": "Truworths", "family": "independent", "storefrontUrl": "https://www.truworths.co.za" },
+  { "id": "edgars", "name": "Edgars", "family": "independent", "storefrontUrl": "https://www.edgars.co.za" },
+  { "id": "identity", "name": "Identity", "family": "independent", "storefrontUrl": "https://www.identity.co.za" },
+  { "id": "miladys", "name": "Miladys", "family": "independent", "storefrontUrl": "https://www.miladys.com" },
+  { "id": "queenspark", "name": "Queenspark", "family": "independent", "storefrontUrl": "https://www.queenspark.com" },
+  { "id": "markham", "name": "Markham", "family": "bash", "storefrontUrl": "https://markham.co.za" },
+  { "id": "the-fix", "name": "The Fix", "family": "bash", "storefrontUrl": "https://thefix.co.za" },
+  { "id": "yde", "name": "YDE", "family": "independent", "storefrontUrl": "https://www.yde.co.za" },
+  { "id": "factorie", "name": "Factorie", "family": "independent", "storefrontUrl": "https://factorie.com/ZA" },
+  { "id": "old-khaki", "name": "Old Khaki", "family": "independent", "storefrontUrl": "https://www.oldkhaki.co.za" },
+  { "id": "cape-union-mart", "name": "Cape Union Mart", "family": "independent", "storefrontUrl": "https://www.capeunionmart.co.za" },
+  { "id": "sportscene", "name": "Sportscene", "family": "bash", "storefrontUrl": "https://sportscene.co.za" },
+  { "id": "totalsports", "name": "Totalsports", "family": "bash", "storefrontUrl": "https://totalsports.co.za" },
+  { "id": "fabiani", "name": "Fabiani", "family": "bash", "storefrontUrl": "https://fabiani.co.za" },
+  { "id": "trenery", "name": "Trenery", "family": "woolworths", "storefrontUrl": "https://www.woolworths.co.za" },
+  { "id": "sheet-street", "name": "Sheet Street", "family": "independent", "storefrontUrl": "https://www.sheetstreet.com" },
+  { "id": "shein", "name": "SHEIN", "family": "independent", "storefrontUrl": "https://za.shein.com" }
 ]

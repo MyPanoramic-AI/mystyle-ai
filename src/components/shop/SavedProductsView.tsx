@@ -7,9 +7,10 @@ import React, { useState, useEffect } from 'react';
 import { Product, PreloadedGarment } from '../../types/shop';
 import { savedProductsService } from '../../services/savedProductsService';
 import { SHOP_PRODUCTS } from '../../data/shopData';
+import { getShopProduct, parseLiveProductId } from '../../services/shopSearchApi';
 import { ProductCard } from './ProductCard';
 import { Button } from '../common/Button';
-import { Heart, ShoppingBag, Sparkles, ArrowRight } from 'lucide-react';
+import { Heart, ShoppingBag } from 'lucide-react';
 
 interface SavedProductsViewProps {
   onOpenDetail: (product: Product) => void;
@@ -27,6 +28,8 @@ export const SavedProductsView: React.FC<SavedProductsViewProps> = ({
   const [savedIds, setSavedIds] = useState<string[]>(() =>
     savedProductsService.getSavedProductIds()
   );
+  const [hydrated, setHydrated] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const unsubscribe = savedProductsService.subscribe(() => {
@@ -35,12 +38,36 @@ export const SavedProductsView: React.FC<SavedProductsViewProps> = ({
     return unsubscribe;
   }, []);
 
-  const savedProducts = SHOP_PRODUCTS.filter((p) => savedIds.includes(p.id));
-  const missingIds = savedIds.filter((id) => !SHOP_PRODUCTS.some((product) => product.id === id));
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    void (async () => {
+      const products: Product[] = [];
+      for (const id of savedIds) {
+        const live = parseLiveProductId(id);
+        if (live) {
+          try {
+            products.push(await getShopProduct(live.retailerId, live.externalId));
+            continue;
+          } catch {
+            // fall through to demo match
+          }
+        }
+        const demo = SHOP_PRODUCTS.find((product) => product.id === id);
+        if (demo) products.push(demo);
+      }
+      if (!cancelled) {
+        setHydrated(products);
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [savedIds.join('|')]);
 
   return (
     <div className="space-y-6 text-left">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -50,17 +77,18 @@ export const SavedProductsView: React.FC<SavedProductsViewProps> = ({
             </h2>
           </div>
           <p className="text-xs text-[#5C585E] mt-0.5">
-            Saved demonstration catalogue references. Not verified live retailer offers or current prices.
+            Wishlist items hydrate from live storefront listings when available.
           </p>
         </div>
 
         <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#FAF7F2] border border-[#242326]/10 text-[#242326]">
-          {savedProducts.length} {savedProducts.length === 1 ? 'item' : 'items'}
+          {hydrated.length} {hydrated.length === 1 ? 'item' : 'items'}
         </span>
       </div>
 
-      {/* Empty State */}
-      {savedProducts.length === 0 ? (
+      {loading ? (
+        <p className="text-xs text-[#5C585E]">Loading saved listings…</p>
+      ) : hydrated.length === 0 ? (
         <div className="text-center py-16 px-4 bg-white rounded-3xl border border-[#242326]/10 space-y-4">
           <div className="w-16 h-16 rounded-full bg-[#FAF7F2] text-[#91635a] flex items-center justify-center mx-auto shadow-xs">
             <Heart className="w-8 h-8" />
@@ -80,45 +108,21 @@ export const SavedProductsView: React.FC<SavedProductsViewProps> = ({
               icon={<ShoppingBag className="w-4 h-4" />}
               onClick={onSwitchToBrowse}
             >
-              Browse Shop Catalogue
+              Browse Shop
             </Button>
           </div>
         </div>
       ) : (
-        /* Saved Products Grid */
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            {savedProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onOpenDetail={onOpenDetail}
-                onTryItem={onTryItem}
-                onToast={onToast}
-              />
-            ))}
-          </div>
-          {missingIds.length > 0 && (
-            <div className="rounded-2xl border border-[#242326]/10 bg-[#FAF7F2] px-4 py-3 text-xs text-[#5C585E] space-y-2">
-              <p className="font-semibold text-[#242326]">Saved references no longer in the demonstration catalogue</p>
-              {missingIds.map((id) => (
-                <div key={id} className="flex items-center justify-between gap-3">
-                  <span>{id}</span>
-                  <button
-                    type="button"
-                    className="text-[#9C6A61] font-semibold"
-                    onClick={() => {
-                      void savedProductsService.removeSavedProduct(id).then(() => {
-                        if (onToast) onToast('Removed unavailable demonstration reference.');
-                      });
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {hydrated.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onOpenDetail={onOpenDetail}
+              onTryItem={onTryItem}
+              onToast={onToast}
+            />
+          ))}
         </div>
       )}
     </div>

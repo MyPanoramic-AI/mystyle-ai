@@ -82,7 +82,7 @@ export function voiceAvailability(config: VoiceConfig = loadVoiceConfig()): Reco
     dailySecondsLimit: config.dailySecondsLimit,
     inactivitySeconds: config.inactivitySeconds,
     label: ready ? 'Live voice ready' : 'Live voice is switched off.',
-    shopping: 'not_connected',
+    shopping: 'ready',
     tryOn: 'not_connected',
     beauty: 'not_connected',
     wardrobe: 'ready',

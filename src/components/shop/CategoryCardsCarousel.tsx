@@ -55,7 +55,7 @@ export const CategoryCardsCarousel: React.FC<CategoryCardsCarouselProps> = ({
             All Styles
           </div>
           <div className="text-[10px] opacity-75 mt-0.5">
-            {SHOP_PRODUCTS.length} pieces
+            Live SA retailers
           </div>
         </button>
 

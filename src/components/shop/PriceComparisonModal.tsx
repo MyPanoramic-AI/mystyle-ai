@@ -54,14 +54,16 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                   Price Comparison Engine
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">
-                  Demonstration Prototype
+                  {product.isLiveOffer ? 'Live offers' : 'Demonstration'}
                 </span>
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#242326] mt-0.5">
                 {product.name}
               </h2>
               <p className="text-xs text-[#5C585E]">
-                Comparing simulated retail pricing across South African fashion stockists.
+                {product.isLiveOffer
+                  ? 'Comparing verified storefront offers. Confirm final price on each retailer site.'
+                  : 'Comparing simulated retail pricing across South African fashion stockists.'}
               </p>
             </div>
           </div>
@@ -77,21 +79,21 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
         {/* Scrollable Content */}
         <div className="p-6 overflow-y-auto space-y-5">
           {/* Disclaimer Banner */}
-          <div className="p-3.5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/10 flex items-start gap-2.5 text-xs text-[#5C585E]">
-            <Info className="w-4 h-4 text-[#866a40] shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold text-[#242326]">
-                Prototype Demonstration Data:
-              </span>{' '}
-              All offers, prices, delivery rates, and stock availability shown below are illustrative models designed for interface testing. Real merchant APIs and automated inventory matching will be integrated in Phase 2.
+          {!product.isLiveOffer && (
+            <div className="p-3.5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/10 flex items-start gap-2.5 text-xs text-[#5C585E]">
+              <Info className="w-4 h-4 text-[#866a40] shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-[#242326]">Offline demonstration data:</span>{' '}
+                Live storefront search did not return matching offers, so these are illustrative catalogue rows only.
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Comparison Offers List */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#242326] flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-[#91635a]" />
-              Simulated Retailer Offers ({product.offers.length})
+              Retailer Offers ({product.offers.length})
             </h3>
 
             {sortedOffers.map((offer) => {
@@ -116,7 +118,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                         {isBestPrice && (
                           <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#B49361]/20 text-[#8b6f43] flex items-center gap-1">
                             <Sparkles className="w-2.5 h-2.5" />
-                            Lowest Demo Total
+                            {product.isLiveOffer ? 'Lowest total' : 'Lowest Demo Total'}
                           </span>
                         )}
 
@@ -147,7 +149,8 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                     <div className="sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-[#242326]/6">
                       <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-start gap-1">
                         <span className="text-xs text-[#5C585E]">
-                          Demo Item: R{offer.priceZar} + R{offer.deliveryFeeZar} delivery
+                          Item: R{offer.priceZar}
+                          {offer.deliveryFeeZar ? ` + R${offer.deliveryFeeZar} delivery` : ''}
                         </span>
                         <div className="font-serif text-lg font-bold text-[#242326]">
                           Est. Total: R{offer.estimatedTotalZar}
@@ -159,7 +162,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                   {/* Size Availability Row */}
                   <div className="mt-3 pt-3 border-t border-[#242326]/6 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] text-[#5C585E]">Demo Sizes:</span>
+                      <span className="text-[11px] text-[#5C585E]">Sizes:</span>
                       {offer.availableSizes.map((sz) => (
                         <span
                           key={sz}
@@ -171,14 +174,16 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                     </div>
 
                     <button
-                      onClick={() =>
-                        alert(
-                          `Simulated checkout for ${offer.retailer}.\nIn Phase 2, this will redirect to the authentic retailer checkout link.`
-                        )
-                      }
+                      onClick={() => {
+                        if (offer.purchaseUrl) {
+                          window.open(offer.purchaseUrl, '_blank', 'noopener,noreferrer');
+                          return;
+                        }
+                        alert(`No live checkout URL for ${offer.retailer}.`);
+                      }}
                       className="text-xs font-semibold text-[#91635a] hover:underline cursor-pointer"
                     >
-                      Demo View →
+                      {offer.purchaseUrl ? 'Buy at retailer →' : 'Unavailable →'}
                     </button>
                   </div>
                 </div>

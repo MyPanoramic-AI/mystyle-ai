@@ -18,6 +18,7 @@ export interface RetailerConnector {
   readonly limitations: readonly string[];
   listProducts(): SourceProduct[];
   getProduct(externalId: string): SourceProduct | null;
+  search?(query: string): Promise<SourceProduct[]>;
 }
 
 const unavailableFields = {
@@ -30,6 +31,18 @@ const unavailableFields = {
   images: 'unavailable',
   purchaseUrls: 'unavailable',
   lastRefresh: 'unavailable',
+} as const;
+
+const liveFields = {
+  products: 'supplied_when_present',
+  search: 'supplied_when_present',
+  details: 'supplied_when_present',
+  variants: 'supplied_when_present',
+  prices: 'supplied_when_present',
+  sizes: 'supplied_when_present',
+  images: 'supplied_when_present',
+  purchaseUrls: 'supplied_when_present',
+  lastRefresh: 'supplied_when_present',
 } as const;
 
 class JsonConnector implements RetailerConnector {
@@ -55,8 +68,8 @@ class JsonConnector implements RetailerConnector {
   }
 }
 
-class BlockedConnector implements RetailerConnector {
-  readonly mode = 'blocked' as const;
+class LiveStubConnector implements RetailerConnector {
+  readonly mode = 'live' as const;
 
   constructor(
     readonly id: string,
@@ -71,29 +84,49 @@ class BlockedConnector implements RetailerConnector {
   getProduct(): SourceProduct | null {
     return null;
   }
+
+  async search(): Promise<SourceProduct[]> {
+    // Lab process does not fan out live HTTP; consumer path uses server/api/src/shop.
+    return [];
+  }
 }
 
 export function createConnectors(): RetailerConnector[] {
   const retailers = JSON.parse(readFileSync(path.join(shoppingDirectory(), 'data', 'retailers.json'), 'utf8')) as {
     id: string;
     name: string;
-    blocker: string;
+    family?: string;
   }[];
   return [
     new JsonConnector('demo-atelier', 'Demo Atelier', 'mock-catalogue.json'),
     new JsonConnector('demo-outlet', 'Demo Outlet', 'mock-outlet.json'),
-    ...retailers.map((retailer) => new BlockedConnector(retailer.id, retailer.name, [retailer.blocker, 'No products are returned.'])),
+    ...retailers.map(
+      (retailer) =>
+        new LiveStubConnector(retailer.id, retailer.name, [
+          'Live storefront adapters run on the main API (/api/shop/*).',
+          'This shopping-lab process exposes connector metadata only.',
+        ]),
+    ),
   ];
 }
 
 export function summarise(connector: RetailerConnector): ConnectorSummary {
-  if (connector.mode === 'blocked') {
+  if (connector.mode === 'blocked' || connector.mode === 'degraded') {
     return {
       id: connector.id,
       label: connector.label,
       mode: connector.mode,
       limitations: [...connector.limitations],
       fields: { ...unavailableFields },
+    };
+  }
+  if (connector.mode === 'live') {
+    return {
+      id: connector.id,
+      label: connector.label,
+      mode: connector.mode,
+      limitations: [...connector.limitations],
+      fields: { ...liveFields },
     };
   }
   return {

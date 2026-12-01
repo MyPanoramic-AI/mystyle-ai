@@ -36,7 +36,7 @@ import { Button } from '../common/Button';
 import { ShieldCheck, Sparkles, X } from 'lucide-react';
 import { AccountApiError, accountApi, type StylistServerMessage } from '../../services/accountApi';
 import { toChatMessage } from '../../services/stylistView';
-import { shopContextFromOutfit } from '../../services/stylistShopMatch';
+import { enrichOutfitWithShopMatches, hydrateLiveShopMatchesForIntent, shopContextFromOutfit } from '../../services/stylistShopMatch';
 import { fileToBase64 } from '../../services/profilePhotosClient';
 import type { PreloadedGarment } from '../../types/shop';
 import type { StylistOutfitRecommendation } from '../../types/stylist';
@@ -557,12 +557,34 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   const sendServerText = (id: string, typed: string, mediaIds: string[] = []) => {
     const idempotencyKey = `msg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     const withGarmentFollowUps = mediaIds.length > 0 || Boolean(garmentContext);
-    void connection!.send(id, typed, idempotencyKey, mediaIds).then((message) => {
-      const chatMessage = toChatMessage(message, {
+    void connection!.send(id, typed, idempotencyKey, mediaIds).then(async (message) => {
+      const intent = message.recommendation?.shoppingSearchIntent;
+      if (typeof intent === 'string' && intent.trim()) {
+        await hydrateLiveShopMatchesForIntent(intent, profile);
+      }
+      let chatMessage = toChatMessage(message, {
         includeGarmentFollowUps: withGarmentFollowUps,
         profile,
         wardrobeItems: wardrobeItemsRef.current,
       });
+      if (chatMessage.outfitCards?.length) {
+        chatMessage = {
+          ...chatMessage,
+          outfitCards: chatMessage.outfitCards.map((card) =>
+            enrichOutfitWithShopMatches(card, profile, wardrobeItemsRef.current),
+          ),
+          outfitCard: enrichOutfitWithShopMatches(
+            chatMessage.outfitCards[0],
+            profile,
+            wardrobeItemsRef.current,
+          ),
+        };
+      } else if (chatMessage.outfitCard) {
+        chatMessage = {
+          ...chatMessage,
+          outfitCard: enrichOutfitWithShopMatches(chatMessage.outfitCard, profile, wardrobeItemsRef.current),
+        };
+      }
       const nextOutfit = chatMessage.outfitCards?.[0] || chatMessage.outfitCard || null;
       if (nextOutfit) setActiveShopOutfit(nextOutfit);
       if (chatMessage.lookImageUrl) setActiveLookImageUrl(chatMessage.lookImageUrl);

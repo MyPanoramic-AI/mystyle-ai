@@ -86,6 +86,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     onClose();
   };
 
+  const isLive = Boolean(product.isLiveOffer || product.purchaseUrl);
+  const buyUrl = product.purchaseUrl || product.offers.find((o) => o.purchaseUrl)?.purchaseUrl || null;
+
+  const handleBuy = () => {
+    if (buyUrl) {
+      window.open(buyUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    setShowRetailerNotice(true);
+  };
+
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-[#242326]/60 backdrop-blur-xs animate-in fade-in duration-200">
@@ -114,7 +125,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             {/* Quality & Retailer Badge Overlay */}
             <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 flex flex-col gap-1.5 items-start">
               <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-lg bg-[#242326]/90 text-white backdrop-blur-xs shadow-xs">
-                {product.retailer} · Demo Listing
+                {product.retailer} · {product.dataQualityState}
               </span>
               <span className="text-[10px] text-white/90 drop-shadow-sm">
                 {product.lastChecked}
@@ -164,7 +175,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#B49361]/25 flex items-baseline justify-between flex-wrap gap-2">
                 <div>
                   <div className="text-xl sm:text-2xl font-bold text-[#242326]">
-                    Demo price: R{product.demoPriceZar}
+                    {isLive ? 'From' : 'Demo price:'} R{product.demoPriceZar}
                   </div>
                   {product.demoOriginalPriceZar && (
                     <div className="flex items-center gap-2 mt-0.5">
@@ -172,7 +183,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         R{product.demoOriginalPriceZar}
                       </span>
                       <span className="text-xs font-semibold text-[#91635a]">
-                        Save {product.demoDiscountPercent}% (Demo Saving)
+                        Save {product.demoDiscountPercent}%{isLive ? '' : ' (Demo Saving)'}
                       </span>
                     </div>
                   )}
@@ -201,12 +212,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-2 gap-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
-                    Demonstration Sizes
+                    {isLive ? 'Available sizes' : 'Demonstration Sizes'}
                   </label>
                   <span className="text-[10px] text-[#5C585E] text-right">
                     {sizeAutoPicked
                       ? `Your size · ${selectedSize}`
-                      : 'Simulated In-Stock'}
+                      : isLive
+                        ? 'Confirm on site'
+                        : 'Simulated In-Stock'}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -296,12 +309,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 size="md"
                 fullWidth
                 icon={<ExternalLink className="w-4 h-4" />}
-                onClick={() => setShowRetailerNotice(true)}
+                onClick={handleBuy}
               >
                 Buy now at {product.retailer}
               </Button>
               <p className="text-[10px] text-center text-[#5C585E]">
-                Demo listing · live retailer checkout connects in Phase 2
+                {buyUrl
+                  ? 'Opens the retailer storefront in a new tab. Confirm price and stock there.'
+                  : 'No live checkout URL for this listing yet.'}
               </p>
             </div>
           </div>

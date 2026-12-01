@@ -273,7 +273,7 @@ export async function createVoiceLookVisual(opts: {
       lookVisualIntent: true,
       generatedMediaId: saved.id,
       recommendationType: 'concept',
-      availability: 'not_connected',
+      availability: 'ready',
     };
     const messageId = randomUUID();
     const created = stamp(nowMs);
