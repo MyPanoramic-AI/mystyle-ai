@@ -133,7 +133,7 @@ export interface AccountApi {
   profilePhotos(): Promise<ProfilePhotosResponse>;
   uploadProfilePhotoSlot(slot: ProfilePhotoSlot, imageBase64: string): Promise<ProfilePhotoUploadResult>;
   deleteProfilePhotoSlot(slot: ProfilePhotoSlot): Promise<{ slot: ProfilePhotoSlot; removedMediaId: string | null }>;
-  bakeStyleAvatar(): Promise<StyleAvatarBakeResult>;
+  bakeStyleAvatar(hairstyles: string[]): Promise<StyleAvatarBakeResult>;
   savedProducts(): Promise<{ products: SavedProductRecord[] }>;
   saveProduct(body: { retailerSource?: string; externalProductId: string }): Promise<SavedProductRecord>;
   deleteSavedProduct(id: string): Promise<void>;
@@ -365,6 +365,7 @@ export interface ProfilePhotoSlots {
   fullBodyBackMediaId: string | null;
   fullBodyAdditionalMediaId: string | null;
   styleAvatarMediaId: string | null;
+  styleAvatarHairstyles?: string[];
 }
 
 export interface StyleAvatarBakeResult {
@@ -373,6 +374,7 @@ export interface StyleAvatarBakeResult {
   byteSize: number;
   previousMediaId: string | null;
   photos: ProfilePhotoSlots;
+  hairstyles: string[];
 }
 
 export interface ProfilePhotosResponse {
@@ -853,7 +855,11 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
     profilePhotos: () => request('/api/profile/photos'),
     uploadProfilePhotoSlot: (slot, imageBase64) => request(`/api/profile/photos/${slot}`, { method: 'PUT', body: { imageBase64 }, csrf: true }),
     deleteProfilePhotoSlot: (slot) => request(`/api/profile/photos/${slot}`, { method: 'DELETE', csrf: true }),
-    bakeStyleAvatar: () => request('/api/profile/style-avatar', { method: 'POST', body: {}, csrf: true }),
+    bakeStyleAvatar: (hairstyles) => request('/api/profile/style-avatar', {
+      method: 'POST',
+      body: { hairstyles },
+      csrf: true,
+    }),
     savedProducts: () => request('/api/saved-products'),
     saveProduct: (body) => request('/api/saved-products', { method: 'POST', body, csrf: true }),
     deleteSavedProduct: (id) => request(`/api/saved-products/${id}`, { method: 'DELETE', csrf: true }),

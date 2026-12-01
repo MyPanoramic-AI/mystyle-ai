@@ -14,6 +14,7 @@ function slots(partial: Partial<ProfilePhotoSlotIds>): ProfilePhotoSlotIds {
     fullBodyBackMediaId: null,
     fullBodyAdditionalMediaId: null,
     styleAvatarMediaId: null,
+    styleAvatarHairstyles: [],
     ...partial,
   };
 }
@@ -69,4 +70,11 @@ test('buildStyleAvatarPrompt locks identity and uses a neutral base layer', () =
   assert.match(prompt, /LIGHT MAKEUP FOR WOMEN/i);
   assert.match(prompt, /same hairstyle/i);
   assert.doesNotMatch(prompt, /editorial styling photo/i);
+});
+
+test('buildStyleAvatarPrompt applies the primary saved hairstyle', () => {
+  const prompt = buildStyleAvatarPrompt('Soft polished waves');
+  assert.match(prompt, /HAIR STYLE/i);
+  assert.match(prompt, /Soft polished waves/);
+  assert.doesNotMatch(prompt, /HAIR FINISH/i);
 });

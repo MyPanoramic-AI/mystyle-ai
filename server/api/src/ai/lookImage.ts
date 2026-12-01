@@ -97,9 +97,21 @@ const LOOK_COMPOSITION_RULES = [
 const HAIR_IN_BRIEF = /\b(hair|hairstyle|hairdo|curls?|curly|waves?|wavy|bun|braid|ponytail|updo|blowout|fringe|bangs|parting|natural texture|sleek|blow-dry)\b/i;
 
 /** Every look brief must name a hairstyle so images never ship with unfinished hair. */
-export function ensureHairstyleInLookPrompt(prompt: string, occasionHint?: string | null): string {
+export function ensureHairstyleInLookPrompt(
+  prompt: string,
+  occasionHint?: string | null,
+  preferredHairstyles?: string[] | null,
+): string {
   const trimmed = prompt.trim();
   if (HAIR_IN_BRIEF.test(trimmed)) return trimmed;
+  const saved = (preferredHairstyles ?? [])
+    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim())
+    .slice(0, 4);
+  if (saved.length) {
+    const pick = saved[Math.floor(Math.random() * saved.length)]!;
+    return `${trimmed} Hairstyle: ${pick}; light complementary makeup.`.slice(0, 900);
+  }
   const occasion = (occasionHint || '').toLowerCase();
   let hairstyle = 'soft polished waves';
   if (/\b(wedding|evening|formal|gala|black.?tie)\b/.test(occasion) || /\b(wedding|evening|formal)\b/.test(trimmed)) {

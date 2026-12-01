@@ -99,6 +99,14 @@ test('ensureHairstyleInLookPrompt always names a hairstyle', () => {
   const without = ensureHairstyleInLookPrompt('Coral knit, indigo jeans, white sneakers', 'casual bar night');
   assert.match(without, /Hairstyle:/i);
   assert.match(without, /waves|texture|bun|blowout/i);
+
+  const preferred = ensureHairstyleInLookPrompt(
+    'Coral knit, indigo jeans, white sneakers',
+    'casual',
+    ['Sleek low bun', 'Soft blowout'],
+  );
+  assert.match(preferred, /Hairstyle:/i);
+  assert.match(preferred, /Sleek low bun|Soft blowout/);
 });
 
 test('buildLookVisualPrompt keeps identity when a reference photo is present', () => {

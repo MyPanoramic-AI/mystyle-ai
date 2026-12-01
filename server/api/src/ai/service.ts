@@ -14,6 +14,7 @@ import { beautyUnavailable, routeSpecialist, shoppingUnavailable, tryOnUnavailab
 import { wardrobeLabelsFor } from './wardrobeContext.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
+import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
 import {
@@ -265,7 +266,11 @@ function ensureShopIntent(reply: StylistReply, context: StyleContext | null): St
   return { ...reply, shoppingSearchIntent: intent };
 }
 
-function emptyStyleContext(labels: { wardrobePieces: string[]; capsulePieces: string[] }): StyleContext {
+function emptyStyleContext(labels: {
+  wardrobePieces: string[];
+  capsulePieces: string[];
+  preferredHairstyles?: string[];
+}): StyleContext {
   return {
     consent: false,
     styles: [],
@@ -279,6 +284,7 @@ function emptyStyleContext(labels: { wardrobePieces: string[]; capsulePieces: st
     stylingSilhouette: null,
     dressPreference: null,
     fitPreference: null,
+    preferredHairstyles: labels.preferredHairstyles ?? [],
     heightCm: null,
     weightKg: null,
     sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
@@ -287,10 +293,14 @@ function emptyStyleContext(labels: { wardrobePieces: string[]; capsulePieces: st
 
 function contextFor(db: Sql, userId: string): StyleContext | null {
   const labels = wardrobeLabelsFor(db, userId);
+  const preferredHairstyles = readAvatarHairstyles(db, userId);
+  const extras = { ...labels, preferredHairstyles };
   const consent = getPreferences(db, userId).aiPersonalisationConsent === true;
-  if (consent) return minimiseProfile(getProfile(db, userId), true, labels);
-  // Wardrobe (owned) and capsule checklist stay available even without marketing personalisation consent.
-  if (labels.wardrobePieces.length || labels.capsulePieces.length) return emptyStyleContext(labels);
+  if (consent) return minimiseProfile(getProfile(db, userId), true, extras);
+  // Wardrobe (owned), capsule checklist, and saved avatar hairstyles stay available even without marketing personalisation consent.
+  if (labels.wardrobePieces.length || labels.capsulePieces.length || preferredHairstyles.length) {
+    return emptyStyleContext(extras);
+  }
   return null;
 }
 
@@ -488,7 +498,11 @@ async function maybeAttachLookImage(
           ? `Full-body look of the customer wearing: ${lockedOutfit}. Keep their face and body from the reference photos.`
           : null));
     const modelPrompt = rawModelPrompt
-      ? ensureHairstyleInLookPrompt(rawModelPrompt, reply.occasion ?? lockedOutfit)
+      ? ensureHairstyleInLookPrompt(
+        rawModelPrompt,
+        reply.occasion ?? lockedOutfit,
+        readAvatarHairstyles(runtime.db, userId),
+      )
       : null;
     const prompt = buildLookVisualPrompt({
       userText,

@@ -2,6 +2,7 @@ import { ApiError } from '../errors.js';
 import type { Sql } from '../db.js';
 import { hasGrantedConsent } from '../privacy/consent.js';
 import { assertPurpose, deleteOwnedMedia, saveMedia } from '../media/store.js';
+import { readAvatarHairstyles } from './avatarHairstyles.js';
 
 export const PHOTO_SLOTS = ['portrait', 'full_body_front', 'full_body_back', 'full_body_additional'] as const;
 export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
@@ -37,6 +38,7 @@ export type ProfilePhotoSlotIds = {
   fullBodyBackMediaId: string | null;
   fullBodyAdditionalMediaId: string | null;
   styleAvatarMediaId: string | null;
+  styleAvatarHairstyles: string[];
 };
 
 export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlotIds {
@@ -60,6 +62,7 @@ export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlot
     fullBodyBackMediaId: row.fullBodyBackMediaId ?? null,
     fullBodyAdditionalMediaId: row.fullBodyAdditionalMediaId ?? null,
     styleAvatarMediaId: row.styleAvatarMediaId ?? null,
+    styleAvatarHairstyles: readAvatarHairstyles(db, userId),
   };
 }
 

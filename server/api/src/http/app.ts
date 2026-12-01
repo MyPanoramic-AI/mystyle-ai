@@ -980,6 +980,7 @@ export function createApp(deps: AppDeps): express.Express {
   const voiceConfig = deps.voiceConfig ?? loadVoiceConfig();
   app.post('/api/profile/style-avatar', route(async (req, res) => {
     const session = requireUser(req);
+    const body = (req.body && typeof req.body === 'object') ? req.body as Record<string, unknown> : {};
     const result = await bakeStyleAvatar({
       db: deps.db,
       userId: session.userId,
@@ -989,6 +990,7 @@ export function createApp(deps: AppDeps): express.Express {
       retentionMs: deps.config.retentionMs,
       fetchImpl: deps.aiFetch,
       now: deps.now,
+      hairstyles: body.hairstyles,
     });
     res.status(201).json(result);
   }));

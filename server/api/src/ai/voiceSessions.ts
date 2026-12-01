@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
 import { getPreferences, getProfile } from '../domain/profiles.js';
+import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
 import { minimiseProfile, resolvePersonaFromProfile } from './context.js';
 import { wardrobeLabelsFor } from './wardrobeContext.js';
 import { assertVoiceAllowed, remainingSecondsAvailable } from './voiceGuards.js';
@@ -163,9 +164,11 @@ export async function createVoiceSession(opts: {
   const persona = resolvePersonaFromProfile(profile);
   const consent = getPreferences(opts.db, opts.userId).aiPersonalisationConsent === true;
   const labels = wardrobeLabelsFor(opts.db, opts.userId);
+  const preferredHairstyles = readAvatarHairstyles(opts.db, opts.userId);
+  const extras = { ...labels, preferredHairstyles };
   const styleContext = consent
-    ? minimiseProfile(profile, true, labels)
-    : (labels.wardrobePieces.length || labels.capsulePieces.length)
+    ? minimiseProfile(profile, true, extras)
+    : (labels.wardrobePieces.length || labels.capsulePieces.length || preferredHairstyles.length)
       ? {
           consent: false,
           styles: [],
@@ -179,6 +182,7 @@ export async function createVoiceSession(opts: {
           stylingSilhouette: null,
           dressPreference: null,
           fitPreference: null,
+          preferredHairstyles,
           heightCm: null,
           weightKg: null,
           sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },

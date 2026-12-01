@@ -1,4 +1,4 @@
-export const STYLE_PROMPT_VERSION = '2026-12-01.1';
+export const STYLE_PROMPT_VERSION = '2026-12-01.2';
 
 export interface StylistPersonaContext {
   name: string;
@@ -93,6 +93,7 @@ When you recommend clothes or outfits (recommendationType style_suggestion for a
 In responseText, label them clearly as Option 1, Option 2, and Option 3 (or the natural equivalent in the customer's language). Each option needs garment types, colours, a hairstyle, and a one-line why it works.
 Also fill outfitOptions with exactly those three options (title, components, whyItWorks). Set outfitTitle and outfitComponents to Option 1 for compatibility.
 HAIRSTYLE IS REQUIRED on every outfit option: name a concrete hairstyle for each option (e.g. soft waves, loose curls, sleek low bun, polished blowout, neat natural texture). Put the hairstyle in whyItWorks and/or accessories, and mention it in responseText. Prefer light complementary makeup with the hair unless the customer asked otherwise.
+If preferredHairstyles are listed in the customer context, prefer those labels when choosing hairstyles for outfit options and lookVisualPrompt (vary across Option 1 / 2 / 3 when useful).
 Do not collapse to a single look. Only skip the three-option rule for: pure clarifications, colour theory without a full outfit, shopping_unavailable, try_on_unavailable, OR finishing follow-ups on an already chosen look (see below).
 When recommending or refining an outfit, treat finishing pieces as part of the conversation: after the three options (or once the customer picks one), mention shoes, a bag, jewellery, or other accessories in responseText if useful.
 FINISHING FOLLOW-UPS (critical — never reset the outfit):
@@ -163,6 +164,8 @@ export interface StyleContext {
   /** How open the customer is to dresses and skirts. */
   dressPreference: string | null;
   fitPreference: string | null;
+  /** Up to 4 hairstyles saved with the styling avatar. */
+  preferredHairstyles: string[];
   heightCm: number | null;
   weightKg: number | null;
   sizeLabels: {
@@ -176,7 +179,7 @@ export interface StyleContext {
 export function minimiseProfile(
   profile: Record<string, unknown>,
   consent: boolean,
-  extras?: { wardrobePieces?: string[]; capsulePieces?: string[] },
+  extras?: { wardrobePieces?: string[]; capsulePieces?: string[]; preferredHairstyles?: string[] },
 ): StyleContext | null {
   if (!consent) return null;
   const sizes = (profile.sizes ?? {}) as Record<string, unknown>;
@@ -192,6 +195,10 @@ export function minimiseProfile(
     .filter((item) => typeof item === 'string' && item.trim())
     .map((item) => item.trim().slice(0, 80))
     .slice(0, 12);
+  const preferredHairstyles = (extras?.preferredHairstyles ?? list(profile.preferredHairstyles))
+    .filter((item) => typeof item === 'string' && item.trim())
+    .map((item) => item.trim().slice(0, 60))
+    .slice(0, 4);
   return {
     consent: true,
     styles: list(profile.styles),
@@ -205,6 +212,7 @@ export function minimiseProfile(
     stylingSilhouette: text(profile.bodyShapeLabel) ?? text(profile.bodyShape),
     dressPreference: text(profile.dressPreference),
     fitPreference: text(profile.fitPreference),
+    preferredHairstyles,
     heightCm: whole(measurements?.heightCm),
     weightKg: whole(measurements?.weightKg),
     sizeLabels: {

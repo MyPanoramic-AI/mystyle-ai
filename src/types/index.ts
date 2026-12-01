@@ -226,6 +226,8 @@ export interface TemporaryPhotos {
   fullBodyBackMediaId?: string;
   fullBodyAdditionalMediaId?: string;
   styleAvatarMediaId?: string;
+  /** Exactly 4 hairstyles saved with the styling avatar. */
+  styleAvatarHairstyles?: string[];
 }
 
 export interface StyleCategoryItem {

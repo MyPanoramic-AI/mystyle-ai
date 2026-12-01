@@ -64,6 +64,10 @@ import {
 import { FamilyLinkInvitePanel } from '../family/FamilyLinkInvitePanel';
 import { WhatsAppConnectPanel } from './WhatsAppConnectPanel';
 import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
+import {
+  AVATAR_HAIRSTYLE_PICK_COUNT,
+  AVATAR_HAIRSTYLE_PRESETS,
+} from '../../data/avatarHairstyles';
 
 interface ProfileDashboardProps {
   profile: UserProfile;
@@ -129,8 +133,17 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
   const [avatarExpanded, setAvatarExpanded] = useState(false);
+  const [selectedAvatarHairstyles, setSelectedAvatarHairstyles] = useState<string[]>(
+    () => (photos.styleAvatarHairstyles ?? []).slice(0, AVATAR_HAIRSTYLE_PICK_COUNT),
+  );
   const [accountCreditBalance, setAccountCreditBalance] = useState<number | null>(null);
   const [accountMembership, setAccountMembership] = useState<UserMembership | null>(null);
+
+  useEffect(() => {
+    const saved = photos.styleAvatarHairstyles ?? [];
+    if (!saved.length) return;
+    setSelectedAvatarHairstyles((previous) => (previous.length === AVATAR_HAIRSTYLE_PICK_COUNT ? previous : saved.slice(0, AVATAR_HAIRSTYLE_PICK_COUNT)));
+  }, [photos.styleAvatarHairstyles]);
 
   useEffect(() => {
     if (!avatarExpanded) return undefined;
@@ -191,6 +204,15 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     && Number(profile.sizes.hipCm) > 0,
   );
 
+  const toggleAvatarHairstyle = (label: string) => {
+    setSelectedAvatarHairstyles((previous) => {
+      if (previous.includes(label)) return previous.filter((item) => item !== label);
+      if (previous.length >= AVATAR_HAIRSTYLE_PICK_COUNT) return previous;
+      return [...previous, label];
+    });
+    setAvatarMessage(null);
+  };
+
   const handleBakeStyleAvatar = async () => {
     if (!usesAccount) {
       setAvatarMessage('Sign in to create a styling avatar from your photographs.');
@@ -201,15 +223,23 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       setActiveEditSection('photos');
       return;
     }
+    if (selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT) {
+      setAvatarMessage(`Choose exactly ${AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles — the first one styles your avatar.`);
+      return;
+    }
     setAvatarBusy(true);
     setAvatarMessage(null);
     try {
-      const result = await accountApi.bakeStyleAvatar();
-      onUpdatePhotos(photosFromSlots(result.photos));
+      const result = await accountApi.bakeStyleAvatar(selectedAvatarHairstyles);
+      onUpdatePhotos(photosFromSlots({
+        ...result.photos,
+        styleAvatarHairstyles: result.hairstyles ?? result.photos.styleAvatarHairstyles,
+      }));
+      setSelectedAvatarHairstyles(result.hairstyles ?? selectedAvatarHairstyles);
       setAvatarMessage(
         hasStyleAvatar
-          ? 'Your styling avatar was refreshed. Stylist looks and the Fitting Room will use this figure.'
-          : 'Your styling avatar is ready. Stylist looks and the Fitting Room will use this figure.',
+          ? 'Your styling avatar was refreshed with your four saved hairstyles.'
+          : 'Your styling avatar is ready with your four saved hairstyles.',
       );
     } catch (error) {
       if (error instanceof AccountApiError && error.status === 401) {
@@ -1067,7 +1097,11 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </div>
                 <button
                   type="button"
-                  disabled={avatarBusy || !usesAccount}
+                  disabled={
+                    avatarBusy
+                    || !usesAccount
+                    || selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT
+                  }
                   onClick={() => { void handleBakeStyleAvatar(); }}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#242326] text-white hover:bg-[#3a383c] disabled:opacity-60 cursor-pointer"
                 >
@@ -1079,6 +1113,51 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                       : 'Create my avatar'}
                 </button>
               </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[11px] font-semibold text-[#242326]">
+                    Save {AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles
+                  </p>
+                  <p className="text-[10px] text-[#5C585E]">
+                    {selectedAvatarHairstyles.length}/{AVATAR_HAIRSTYLE_PICK_COUNT} selected
+                    {selectedAvatarHairstyles[0] ? ` · Avatar wears “${selectedAvatarHairstyles[0]}”` : ''}
+                  </p>
+                </div>
+                <p className="text-[11px] text-[#5C585E] leading-relaxed">
+                  Pick exactly four looks for outfit suggestions. The first selection styles this avatar; the stylist rotates among all four.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {AVATAR_HAIRSTYLE_PRESETS.map((label) => {
+                    const selected = selectedAvatarHairstyles.includes(label);
+                    const order = selected ? selectedAvatarHairstyles.indexOf(label) + 1 : 0;
+                    const atLimit = !selected && selectedAvatarHairstyles.length >= AVATAR_HAIRSTYLE_PICK_COUNT;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        disabled={avatarBusy || atLimit}
+                        onClick={() => toggleAvatarHairstyle(label)}
+                        aria-pressed={selected}
+                        className={[
+                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+                          selected
+                            ? 'border-[#9C6A61] bg-[#9C6A61] text-white'
+                            : 'border-[#242326]/15 bg-white text-[#242326] hover:border-[#9C6A61]/50',
+                        ].join(' ')}
+                      >
+                        {selected ? (
+                          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[9px] font-bold">
+                            {order}
+                          </span>
+                        ) : null}
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {!canBakeAvatar && (
                 <button
                   type="button"

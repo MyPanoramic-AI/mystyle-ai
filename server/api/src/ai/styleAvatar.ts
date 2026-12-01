@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
+import { assertExactlyFourHairstyles, saveAvatarHairstyles } from '../domain/avatarHairstyles.js';
 import {
   identityMediaIdsForLooks,
   readProfilePhotoSlots,
@@ -17,11 +18,10 @@ import type { AiConfig } from './aiConfig.js';
 import { generateLookImage } from './lookImage.js';
 import type { ProviderImagePart } from './mockProvider.js';
 
-const STYLE_AVATAR_PROMPT = [
+const STYLE_AVATAR_PROMPT_BASE = [
   'Create one photorealistic full-body standing identity photograph of the SAME adult customer shown in the reference photographs.',
   'IDENTITY LOCK: preserve their exact face, bone structure, age, skin tone, hairline, hair colour, hair length and cut silhouette, body shape, height proportions, and every distinguishing feature.',
   'Do not invent a fashion model or different person. Do not change who they are — likeness must stay unmistakable.',
-  'HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.',
   'LIGHT MAKEUP FOR WOMEN: if the person appears to be a woman or feminine-presenting adult, apply only light natural everyday makeup — soft even complexion, gently defined brows, subtle mascara, soft natural lip tint. No glam, heavy contour, false lashes, bold colour, filters, or anything that changes facial shape or age. If they already wear makeup in the references, keep a similarly light natural look — do not escalate it.',
   'If the person appears to be a man or masculine-presenting adult: clean groomed skin only, no makeup look.',
   'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
@@ -53,8 +53,12 @@ export function styleAvatarSourceIds(slots: ProfilePhotoSlotIds): string[] {
   return unique;
 }
 
-export function buildStyleAvatarPrompt(): string {
-  return STYLE_AVATAR_PROMPT;
+export function buildStyleAvatarPrompt(primaryHairstyle?: string | null): string {
+  const hair = primaryHairstyle?.trim();
+  const hairLine = hair
+    ? `HAIR STYLE: keep their exact hair colour, hairline, and length from the references, but style the hair as “${hair}” — polished and intentional, still unmistakably the same person. Do not change hair colour or invent a different person.`
+    : 'HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.';
+  return `${STYLE_AVATAR_PROMPT_BASE} ${hairLine}`;
 }
 
 export { identityMediaIdsForLooks };
@@ -123,15 +127,19 @@ export async function bakeStyleAvatar(options: {
   retentionMs: number;
   fetchImpl?: typeof fetch;
   now: () => number;
+  hairstyles: unknown;
 }): Promise<{
   mediaId: string;
   contentType: string;
   byteSize: number;
   previousMediaId: string | null;
   photos: ProfilePhotoSlotIds;
+  hairstyles: string[];
 }> {
   const { db, userId, config, mediaDir, mediaMaxBytes, retentionMs } = options;
   const now = options.now();
+  const hairstyles = assertExactlyFourHairstyles(options.hairstyles);
+  const primaryHairstyle = hairstyles[0]!;
 
   if (!config.lookImageAllowLive || config.provider !== 'openai' || !config.apiKey) {
     throw new ApiError('look_image_disabled', 'Style avatar generation is not enabled on this server.', 503);
@@ -166,7 +174,7 @@ export async function bakeStyleAvatar(options: {
   try {
     const image = await generateLookImage({
       config,
-      prompt: buildStyleAvatarPrompt(),
+      prompt: buildStyleAvatarPrompt(primaryHairstyle),
       referenceImages: references,
       fetchImpl: options.fetchImpl,
       allowTextFallback: false,
@@ -186,6 +194,7 @@ export async function bakeStyleAvatar(options: {
     db.prepare(
       `UPDATE customer_profiles SET style_avatar_media_id = ?, updated_at = ? WHERE user_id = ?`,
     ).run(saved.id, stamp(now), userId);
+    saveAvatarHairstyles(db, userId, hairstyles, now);
 
     if (previousMediaId && previousMediaId !== saved.id) {
       try {
@@ -215,6 +224,7 @@ export async function bakeStyleAvatar(options: {
       byteSize: saved.byteSize,
       previousMediaId,
       photos: readProfilePhotoSlots(db, userId),
+      hairstyles,
     };
   } catch (error) {
     const code = error instanceof ApiError

@@ -47,6 +47,9 @@ test('the mock provider styles from connected wardrobe and capsule pieces', asyn
       wardrobePieces: ['navy blazer (outerwear)', 'ivory knit (tops)'],
       capsulePieces: ['stone trousers (bottoms) — capsule basic to get'],
       stylingSilhouette: null,
+      dressPreference: null,
+      fitPreference: null,
+      preferredHairstyles: [],
       heightCm: null,
       weightKg: null,
       sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
@@ -80,6 +83,9 @@ test('the mock provider mixes wardrobe, unowned capsule, and shop pieces by defa
       wardrobePieces: ['navy blazer (outerwear)', 'ivory knit (tops)'],
       capsulePieces: ['stone trousers (bottoms) — capsule basic to get'],
       stylingSilhouette: null,
+      dressPreference: null,
+      fitPreference: null,
+      preferredHairstyles: [],
       heightCm: null,
       weightKg: null,
       sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
@@ -170,6 +176,16 @@ test('profile context keeps consent off and drops identifying fields', () => {
   assert.equal(context?.heightCm, 168);
   assert.equal(context?.weightKg, 62);
   assert.deepEqual(context?.favouriteColours, ['chartreuse']);
+  assert.deepEqual(context?.preferredHairstyles, []);
+  const withHair = minimiseProfile(profile, true, {
+    preferredHairstyles: ['Soft polished waves', 'Sleek low bun', 'Loose beach curls', 'Soft blowout'],
+  });
+  assert.deepEqual(withHair?.preferredHairstyles, [
+    'Soft polished waves',
+    'Sleek low bun',
+    'Loose beach curls',
+    'Soft blowout',
+  ]);
 });
 
 test('the Gemini request matches the documented structured-output contract and is not called while live is off', () => {
