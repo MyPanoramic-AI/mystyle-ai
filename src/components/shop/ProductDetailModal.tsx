@@ -5,7 +5,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { Product, PreloadedGarment } from '../../types/shop';
+import type { UserProfile } from '../../types';
 import { fabricForProduct } from '../../data/shopData';
+import { pickPreferredProductSize } from '../../utils/productSizeMatch';
 import { savedProductsService } from '../../services/savedProductsService';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Button } from '../common/Button';
@@ -29,6 +31,7 @@ interface ProductDetailModalProps {
   onClose: () => void;
   onTryItem: (garment: PreloadedGarment) => void;
   onToast?: (message: string) => void;
+  profile?: UserProfile | null;
 }
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
@@ -37,8 +40,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onClose,
   onTryItem,
   onToast,
+  profile = null,
 }) => {
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [sizeAutoPicked, setSizeAutoPicked] = useState(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [showPriceComparison, setShowPriceComparison] = useState<boolean>(false);
   const [showRetailerNotice, setShowRetailerNotice] = useState<boolean>(false);
@@ -46,9 +51,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   useEffect(() => {
     if (product) {
       setIsSaved(savedProductsService.isProductSaved(product.id));
-      setSelectedSize(product.sizes[0] || 'M');
+      const preferred = pickPreferredProductSize(product, profile);
+      setSelectedSize(preferred || product.sizes[0] || 'M');
+      setSizeAutoPicked(Boolean(preferred));
     }
-  }, [product]);
+  }, [product, profile]);
 
   if (!isOpen || !product) return null;
 
@@ -192,12 +199,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
               {/* Available Sizes Selector */}
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-2 gap-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
                     Demonstration Sizes
                   </label>
-                  <span className="text-[10px] text-[#5C585E]">
-                    Simulated In-Stock
+                  <span className="text-[10px] text-[#5C585E] text-right">
+                    {sizeAutoPicked
+                      ? `Your size · ${selectedSize}`
+                      : 'Simulated In-Stock'}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -205,7 +214,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     <button
                       key={sz}
                       type="button"
-                      onClick={() => setSelectedSize(sz)}
+                      onClick={() => {
+                        setSelectedSize(sz);
+                        setSizeAutoPicked(false);
+                      }}
                       className={`min-w-10 h-10 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                         selectedSize === sz
                           ? 'bg-[#242326] text-white border-[#242326]'
@@ -216,6 +228,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </button>
                   ))}
                 </div>
+                {sizeAutoPicked ? (
+                  <p className="mt-2 text-[10px] text-[#5C585E] leading-relaxed">
+                    Pre-selected from your saved size profile. Tap another size to override.
+                  </p>
+                ) : null}
               </div>
 
               {/* Occasion Tags */}

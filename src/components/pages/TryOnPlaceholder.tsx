@@ -2072,6 +2072,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
           });
           setStep('garment');
         }}
+        profile={profile}
       />
     </div>
   );

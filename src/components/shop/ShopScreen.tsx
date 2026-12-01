@@ -547,6 +547,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         onClose={() => setSelectedProduct(null)}
         onTryItem={onSendToTryOn}
         onToast={showToast}
+        profile={profile}
       />
     </div>
   );

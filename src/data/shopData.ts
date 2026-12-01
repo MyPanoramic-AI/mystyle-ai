@@ -16,6 +16,9 @@ import {
 } from '../types/shop';
 import { UserProfile } from '../types';
 import { colourMatchesFamily } from './colourFamilies';
+import { pickPreferredProductSize, profileSizeMatchesProduct } from '../utils/productSizeMatch';
+
+export { pickPreferredProductSize } from '../utils/productSizeMatch';
 
 import heroEditorialImg from '../assets/images/hero_editorial_fashion_1791978397716.jpg';
 import dateNightImg from '../assets/images/fashion_date_night_1791978397788.jpg';
@@ -1939,25 +1942,7 @@ function shoeShapeHints(product: Product): { looksHighHeel: boolean; looksBlockH
 }
 
 function profileSizeMatches(product: Product, profile?: UserProfile): boolean | null {
-  if (!profile?.sizes) return null;
-  const sizes = profile.sizes;
-  if (product.category === 'Shoes') {
-    if (!sizes.shoeSize || sizes.shoeSize === 'Not sure') return null;
-    return product.sizes.includes(sizes.shoeSize);
-  }
-  if (product.category === 'Tops & Blouses' || product.category === 'Jackets & Blazers' || product.category === 'Activewear') {
-    if (!sizes.topsSize || sizes.topsSize === 'Not sure') return null;
-    return product.sizes.some((size) => size === sizes.topsSize || sizes.topsSize.includes(size) || size.includes(sizes.topsSize.split(' ')[0] || ''));
-  }
-  if (product.category === 'Jeans & Trousers') {
-    if (!sizes.bottomsSize || sizes.bottomsSize === 'Not sure') return null;
-    return product.sizes.some((size) => size === sizes.bottomsSize || sizes.bottomsSize.includes(size));
-  }
-  if (product.category === 'Dresses') {
-    if (!sizes.dressSize || sizes.dressSize === 'Not sure') return null;
-    return product.sizes.some((size) => size === sizes.dressSize || sizes.dressSize.includes(size) || size.includes(sizes.dressSize));
-  }
-  return null;
+  return profileSizeMatchesProduct(product, profile);
 }
 
 /** True when a product clearly conflicts with saved preferences (hide from fitting room). */
