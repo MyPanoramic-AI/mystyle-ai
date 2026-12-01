@@ -68,6 +68,10 @@ import { lockBodyScroll, unlockBodyScroll } from '../../utils/bodyScrollLock';
 import {
   AVATAR_HAIRSTYLE_PICK_COUNT,
 } from '../../data/avatarHairstyles';
+import {
+  AVATAR_MAKEUP_PICK_COUNT,
+  AVATAR_MAKEUP_PRESETS,
+} from '../../data/avatarMakeups';
 import { mediaDisplayUrl } from '../../services/profilePhotosClient';
 import type { HairstylePreviewCache } from '../../services/accountApi';
 
@@ -138,6 +142,9 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const [selectedAvatarHairstyles, setSelectedAvatarHairstyles] = useState<string[]>(
     () => (photos.styleAvatarHairstyles ?? []).slice(0, AVATAR_HAIRSTYLE_PICK_COUNT),
   );
+  const [selectedAvatarMakeups, setSelectedAvatarMakeups] = useState<string[]>(
+    () => (photos.styleAvatarMakeups ?? []).slice(0, AVATAR_MAKEUP_PICK_COUNT),
+  );
   const [hairstylePreviewCache, setHairstylePreviewCache] = useState<HairstylePreviewCache | null>(null);
   const [hairstylePreviewBusy, setHairstylePreviewBusy] = useState(false);
   const [accountCreditBalance, setAccountCreditBalance] = useState<number | null>(null);
@@ -148,6 +155,12 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     if (!saved.length) return;
     setSelectedAvatarHairstyles((previous) => (previous.length === AVATAR_HAIRSTYLE_PICK_COUNT ? previous : saved.slice(0, AVATAR_HAIRSTYLE_PICK_COUNT)));
   }, [photos.styleAvatarHairstyles]);
+
+  useEffect(() => {
+    const saved = photos.styleAvatarMakeups ?? [];
+    if (!saved.length) return;
+    setSelectedAvatarMakeups((previous) => (previous.length === AVATAR_MAKEUP_PICK_COUNT ? previous : saved.slice(0, AVATAR_MAKEUP_PICK_COUNT)));
+  }, [photos.styleAvatarMakeups]);
 
   useEffect(() => {
     if (!usesAccount) {
@@ -232,6 +245,15 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     setAvatarMessage(null);
   };
 
+  const toggleAvatarMakeup = (label: string) => {
+    setSelectedAvatarMakeups((previous) => {
+      if (previous.includes(label)) return previous.filter((item) => item !== label);
+      if (previous.length >= AVATAR_MAKEUP_PICK_COUNT) return previous;
+      return [...previous, label];
+    });
+    setAvatarMessage(null);
+  };
+
   const handleGenerateHairstylePreviews = async (force = false) => {
     if (!usesAccount) {
       setAvatarMessage('Sign in to preview hairstyles on your face.');
@@ -282,19 +304,25 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       setAvatarMessage(`Choose exactly ${AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles — the first one styles your avatar.`);
       return;
     }
+    if (selectedAvatarMakeups.length !== AVATAR_MAKEUP_PICK_COUNT) {
+      setAvatarMessage(`Choose exactly ${AVATAR_MAKEUP_PICK_COUNT} makeup looks — the first one styles your avatar.`);
+      return;
+    }
     setAvatarBusy(true);
     setAvatarMessage(null);
     try {
-      const result = await accountApi.bakeStyleAvatar(selectedAvatarHairstyles);
+      const result = await accountApi.bakeStyleAvatar(selectedAvatarHairstyles, selectedAvatarMakeups);
       onUpdatePhotos(photosFromSlots({
         ...result.photos,
         styleAvatarHairstyles: result.hairstyles ?? result.photos.styleAvatarHairstyles,
+        styleAvatarMakeups: result.makeups ?? result.photos.styleAvatarMakeups,
       }));
       setSelectedAvatarHairstyles(result.hairstyles ?? selectedAvatarHairstyles);
+      setSelectedAvatarMakeups(result.makeups ?? selectedAvatarMakeups);
       setAvatarMessage(
         hasStyleAvatar
-          ? 'Your styling avatar was refreshed with your four saved hairstyles.'
-          : 'Your styling avatar is ready with your four saved hairstyles.',
+          ? 'Your styling avatar was refreshed with your four hairstyles and four makeup looks.'
+          : 'Your styling avatar is ready with your four hairstyles and four makeup looks.',
       );
     } catch (error) {
       if (error instanceof AccountApiError && error.status === 401) {
@@ -1156,6 +1184,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                     avatarBusy
                     || !usesAccount
                     || selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT
+                    || selectedAvatarMakeups.length !== AVATAR_MAKEUP_PICK_COUNT
                   }
                   onClick={() => { void handleBakeStyleAvatar(); }}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#242326] text-white hover:bg-[#3a383c] disabled:opacity-60 cursor-pointer"
@@ -1264,6 +1293,55 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                     </p>
                   </div>
                 )}
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[11px] font-semibold text-[#242326]">
+                    Choose {AVATAR_MAKEUP_PICK_COUNT} makeup looks
+                  </p>
+                  <p className="text-[10px] text-[#5C585E]">
+                    {selectedAvatarMakeups.length}/{AVATAR_MAKEUP_PICK_COUNT} selected
+                    {selectedAvatarMakeups[0] ? ` · Avatar wears “${selectedAvatarMakeups[0]}”` : ''}
+                  </p>
+                </div>
+                <p className="text-[11px] text-[#5C585E] leading-relaxed">
+                  Pick exactly four makeup looks for outfit images. The first selection styles this avatar; the stylist rotates among all four — the same rule as your hairstyles.
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {AVATAR_MAKEUP_PRESETS.map((label) => {
+                    const selected = selectedAvatarMakeups.includes(label);
+                    const order = selected ? selectedAvatarMakeups.indexOf(label) + 1 : 0;
+                    const atLimit = !selected && selectedAvatarMakeups.length >= AVATAR_MAKEUP_PICK_COUNT;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        disabled={avatarBusy || atLimit}
+                        onClick={() => toggleAvatarMakeup(label)}
+                        aria-pressed={selected}
+                        className={[
+                          'relative text-left rounded-2xl border-2 px-3 py-3 transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-[4.5rem]',
+                          selected
+                            ? 'border-[#9C6A61] bg-[#9C6A61]/10 shadow-sm ring-2 ring-[#9C6A61]/20'
+                            : 'border-[#242326]/10 bg-white hover:border-[#9C6A61]/45',
+                        ].join(' ')}
+                      >
+                        {selected ? (
+                          <span className="absolute top-2 left-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#9C6A61] text-white text-[10px] font-bold">
+                            {order}
+                          </span>
+                        ) : null}
+                        <p className={`text-[11px] font-semibold text-[#242326] leading-snug ${selected ? 'pl-6' : ''}`}>
+                          {label}
+                        </p>
+                        <p className="text-[10px] text-[#5C585E] mt-1">
+                          {selected ? `Selected · ${order}` : 'Tap to select'}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {!canBakeAvatar && (

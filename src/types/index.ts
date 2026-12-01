@@ -228,6 +228,8 @@ export interface TemporaryPhotos {
   styleAvatarMediaId?: string;
   /** Exactly 4 hairstyles saved with the styling avatar. */
   styleAvatarHairstyles?: string[];
+  /** Exactly 4 makeup looks saved with the styling avatar. */
+  styleAvatarMakeups?: string[];
 }
 
 export interface StyleCategoryItem {

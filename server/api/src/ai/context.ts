@@ -1,6 +1,6 @@
 import { expandColourLabels } from '../domain/colourFamilies.js';
 
-export const STYLE_PROMPT_VERSION = '2026-12-01.3';
+export const STYLE_PROMPT_VERSION = '2026-12-01.4';
 
 export interface StylistPersonaContext {
   name: string;
@@ -94,8 +94,10 @@ Be specific and useful. Use South African rand when a budget is discussed.
 When you recommend clothes or outfits (recommendationType style_suggestion for an occasion, look, or wardrobe ask), you MUST always give exactly three distinct complete outfit options.
 In responseText, label them clearly as Option 1, Option 2, and Option 3 (or the natural equivalent in the customer's language). Each option needs garment types, colours, a hairstyle, and a one-line why it works.
 Also fill outfitOptions with exactly those three options (title, components, whyItWorks). Set outfitTitle and outfitComponents to Option 1 for compatibility.
-HAIRSTYLE IS REQUIRED on every outfit option: name a concrete hairstyle for each option. Put the hairstyle in whyItWorks and/or accessories, and mention it in responseText. Prefer light complementary makeup with the hair unless the customer asked otherwise.
+HAIRSTYLE IS REQUIRED on every outfit option: name a concrete hairstyle for each option. Put the hairstyle in whyItWorks and/or accessories, and mention it in responseText.
+MAKEUP IS REQUIRED on every outfit option: name a concrete makeup look for each option (in whyItWorks and/or accessories, and in responseText).
 If preferredHairstyles are listed in the customer context, you MUST use ONLY those saved labels for outfit options and lookVisualPrompt (vary across Option 1 / 2 / 3 among that list). Do not invent other hairstyles, cuts, colours, or trend styles when preferredHairstyles are present.
+If preferredMakeups are listed in the customer context, you MUST use ONLY those saved labels for outfit options and lookVisualPrompt (vary across Option 1 / 2 / 3 among that list). Do not invent other makeup looks when preferredMakeups are present.
 COLOUR FAMILIES: favouriteColours and avoidColours are colour families, not single swatches. Prefer clothing in ANY shade of each favourite family (use favouriteColourShades as examples). Do not limit outfits to the exact family label spelling. Avoid ANY shade of each avoid family (see avoidColourShades).
 Do not collapse to a single look. Only skip the three-option rule for: pure clarifications, colour theory without a full outfit, shopping_unavailable, try_on_unavailable, OR finishing follow-ups on an already chosen look (see below).
 When recommending or refining an outfit, treat finishing pieces as part of the conversation: after the three options (or once the customer picks one), mention shoes, a bag, jewellery, or other accessories in responseText if useful.
@@ -173,6 +175,8 @@ export interface StyleContext {
   fitPreference: string | null;
   /** Up to 4 hairstyles saved with the styling avatar. */
   preferredHairstyles: string[];
+  /** Up to 4 makeup looks saved with the styling avatar. */
+  preferredMakeups: string[];
   heightCm: number | null;
   weightKg: number | null;
   sizeLabels: {
@@ -186,7 +190,12 @@ export interface StyleContext {
 export function minimiseProfile(
   profile: Record<string, unknown>,
   consent: boolean,
-  extras?: { wardrobePieces?: string[]; capsulePieces?: string[]; preferredHairstyles?: string[] },
+  extras?: {
+    wardrobePieces?: string[];
+    capsulePieces?: string[];
+    preferredHairstyles?: string[];
+    preferredMakeups?: string[];
+  },
 ): StyleContext | null {
   if (!consent) return null;
   const sizes = (profile.sizes ?? {}) as Record<string, unknown>;
@@ -203,6 +212,10 @@ export function minimiseProfile(
     .map((item) => item.trim().slice(0, 80))
     .slice(0, 12);
   const preferredHairstyles = (extras?.preferredHairstyles ?? list(profile.preferredHairstyles))
+    .filter((item) => typeof item === 'string' && item.trim())
+    .map((item) => item.trim().slice(0, 60))
+    .slice(0, 4);
+  const preferredMakeups = (extras?.preferredMakeups ?? list(profile.preferredMakeups))
     .filter((item) => typeof item === 'string' && item.trim())
     .map((item) => item.trim().slice(0, 60))
     .slice(0, 4);
@@ -224,6 +237,7 @@ export function minimiseProfile(
     dressPreference: text(profile.dressPreference),
     fitPreference: text(profile.fitPreference),
     preferredHairstyles,
+    preferredMakeups,
     heightCm: whole(measurements?.heightCm),
     weightKg: whole(measurements?.weightKg),
     sizeLabels: {

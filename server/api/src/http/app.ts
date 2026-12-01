@@ -992,6 +992,7 @@ export function createApp(deps: AppDeps): express.Express {
       fetchImpl: deps.aiFetch,
       now: deps.now,
       hairstyles: body.hairstyles,
+      makeups: body.makeups,
     });
     res.status(201).json(result);
   }));

@@ -15,12 +15,14 @@ import { wardrobeLabelsFor } from './wardrobeContext.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
+import { readAvatarMakeups } from '../domain/avatarMakeups.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import type { ProviderImagePart } from './mockProvider.js';
 import {
   buildLookVisualPrompt,
   composeLookReferences,
   ensureHairstyleInLookPrompt,
+  ensureMakeupInLookPrompt,
   generateLookImage,
   isAdditiveLookEdit,
   isHairOrMakeupEdit,
@@ -270,6 +272,7 @@ function emptyStyleContext(labels: {
   wardrobePieces: string[];
   capsulePieces: string[];
   preferredHairstyles?: string[];
+  preferredMakeups?: string[];
 }): StyleContext {
   return {
     consent: false,
@@ -287,6 +290,7 @@ function emptyStyleContext(labels: {
     dressPreference: null,
     fitPreference: null,
     preferredHairstyles: labels.preferredHairstyles ?? [],
+    preferredMakeups: labels.preferredMakeups ?? [],
     heightCm: null,
     weightKg: null,
     sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
@@ -296,11 +300,12 @@ function emptyStyleContext(labels: {
 function contextFor(db: Sql, userId: string): StyleContext | null {
   const labels = wardrobeLabelsFor(db, userId);
   const preferredHairstyles = readAvatarHairstyles(db, userId);
-  const extras = { ...labels, preferredHairstyles };
+  const preferredMakeups = readAvatarMakeups(db, userId);
+  const extras = { ...labels, preferredHairstyles, preferredMakeups };
   const consent = getPreferences(db, userId).aiPersonalisationConsent === true;
   if (consent) return minimiseProfile(getProfile(db, userId), true, extras);
-  // Wardrobe (owned), capsule checklist, and saved avatar hairstyles stay available even without marketing personalisation consent.
-  if (labels.wardrobePieces.length || labels.capsulePieces.length || preferredHairstyles.length) {
+  // Wardrobe (owned), capsule checklist, and saved avatar hair/makeup stay available even without marketing personalisation consent.
+  if (labels.wardrobePieces.length || labels.capsulePieces.length || preferredHairstyles.length || preferredMakeups.length) {
     return emptyStyleContext(extras);
   }
   return null;
@@ -500,11 +505,15 @@ async function maybeAttachLookImage(
           ? `Full-body look of the customer wearing: ${lockedOutfit}. Keep their face and body from the reference photos.`
           : null));
     const preferredHairstyles = readAvatarHairstyles(runtime.db, userId);
+    const preferredMakeups = readAvatarMakeups(runtime.db, userId);
     const modelPrompt = rawModelPrompt
-      ? ensureHairstyleInLookPrompt(
-        rawModelPrompt,
-        reply.occasion ?? lockedOutfit,
-        preferredHairstyles,
+      ? ensureMakeupInLookPrompt(
+        ensureHairstyleInLookPrompt(
+          rawModelPrompt,
+          reply.occasion ?? lockedOutfit,
+          preferredHairstyles,
+        ),
+        preferredMakeups,
       )
       : null;
     const prompt = buildLookVisualPrompt({
@@ -515,6 +524,7 @@ async function maybeAttachLookImage(
       hasCustomerPhoto,
       outfitContext: lockedOutfit,
       preferredHairstyles,
+      preferredMakeups,
     });
     // Never invent a stranger when the customer uploaded photos. For additive edits without
     // customer photos, also avoid text-only fallback that can become a product shot.

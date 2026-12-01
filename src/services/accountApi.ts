@@ -133,7 +133,7 @@ export interface AccountApi {
   profilePhotos(): Promise<ProfilePhotosResponse>;
   uploadProfilePhotoSlot(slot: ProfilePhotoSlot, imageBase64: string): Promise<ProfilePhotoUploadResult>;
   deleteProfilePhotoSlot(slot: ProfilePhotoSlot): Promise<{ slot: ProfilePhotoSlot; removedMediaId: string | null }>;
-  bakeStyleAvatar(hairstyles: string[]): Promise<StyleAvatarBakeResult>;
+  bakeStyleAvatar(hairstyles: string[], makeups: string[]): Promise<StyleAvatarBakeResult>;
   getHairstylePreviews(): Promise<HairstylePreviewsResponse>;
   generateHairstylePreviews(force?: boolean): Promise<HairstylePreviewsResponse>;
   savedProducts(): Promise<{ products: SavedProductRecord[] }>;
@@ -368,6 +368,7 @@ export interface ProfilePhotoSlots {
   fullBodyAdditionalMediaId: string | null;
   styleAvatarMediaId: string | null;
   styleAvatarHairstyles?: string[];
+  styleAvatarMakeups?: string[];
 }
 
 export interface StyleAvatarBakeResult {
@@ -377,6 +378,7 @@ export interface StyleAvatarBakeResult {
   previousMediaId: string | null;
   photos: ProfilePhotoSlots;
   hairstyles: string[];
+  makeups: string[];
 }
 
 export interface HairstylePreviewItem {
@@ -879,9 +881,9 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
     profilePhotos: () => request('/api/profile/photos'),
     uploadProfilePhotoSlot: (slot, imageBase64) => request(`/api/profile/photos/${slot}`, { method: 'PUT', body: { imageBase64 }, csrf: true }),
     deleteProfilePhotoSlot: (slot) => request(`/api/profile/photos/${slot}`, { method: 'DELETE', csrf: true }),
-    bakeStyleAvatar: (hairstyles) => request('/api/profile/style-avatar', {
+    bakeStyleAvatar: (hairstyles, makeups) => request('/api/profile/style-avatar', {
       method: 'POST',
-      body: { hairstyles },
+      body: { hairstyles, makeups },
       csrf: true,
     }),
     getHairstylePreviews: () => request('/api/profile/hairstyle-previews'),

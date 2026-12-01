@@ -9,6 +9,9 @@ export function photosFromSlots(slots: ProfilePhotoSlots): TemporaryPhotos {
   const hairstyles = Array.isArray(slots.styleAvatarHairstyles)
     ? slots.styleAvatarHairstyles.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
     : [];
+  const makeups = Array.isArray(slots.styleAvatarMakeups)
+    ? slots.styleAvatarMakeups.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    : [];
   return {
     portraitMediaId: slots.portraitMediaId ?? undefined,
     fullBodyFrontMediaId: slots.fullBodyFrontMediaId ?? undefined,
@@ -16,6 +19,7 @@ export function photosFromSlots(slots: ProfilePhotoSlots): TemporaryPhotos {
     fullBodyAdditionalMediaId: slots.fullBodyAdditionalMediaId ?? undefined,
     styleAvatarMediaId: slots.styleAvatarMediaId ?? undefined,
     styleAvatarHairstyles: hairstyles.length ? hairstyles : undefined,
+    styleAvatarMakeups: makeups.length ? makeups : undefined,
     profilePhotoUrl: slots.portraitMediaId ? mediaDisplayUrl(slots.portraitMediaId) : undefined,
     fullBodyFrontUrl: slots.fullBodyFrontMediaId ? mediaDisplayUrl(slots.fullBodyFrontMediaId) : undefined,
     fullBodyBackUrl: slots.fullBodyBackMediaId ? mediaDisplayUrl(slots.fullBodyBackMediaId) : undefined,

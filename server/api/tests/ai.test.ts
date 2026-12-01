@@ -52,6 +52,7 @@ test('the mock provider styles from connected wardrobe and capsule pieces', asyn
       dressPreference: null,
       fitPreference: null,
       preferredHairstyles: [],
+      preferredMakeups: [],
       heightCm: null,
       weightKg: null,
       sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
@@ -90,6 +91,7 @@ test('the mock provider mixes wardrobe, unowned capsule, and shop pieces by defa
       dressPreference: null,
       fitPreference: null,
       preferredHairstyles: [],
+      preferredMakeups: [],
       heightCm: null,
       weightKg: null,
       sizeLabels: { tops: null, bottoms: null, dress: null, shoe: null },
@@ -182,14 +184,22 @@ test('profile context keeps consent off and drops identifying fields', () => {
   assert.deepEqual(context?.favouriteColours, ['chartreuse']);
   assert.ok(context?.favouriteColourShades.includes('chartreuse'));
   assert.deepEqual(context?.preferredHairstyles, []);
+  assert.deepEqual(context?.preferredMakeups, []);
   const withHair = minimiseProfile(profile, true, {
     preferredHairstyles: ['Soft polished waves', 'Sleek low bun', 'Loose beach curls', 'Soft blowout'],
+    preferredMakeups: ['Soft everyday natural', 'Classic red lip', 'Soft glam evening', 'Fresh dewy glow'],
   });
   assert.deepEqual(withHair?.preferredHairstyles, [
     'Soft polished waves',
     'Sleek low bun',
     'Loose beach curls',
     'Soft blowout',
+  ]);
+  assert.deepEqual(withHair?.preferredMakeups, [
+    'Soft everyday natural',
+    'Classic red lip',
+    'Soft glam evening',
+    'Fresh dewy glow',
   ]);
   const withBlue = minimiseProfile({ ...profile, favouriteColours: ['Blue'] }, true);
   assert.ok(withBlue?.favouriteColourShades.includes('navy'));

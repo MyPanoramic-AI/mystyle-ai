@@ -17,6 +17,7 @@ function slots(partial: Partial<ProfilePhotoSlotIds>): ProfilePhotoSlotIds {
     fullBodyAdditionalMediaId: null,
     styleAvatarMediaId: null,
     styleAvatarHairstyles: [],
+    styleAvatarMakeups: [],
     ...partial,
   };
 }
@@ -78,18 +79,23 @@ test('buildStyleAvatarPrompt locks identity from portrait and body from front', 
   assert.doesNotMatch(prompt, /editorial styling photo/i);
 });
 
-test('buildStyleAvatarPrompt applies the primary saved hairstyle and photo hair traits', () => {
-  const prompt = buildStyleAvatarPrompt('Soft polished waves', normalizeHairTraits({
-    colour: 'dark brown',
-    length: 'medium',
-    lengthLabel: 'shoulder length',
-    texture: 'wavy',
-  }));
+test('buildStyleAvatarPrompt applies the primary saved hairstyle, makeup, and photo hair traits', () => {
+  const prompt = buildStyleAvatarPrompt(
+    'Soft polished waves',
+    normalizeHairTraits({
+      colour: 'dark brown',
+      length: 'medium',
+      lengthLabel: 'shoulder length',
+      texture: 'wavy',
+    }),
+    'Soft glam evening',
+  );
   assert.match(prompt, /HAIR STYLE/i);
   assert.match(prompt, /Soft polished waves/);
   assert.match(prompt, /dark brown/);
   assert.match(prompt, /shoulder length/);
   assert.match(prompt, /no extensions/i);
+  assert.match(prompt, /Soft glam evening/);
   assert.doesNotMatch(prompt, /HAIR FINISH/i);
 });
 

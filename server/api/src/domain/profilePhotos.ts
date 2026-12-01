@@ -3,6 +3,7 @@ import type { Sql } from '../db.js';
 import { hasGrantedConsent } from '../privacy/consent.js';
 import { assertPurpose, deleteOwnedMedia, saveMedia } from '../media/store.js';
 import { readAvatarHairstyles } from './avatarHairstyles.js';
+import { readAvatarMakeups } from './avatarMakeups.js';
 import { clearHairstylePreviewCache } from './hairstylePreviews.js';
 
 export const PHOTO_SLOTS = ['portrait', 'full_body_front', 'full_body_back', 'full_body_additional'] as const;
@@ -40,6 +41,7 @@ export type ProfilePhotoSlotIds = {
   fullBodyAdditionalMediaId: string | null;
   styleAvatarMediaId: string | null;
   styleAvatarHairstyles: string[];
+  styleAvatarMakeups: string[];
 };
 
 export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlotIds {
@@ -64,6 +66,7 @@ export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlot
     fullBodyAdditionalMediaId: row.fullBodyAdditionalMediaId ?? null,
     styleAvatarMediaId: row.styleAvatarMediaId ?? null,
     styleAvatarHairstyles: readAvatarHairstyles(db, userId),
+    styleAvatarMakeups: readAvatarMakeups(db, userId),
   };
 }
 

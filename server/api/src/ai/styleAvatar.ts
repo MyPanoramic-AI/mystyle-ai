@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
 import { assertExactlyFourHairstyles, saveAvatarHairstyles } from '../domain/avatarHairstyles.js';
+import { assertExactlyFourMakeups, saveAvatarMakeups } from '../domain/avatarMakeups.js';
 import { readHairstylePreviewCache, type HairTraits } from '../domain/hairstylePreviews.js';
 import {
   identityMediaIdsForLooks,
@@ -25,7 +26,6 @@ const STYLE_AVATAR_PROMPT_BASE = [
   'IDENTITY LOCK (critical): preserve their exact face, bone structure, age, ethnicity, skin tone, eye shape and colour, brow shape, nose, lips, jaw, cheekbones, freckles, moles, scars, facial asymmetry, hairline, and every distinguishing feature.',
   'Do NOT beautify, slim, smooth, reshape, rejuvenate, or “improve” the face or body into a different person. Do not invent a fashion model, stock model, celebrity, or different ethnicity. Likeness must stay unmistakable — a friend who knows them should recognise them instantly.',
   'BODY LOCK: keep the same body shape, height proportions, shoulder/waist/hip relationship, and posture cues from the full-body front reference.',
-  'MAKEUP: match the portrait closely. If feminine-presenting and makeup is present, keep it at the same light natural level — never escalate to glam, contour, false lashes, filters, or anything that changes facial shape or age. If masculine-presenting: clean groomed skin only, no makeup look. Never change bone structure via makeup.',
   'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
   'Plain soft light-grey studio backdrop, even soft lighting, head-to-toe framing, arms relaxed at sides, facing camera.',
   'No jewellery, no logos, no retailer watermarks, no text overlays, no fashion editorial styling, no outfit recommendation.',
@@ -65,15 +65,20 @@ export function styleAvatarImageQuality(
 export function buildStyleAvatarPrompt(
   primaryHairstyle?: string | null,
   hairTraits?: HairTraits | null,
+  primaryMakeup?: string | null,
 ): string {
   const hair = primaryHairstyle?.trim();
+  const makeup = primaryMakeup?.trim();
   const traitsLine = hairTraits
     ? `HAIR TRAITS FROM THEIR PHOTOS (mandatory): colour “${hairTraits.colour}”, length “${hairTraits.lengthLabel}” (${hairTraits.length}), texture “${hairTraits.texture}”. Keep that exact colour and approximate length — no dye change, no extensions that add length, no dramatic cut that removes most of their length.`
     : 'HAIR TRAITS: keep the exact hair colour, hairline, and approximate length visible in the reference photographs.';
   const hairLine = hair
     ? `${traitsLine} HAIR STYLE: restyle only into “${hair}”, adapted to their real length and texture so it looks natural on them — still unmistakably the same person.`
     : `${traitsLine} HAIR FINISH: keep the same hairstyle, length, colour, and part as the references. Only neaten and finish it so it looks healthy and well-groomed (tidy flyaways, soft natural shine, clean silhouette). Do not invent a new cut, colour, volume, or trend hairstyle.`;
-  return `${STYLE_AVATAR_PROMPT_BASE} ${hairLine}`;
+  const makeupLine = makeup
+    ? `MAKEUP: apply “${makeup}” only — keep their exact face structure, skin tone, and age. Never reshape the face, never escalate beyond this look, never invent a different makeup style.`
+    : 'MAKEUP: match the portrait closely. If feminine-presenting and makeup is present, keep it at the same light natural level — never escalate to glam, contour, false lashes, filters, or anything that changes facial shape or age. If masculine-presenting: clean groomed skin only, no makeup look. Never change bone structure via makeup.';
+  return `${STYLE_AVATAR_PROMPT_BASE} ${hairLine} ${makeupLine}`;
 }
 
 export { identityMediaIdsForLooks };
@@ -143,6 +148,7 @@ export async function bakeStyleAvatar(options: {
   fetchImpl?: typeof fetch;
   now: () => number;
   hairstyles: unknown;
+  makeups: unknown;
 }): Promise<{
   mediaId: string;
   contentType: string;
@@ -150,11 +156,14 @@ export async function bakeStyleAvatar(options: {
   previousMediaId: string | null;
   photos: ProfilePhotoSlotIds;
   hairstyles: string[];
+  makeups: string[];
 }> {
   const { db, userId, config, mediaDir, mediaMaxBytes, retentionMs } = options;
   const now = options.now();
   const hairstyles = assertExactlyFourHairstyles(options.hairstyles);
+  const makeups = assertExactlyFourMakeups(options.makeups);
   const primaryHairstyle = hairstyles[0]!;
+  const primaryMakeup = makeups[0]!;
 
   if (!config.lookImageAllowLive || config.provider !== 'openai' || !config.apiKey) {
     throw new ApiError('look_image_disabled', 'Style avatar generation is not enabled on this server.', 503);
@@ -191,7 +200,7 @@ export async function bakeStyleAvatar(options: {
   try {
     const image = await generateLookImage({
       config,
-      prompt: buildStyleAvatarPrompt(primaryHairstyle, hairTraits),
+      prompt: buildStyleAvatarPrompt(primaryHairstyle, hairTraits, primaryMakeup),
       referenceImages: references,
       fetchImpl: options.fetchImpl,
       allowTextFallback: false,
@@ -213,6 +222,7 @@ export async function bakeStyleAvatar(options: {
       `UPDATE customer_profiles SET style_avatar_media_id = ?, updated_at = ? WHERE user_id = ?`,
     ).run(saved.id, stamp(now), userId);
     saveAvatarHairstyles(db, userId, hairstyles, now);
+    saveAvatarMakeups(db, userId, makeups, now);
 
     if (previousMediaId && previousMediaId !== saved.id) {
       try {
@@ -243,6 +253,7 @@ export async function bakeStyleAvatar(options: {
       previousMediaId,
       photos: readProfilePhotoSlots(db, userId),
       hairstyles,
+      makeups,
     };
   } catch (error) {
     const code = error instanceof ApiError

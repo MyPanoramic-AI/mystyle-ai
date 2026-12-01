@@ -132,18 +132,22 @@ test('ensureHairstyleInLookPrompt keeps a brief that already names a saved style
   assert.match(kept, /Sleek low bun/);
 });
 
-test('buildLookVisualPrompt locks to saved hairstyles only', () => {
+test('buildLookVisualPrompt locks to saved hairstyles and makeups only', () => {
   const prompt = buildLookVisualPrompt({
     userText: 'Show me this look',
     modelPrompt: 'Navy blazer, white tee, indigo jeans',
     hasReferencePhoto: true,
     hasCustomerPhoto: true,
     preferredHairstyles: ['Sleek low bun', 'Soft blowout', 'Neat natural texture', 'Soft polished waves'],
+    preferredMakeups: ['Soft everyday natural', 'Classic red lip', 'Soft glam evening', 'Fresh dewy glow'],
   });
   assert.match(prompt, /HAIRSTYLE LOCK/i);
   assert.match(prompt, /Sleek low bun/);
   assert.match(prompt, /Soft blowout/);
   assert.match(prompt, /ONLY one of these saved customer hairstyles/i);
+  assert.match(prompt, /MAKEUP LOCK/i);
+  assert.match(prompt, /Classic red lip/);
+  assert.match(prompt, /ONLY one of these saved customer makeup looks/i);
 });
 
 test('buildLookVisualPrompt keeps identity when a reference photo is present', () => {

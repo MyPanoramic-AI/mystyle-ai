@@ -131,6 +131,41 @@ export function savedHairstyleLockRule(preferredHairstyles?: string[] | null): s
   ].join(' ');
 }
 
+export function normalizePreferredMakeups(preferredMakeups?: string[] | null): string[] {
+  return normalizePreferredHairstyles(preferredMakeups);
+}
+
+export function briefNamesPreferredMakeup(prompt: string, preferredMakeups: string[]): boolean {
+  return briefNamesPreferredHairstyle(prompt, preferredMakeups);
+}
+
+function pickPreferredMakeup(preferredMakeups: string[]): string {
+  return preferredMakeups[Math.floor(Math.random() * preferredMakeups.length)]!;
+}
+
+/** Hard rule injected into look image prompts when the customer saved avatar makeups. */
+export function savedMakeupLockRule(preferredMakeups?: string[] | null): string {
+  const saved = normalizePreferredMakeups(preferredMakeups);
+  if (!saved.length) return '';
+  return [
+    `MAKEUP LOCK (mandatory): use ONLY one of these saved customer makeup looks — ${saved.join('; ')}.`,
+    'Do not invent any other makeup style. Never reshape the face with contour or filters.',
+  ].join(' ');
+}
+
+/** Every look brief must name a makeup look when the customer saved preferences. */
+export function ensureMakeupInLookPrompt(
+  prompt: string,
+  preferredMakeups?: string[] | null,
+): string {
+  const trimmed = prompt.trim();
+  const saved = normalizePreferredMakeups(preferredMakeups);
+  if (!saved.length) return trimmed;
+  if (briefNamesPreferredMakeup(trimmed, saved)) return trimmed;
+  const pick = pickPreferredMakeup(saved);
+  return `${trimmed} CRITICAL MAKEUP OVERRIDE: ignore any other makeup description above. Use exactly “${pick}” from the customer's saved makeup looks only (${saved.join('; ')}).`.slice(0, 900);
+}
+
 /** Every look brief must name a hairstyle so images never ship with unfinished hair. */
 export function ensureHairstyleInLookPrompt(
   prompt: string,
@@ -164,16 +199,21 @@ export function normalizeLookBrief(input: {
   outfitContext?: string | null;
   additive: boolean;
   preferredHairstyles?: string[] | null;
+  preferredMakeups?: string[] | null;
 }): string {
   const raw = (input.modelPrompt || input.userText).trim().slice(0, 700);
   const context = (input.outfitContext || '').trim().slice(0, 400);
   const preferred = normalizePreferredHairstyles(input.preferredHairstyles);
+  const preferredMakeups = normalizePreferredMakeups(input.preferredMakeups);
   const hairMakeup = isHairOrMakeupEdit(`${input.userText} ${input.modelPrompt ?? ''}`);
   if (!input.additive) {
     const dressed = context
       ? `${raw} Dress them in this complete outfit (never avatar base clothes): ${context}`
       : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
-    return ensureHairstyleInLookPrompt(dressed, context, preferred);
+    return ensureMakeupInLookPrompt(
+      ensureHairstyleInLookPrompt(dressed, context, preferred),
+      preferredMakeups,
+    );
   }
   if (hairMakeup) {
     const parts = [
@@ -183,7 +223,10 @@ export function normalizeLookBrief(input: {
       'Hair must sit naturally on the head; makeup on the face only. Keep pose and framing.',
     ];
     if (context) parts.push(`Outfit that must stay identical: ${context}`);
-    return ensureHairstyleInLookPrompt(parts.join(' '), context, preferred).slice(0, 900);
+    return ensureMakeupInLookPrompt(
+      ensureHairstyleInLookPrompt(parts.join(' '), context, preferred),
+      preferredMakeups,
+    ).slice(0, 900);
   }
   const parts = [
     'Show the SAME full-body outfitted person as before in a REAL styled outfit (never avatar base clothes).',
@@ -193,7 +236,10 @@ export function normalizeLookBrief(input: {
     'Example of correct result for shoes: the person still wears the same styled outfit, now with the requested shoes clearly on their feet — not a photo of shoes alone, and not avatar loungewear.',
   ];
   if (context) parts.push(`Outfit that must remain visible: ${context}`);
-  return ensureHairstyleInLookPrompt(parts.join(' '), context, preferred);
+  return ensureMakeupInLookPrompt(
+    ensureHairstyleInLookPrompt(parts.join(' '), context, preferred),
+    preferredMakeups,
+  );
 }
 
 const CUSTOMER_IDENTITY_RULES = [
@@ -253,9 +299,13 @@ export function buildLookVisualPrompt(input: {
   outfitContext?: string | null;
   /** Exactly the customer's saved avatar hairstyles — images must not invent others. */
   preferredHairstyles?: string[] | null;
+  /** Exactly the customer's saved avatar makeups — images must not invent others. */
+  preferredMakeups?: string[] | null;
 }): string {
   const preferred = normalizePreferredHairstyles(input.preferredHairstyles);
+  const preferredMakeups = normalizePreferredMakeups(input.preferredMakeups);
   const hairLock = savedHairstyleLockRule(preferred);
+  const makeupLock = savedMakeupLockRule(preferredMakeups);
   const combined = `${input.userText} ${input.modelPrompt ?? ''} ${input.outfitContext ?? ''}`;
   const additive = isAdditiveLookEdit(combined) || Boolean(input.hasPriorLook && isAdditiveLookEdit(`${input.userText} ${input.modelPrompt ?? ''}`));
   const brief = normalizeLookBrief({
@@ -264,6 +314,7 @@ export function buildLookVisualPrompt(input: {
     outfitContext: input.outfitContext,
     additive: additive || Boolean(input.hasPriorLook),
     preferredHairstyles: preferred,
+    preferredMakeups,
   });
   const hairMakeup = isHairOrMakeupEdit(combined);
   const additiveHint = hairMakeup
@@ -279,6 +330,7 @@ export function buildLookVisualPrompt(input: {
       'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
       identity,
       hairLock,
+      makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
       'Apply the requested addition or change from the styling request while keeping a complete styled outfit.',
       'The subject of the photo must remain the dressed customer, never the added accessory alone and never avatar loungewear.',
@@ -295,6 +347,7 @@ export function buildLookVisualPrompt(input: {
       'Edit the previous fashion look visualization image provided as the reference.',
       'Preserve the same person, pose, and framing. Preserve styled garments unless the brief changes them.',
       hairLock,
+      makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
       'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never avatar base clothes or accessory-only shots.',
       LOOK_COMPOSITION_RULES,
@@ -310,6 +363,7 @@ export function buildLookVisualPrompt(input: {
       "Create a polished fashion look visualization of this customer.",
       identity,
       hairLock,
+      makeupLock,
       NEVER_AVATAR_OUTFIT_RULES,
       'Dress them in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
       'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
@@ -324,6 +378,7 @@ export function buildLookVisualPrompt(input: {
   return [
     'Create a photorealistic fashion look visualization for an adult customer in a complete styled outfit with a finished hairstyle.',
     hairLock,
+    makeupLock,
     NEVER_AVATAR_OUTFIT_RULES,
     LOOK_COMPOSITION_RULES,
     additiveHint,

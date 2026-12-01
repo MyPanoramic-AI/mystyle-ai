@@ -8,6 +8,7 @@ import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
 import { getProfile } from '../domain/profiles.js';
 import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
+import { readAvatarMakeups } from '../domain/avatarMakeups.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
@@ -17,6 +18,7 @@ import {
   buildLookVisualPrompt,
   composeLookReferences,
   ensureHairstyleInLookPrompt,
+  ensureMakeupInLookPrompt,
   generateLookImage,
   isAdditiveLookEdit,
   shouldAttachLookImage,
@@ -211,11 +213,15 @@ export async function createVoiceLookVisual(opts: {
   const persona = resolvePersonaFromProfile(getProfile(opts.db, opts.userId) as Record<string, unknown>);
   const additive = isAdditiveLookEdit(promptText) || hasPriorLook;
   const preferredHairstyles = readAvatarHairstyles(opts.db, opts.userId);
+  const preferredMakeups = readAvatarMakeups(opts.db, opts.userId);
   const voiceFraming = 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
-  const modelPrompt = ensureHairstyleInLookPrompt(
-    promptText,
-    priorLook?.outfitContext ?? null,
-    preferredHairstyles,
+  const modelPrompt = ensureMakeupInLookPrompt(
+    ensureHairstyleInLookPrompt(
+      promptText,
+      priorLook?.outfitContext ?? null,
+      preferredHairstyles,
+    ),
+    preferredMakeups,
   );
   const imagePrompt = buildLookVisualPrompt({
     userText: `${promptText}. ${voiceFraming}`,
@@ -225,6 +231,7 @@ export async function createVoiceLookVisual(opts: {
     hasCustomerPhoto,
     outfitContext: priorLook?.outfitContext ?? null,
     preferredHairstyles,
+    preferredMakeups,
   });
 
   try {
