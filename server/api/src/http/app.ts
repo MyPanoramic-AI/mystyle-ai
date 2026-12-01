@@ -32,7 +32,15 @@ import {
   respondFamilyLinkInvite,
 } from '../domain/familyLinks.js';
 import { createLook, createPlan, createWardrobeItem, deleteLook, deletePlan, deleteSavedProduct, deleteWardrobeItem, getLook, getPlan, getWardrobeItem, listLooks, listPlans, listSavedProducts, listWardrobe, saveProduct, updateLook, updatePlan, updateWardrobeItem } from '../domain/collections.js';
-import { CAPSULE_PALETTE, CAPSULE_RULES, ensureStarterWardrobeBasics, everydayCapsule } from '../domain/wardrobeBasics.js';
+import {
+  CAPSULE_PALETTE,
+  CAPSULE_RULES,
+  buildEverydayCapsule,
+  ensureStarterWardrobeBasics,
+  shopAudienceQueryToken,
+  type ClothingGenderId,
+} from '../domain/wardrobeBasics.js';
+import type { SilhouetteId } from '../domain/silhouette.js';
 import { createBeautyLook, deleteBeautyLook, getBeautyLook, getBeautyPreferences, linkBeautyOutfit, listBeautyLooks, saveBeautyPreferences, unlinkBeautyOutfit, updateBeautyLook } from '../domain/beauty.js';
 import { assertPurpose, cleanupExpiredMedia, deleteOwnedMedia, readOwnedMedia, saveMedia } from '../media/store.js';
 import { integrationBoundaries } from '../integrations.js';
@@ -664,11 +672,25 @@ export function createApp(deps: AppDeps): express.Express {
     } catch (error) {
       if (!(error instanceof ApiError && error.code === 'not_found')) throw error;
     }
-    const pieces = everydayCapsule({
-      tops: typeof sizes.tops === 'string' ? sizes.tops : null,
-      bottoms: typeof sizes.bottoms === 'string' ? sizes.bottoms : null,
-      dress: typeof sizes.dress === 'string' ? sizes.dress : null,
-      shoe: typeof sizes.shoe === 'string' ? sizes.shoe : null,
+    const clothingGender = typeof profile?.clothingGender === 'string'
+      ? profile.clothingGender as ClothingGenderId
+      : null;
+    const bodyShape = typeof profile?.bodyShape === 'string'
+      ? profile.bodyShape as SilhouetteId
+      : null;
+    const bodyShapeLabel = typeof profile?.bodyShapeLabel === 'string' ? profile.bodyShapeLabel : null;
+    const dressPreference = typeof profile?.dressPreference === 'string' ? profile.dressPreference : null;
+    const capsule = buildEverydayCapsule({
+      sizes: {
+        tops: typeof sizes.tops === 'string' ? sizes.tops : null,
+        bottoms: typeof sizes.bottoms === 'string' ? sizes.bottoms : null,
+        dress: typeof sizes.dress === 'string' ? sizes.dress : null,
+        shoe: typeof sizes.shoe === 'string' ? sizes.shoe : null,
+      },
+      clothingGender,
+      bodyShape,
+      bodyShapeLabel,
+      dressPreference,
     });
     const ownedByName = new Map(
       (listWardrobe(deps.db, user.userId) as { id?: string; name?: string }[])
@@ -676,10 +698,22 @@ export function createApp(deps: AppDeps): express.Express {
         .map((item) => [item.name as string, item.id as string]),
     );
     const retailers = favouriteRetailerIdsFromProfile(profile);
-    const hydrated = await hydrateCapsuleFromSelectedStores(shop, pieces, retailers, ownedByName);
+    const hydrated = await hydrateCapsuleFromSelectedStores(
+      shop,
+      capsule.pieces,
+      retailers,
+      ownedByName,
+      { audienceToken: shopAudienceQueryToken(clothingGender) },
+    );
     res.json({
       style: null,
-      title: 'Neutral Capsule Wardrobe',
+      title: capsule.title,
+      department: capsule.department,
+      clothingGender: clothingGender ?? 'prefer-not-to-say',
+      bodyShape,
+      bodyShapeLabel,
+      silhouetteGuidance: capsule.silhouetteGuidance,
+      bodyShapeNote: typeof profile?.bodyShapeNote === 'string' ? profile.bodyShapeNote : null,
       rules: CAPSULE_RULES,
       palette: CAPSULE_PALETTE,
       retailersQueried: hydrated.retailersQueried,

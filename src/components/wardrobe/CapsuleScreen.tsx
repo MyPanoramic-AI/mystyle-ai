@@ -56,6 +56,8 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
   const [pieces, setPieces] = useState<WardrobeCapsulePiece[]>([]);
   const [palette, setPalette] = useState(FALLBACK_PALETTE);
   const [rules, setRules] = useState<string[]>(FALLBACK_RULES);
+  const [title, setTitle] = useState('Neutral Capsule Wardrobe');
+  const [silhouetteGuidance, setSilhouetteGuidance] = useState<string | null>(null);
   const [shopNote, setShopNote] = useState<string | null>(null);
   const [loading, setLoading] = useState(usesAccount);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +74,8 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
       setPieces(capsule.pieces);
       if (capsule.palette?.length) setPalette(capsule.palette);
       if (capsule.rules?.length) setRules(capsule.rules);
+      if (capsule.title) setTitle(capsule.title);
+      setSilhouetteGuidance(capsule.silhouetteGuidance ?? capsule.bodyShapeNote ?? null);
       setShopNote(capsule.shopNote ?? null);
       setError(null);
     }).catch((caught: unknown) => {
@@ -110,7 +114,7 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
               Mix-and-match foundations
             </p>
             <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#242326]">
-              Neutral Capsule Wardrobe
+              {title}
             </h1>
           </div>
         </div>
@@ -119,8 +123,13 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
         <div className="max-w-2xl space-y-3">
           <p className="text-sm text-[#5C585E]">
-            The same capsule for everyone — neutrals that layer into dozens of outfits. Every piece here is available to buy at one of your selected stores. Tick off what you already own.
+            Neutrals tailored to your clothing gender and body shape, chosen so they layer into dozens of outfits. Every piece here is available to buy at one of your selected stores. Tick off what you already own.
           </p>
+          {silhouetteGuidance && (
+            <p className="text-xs text-[#242326] leading-relaxed border-l-2 border-[#B49361] pl-3">
+              {silhouetteGuidance}
+            </p>
+          )}
           <ul className="space-y-1.5">
             {rules.map((rule) => (
               <li key={rule} className="text-xs text-[#242326] flex items-start gap-2">

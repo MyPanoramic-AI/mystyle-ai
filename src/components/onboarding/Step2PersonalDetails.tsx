@@ -5,10 +5,11 @@
 
 import React, { useState } from 'react';
 import { onboardingStepLabel } from './onboardingSteps';
-import { PersonalDetails } from '../../types';
+import { ClothingGenderId, PersonalDetails } from '../../types';
 import { Button } from '../common/Button';
 import { HeightField } from '../common/HeightField';
 import { WeightField } from '../common/WeightField';
+import { CLOTHING_GENDER_OPTIONS, DEFAULT_CLOTHING_GENDER } from '../../data/clothingGender';
 import { parseHeightCm, parseWeightKg } from '../../utils/measurements';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -31,6 +32,9 @@ export const Step2PersonalDetails: React.FC<Step2PersonalDetailsProps> = ({
 }) => {
   const [firstName, setFirstName] = useState(initialData.firstName || '');
   const [ageRange, setAgeRange] = useState(initialData.ageRange || '25–34');
+  const [clothingGender, setClothingGender] = useState<ClothingGenderId>(
+    initialData.clothingGender || DEFAULT_CLOTHING_GENDER,
+  );
   const [heightCm, setHeightCm] = useState<number | undefined>(parseHeightCm(initialData.heightCm));
   const [weightKg, setWeightKg] = useState<number | undefined>(parseWeightKg(initialData.weightKg));
   const [country, setCountry] = useState(initialData.country || 'South Africa');
@@ -41,6 +45,7 @@ export const Step2PersonalDetails: React.FC<Step2PersonalDetailsProps> = ({
     onContinue({
       firstName: firstName.trim(),
       ageRange,
+      clothingGender,
       heightCm,
       weightKg,
       country,
@@ -60,7 +65,7 @@ export const Step2PersonalDetails: React.FC<Step2PersonalDetailsProps> = ({
             Tell me about yourself
           </h2>
           <p className="mt-1.5 text-xs sm:text-sm text-[#5C585E]">
-            We'll customize size recommendations and currency for your regional stores.
+            We'll tailor your capsule, sizes, and currency for how you dress and where you shop.
           </p>
         </div>
 
@@ -79,6 +84,35 @@ export const Step2PersonalDetails: React.FC<Step2PersonalDetailsProps> = ({
                 placeholder="e.g. Nandi, Thabo, Sarah"
                 className="w-full px-4 py-3 rounded-xl bg-[#F6F2EC]/60 border border-[#242326]/15 text-sm text-[#242326] placeholder:text-[#5C585E]/60 focus:outline-none focus:ring-2 focus:ring-[#9C6A61] focus:bg-white transition-all"
               />
+            </div>
+          </div>
+
+          {/* Clothing gender */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-[#242326] uppercase tracking-wider">
+                Clothing gender
+              </label>
+              <span className="text-[11px] text-[#5C585E]">Shapes your capsule</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {CLOTHING_GENDER_OPTIONS.map((option) => (
+                <button
+                  type="button"
+                  key={option.id}
+                  onClick={() => setClothingGender(option.id)}
+                  className={`py-2.5 px-3 text-left rounded-xl border transition-all cursor-pointer ${
+                    clothingGender === option.id
+                      ? 'bg-[#242326] text-white border-[#242326]'
+                      : 'bg-[#F6F2EC]/50 text-[#5C585E] border-[#242326]/10 hover:border-[#242326]/30'
+                  }`}
+                >
+                  <span className="block text-xs font-semibold">{option.label}</span>
+                  <span className={`block text-[10px] mt-0.5 leading-snug ${clothingGender === option.id ? 'text-white/75' : 'text-[#5C585E]'}`}>
+                    {option.hint}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
 

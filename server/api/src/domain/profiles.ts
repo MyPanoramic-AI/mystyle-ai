@@ -16,6 +16,7 @@ const DRESS_PREFS = new Set([
   'happy-with-dresses',
   'no-preference',
 ]);
+const CLOTHING_GENDERS = new Set(['women', 'men', 'non-binary', 'prefer-not-to-say']);
 const HEEL_COMFORT = new Set(['cannot-wear-heels', 'low-heels-only', 'block-heels-ok', 'high-heels-ok', 'no-preference']);
 const HEEL_OCCASION = new Set(['never', 'special-occasions', 'sometimes', 'often', 'no-preference']);
 const SHOE_STYLES = new Set(['sneakers', 'flats', 'loafers', 'boots', 'sandals', 'block-heels', 'pumps', 'stilettos']);
@@ -105,6 +106,7 @@ export function getProfile(db: Sql, userId: string): Record<string, unknown> {
     fitPreference: profile.fit_preference,
     experimentation: profile.experimentation,
     dressPreference: profile.dress_preference ?? 'no-preference',
+    clothingGender: profile.clothing_gender ?? 'prefer-not-to-say',
     country: profile.country,
     currency: profile.currency,
     ageRange: profile.age_range,
@@ -167,6 +169,9 @@ export function updateProfile(db: Sql, userId: string, body: Record<string, unkn
   const dressPreference = body.dressPreference === undefined
     ? current.dress_preference
     : enumValue(body.dressPreference, DRESS_PREFS, 'dressPreference');
+  const clothingGender = body.clothingGender === undefined
+    ? current.clothing_gender
+    : enumValue(body.clothingGender, CLOTHING_GENDERS, 'clothingGender');
   const nestedShoe = (body.shoePreferences ?? null) as Record<string, unknown> | null;
   const shoeHeelComfort = body.shoeHeelComfort === undefined && nestedShoe?.heelComfort === undefined
     ? current.shoe_heel_comfort
@@ -205,7 +210,7 @@ export function updateProfile(db: Sql, userId: string, body: Record<string, unkn
   db.prepare(
     `UPDATE customer_profiles SET display_name=?, style_preferences_json=?, tops_size=?, bottoms_size=?, dress_size=?, shoe_size=?,
       budget_tier=?, favourite_colours_json=?, avoid_colours_json=?, fashion_interests_json=?, fit_preference=?, experimentation=?,
-      dress_preference=?,
+      dress_preference=?, clothing_gender=?,
       country=?, currency=?, age_range=?, shopping_priorities_json=?, favourite_retailers_json=?,
       shoe_heel_comfort=?, shoe_heel_occasion=?, preferred_shoe_styles_json=?,
       stylist_name=?, stylist_gender=?, stylist_age_vibe=?, stylist_voice=?, stylist_answer_length=?, stylist_audio_voice=?,
@@ -224,6 +229,7 @@ export function updateProfile(db: Sql, userId: string, body: Record<string, unkn
     fit,
     experiment,
     dressPreference ?? 'no-preference',
+    clothingGender ?? 'prefer-not-to-say',
     country,
     currency,
     ageRange,

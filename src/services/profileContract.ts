@@ -1,5 +1,6 @@
 import {
   BudgetTier,
+  ClothingGenderId,
   DressPreference,
   ExperimentationLevel,
   FitPreference,
@@ -12,6 +13,7 @@ import {
 } from '../types';
 import { DEFAULT_SHOE_PREFERENCES } from '../data/shoePreferences';
 import { DEFAULT_DRESS_PREFERENCE } from '../data/dressPreferences';
+import { asClothingGender, DEFAULT_CLOTHING_GENDER } from '../data/clothingGender';
 import {
   asStylistAgeVibe,
   asStylistAnswerLength,
@@ -101,7 +103,12 @@ export interface BrowserStore {
 
 export function emptyAccountProfile(): UserProfile {
   return {
-    personal: { firstName: '', country: 'South Africa', currency: 'ZAR (R)' },
+    personal: {
+      firstName: '',
+      country: 'South Africa',
+      currency: 'ZAR (R)',
+      clothingGender: DEFAULT_CLOTHING_GENDER,
+    },
     sizes: { topsSize: '', bottomsSize: '', dressSize: '', shoeSize: '' },
     styles: [],
     colours: {
@@ -207,6 +214,7 @@ export function fromApiProfile(body: Record<string, unknown>): UserProfile {
       weightKg: typeof weight === 'number' ? weight : undefined,
       country: typeof body.country === 'string' ? body.country : 'South Africa',
       currency: typeof body.currency === 'string' ? body.currency : 'ZAR (R)',
+      clothingGender: asClothingGender(body.clothingGender) as ClothingGenderId,
       bodyShape: bodyShape as UserProfile['personal']['bodyShape'],
       bodyShapeLabel: typeof body.bodyShapeLabel === 'string' ? body.bodyShapeLabel : undefined,
       bodyShapeNote: typeof body.bodyShapeNote === 'string' ? body.bodyShapeNote : undefined,
@@ -271,6 +279,7 @@ export function toApiProfile(profile: UserProfile): Record<string, unknown> {
     dressPreference: profile.colours.dressPreference ?? DEFAULT_DRESS_PREFERENCE,
     country: profile.personal.country,
     currency: profile.personal.currency,
+    clothingGender: profile.personal.clothingGender ?? DEFAULT_CLOTHING_GENDER,
     shoppingPriorities: profile.shopping.priorities,
     favouriteRetailers: profile.shopping.favoriteRetailers,
     shoeHeelComfort: profile.shoePreferences?.heelComfort ?? 'no-preference',

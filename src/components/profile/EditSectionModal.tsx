@@ -17,6 +17,7 @@ import {
   ExperimentationLevel,
   DressPreference,
   BudgetTier,
+  ClothingGenderId,
 } from '../../types';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
@@ -24,6 +25,7 @@ import { ShoePreferencesFields } from '../common/ShoePreferencesFields';
 import { StylistPersonaFields } from '../common/StylistPersonaFields';
 import { DEFAULT_SHOE_PREFERENCES } from '../../data/shoePreferences';
 import { DRESS_PREFERENCE_OPTIONS, DEFAULT_DRESS_PREFERENCE } from '../../data/dressPreferences';
+import { CLOTHING_GENDER_OPTIONS, DEFAULT_CLOTHING_GENDER } from '../../data/clothingGender';
 import { DEFAULT_STYLIST_PERSONA } from '../../data/stylistPersona';
 import {
   STYLE_CATEGORIES,
@@ -203,6 +205,28 @@ export const EditSectionModal: React.FC<EditSectionModalProps> = ({
                   </option>
                 ))}
               </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#242326] uppercase mb-1">
+                Clothing gender
+              </label>
+              <select
+                value={personal.clothingGender || DEFAULT_CLOTHING_GENDER}
+                onChange={(e) => setPersonal({
+                  ...personal,
+                  clothingGender: e.target.value as ClothingGenderId,
+                })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#242326]/15 text-sm"
+              >
+                {CLOTHING_GENDER_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[11px] text-[#5C585E]">
+                Used for your capsule wardrobe and store search department.
+              </p>
             </div>
             <HeightField
               valueCm={personal.heightCm}

@@ -44,9 +44,10 @@ function tokenOverlapScore(left: string, right: string): number {
   return score;
 }
 
-function searchQueryFor(piece: StyleCapsulePiece): string {
+function searchQueryFor(piece: StyleCapsulePiece, audienceToken: string | null): string {
   const colour = piece.colour.includes('&') ? piece.colour.split('&')[0].trim() : piece.colour;
-  return `${colour} ${piece.subcategory || piece.name}`.replace(/\s+/g, ' ').trim();
+  const base = `${colour} ${piece.subcategory || piece.name}`.replace(/\s+/g, ' ').trim();
+  return audienceToken ? `${audienceToken} ${base}` : base;
 }
 
 function scoreProduct(piece: StyleCapsulePiece, product: SourceProduct): number {
@@ -83,6 +84,7 @@ export async function hydrateCapsuleFromSelectedStores(
   pieces: StyleCapsulePiece[],
   retailers: string[],
   ownedByName: Map<string, string>,
+  options: { audienceToken?: string | null } = {},
 ): Promise<CapsuleHydrateResult> {
   if (!retailers.length) {
     return {
@@ -92,8 +94,9 @@ export async function hydrateCapsuleFromSelectedStores(
     };
   }
 
+  const audienceToken = options.audienceToken ?? null;
   const hydrated = await mapLimit(pieces, HYDRATE_PARALLELISM, async (piece): Promise<HydratedCapsulePiece | null> => {
-    const query = searchQueryFor(piece);
+    const query = searchQueryFor(piece, audienceToken);
     try {
       const result = await shop.search({
         q: query,

@@ -45,6 +45,7 @@ import { fromApiProfile } from '../../services/profileContract';
 import { serverCodeToCataloguePlan } from '../../services/membershipPlanMap';
 import type { UserMembership } from '../../types/membership';
 import { dressPreferenceLabel } from '../../data/dressPreferences';
+import { clothingGenderLabel } from '../../data/clothingGender';
 import { formatHeight, formatWeight } from '../../utils/measurements';
 import { estimateSilhouetteFromCm, SILHOUETTE_OPTIONS } from '../../utils/silhouette';
 import { estimateSilhouetteFromPhotoUrls } from '../../utils/silhouetteFromPhoto';
@@ -915,6 +916,10 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               <div className="flex justify-between py-1 border-b border-[#242326]/6">
                 <span className="text-[#5C585E]">Age Group:</span>
                 <span className="font-medium text-[#242326]">{profile.personal.ageRange || 'Not specified'}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#242326]/6">
+                <span className="text-[#5C585E]">Clothing gender:</span>
+                <span className="font-medium text-[#242326]">{clothingGenderLabel(profile.personal.clothingGender)}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#242326]/6">
                 <span className="text-[#5C585E]">Height:</span>

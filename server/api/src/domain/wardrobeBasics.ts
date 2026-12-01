@@ -1,5 +1,18 @@
 import type { Sql } from '../db.js';
 import { createWardrobeItem, deleteWardrobeItem, listWardrobe } from './collections.js';
+import {
+  personaliseCapsuleTemplates,
+  resolveCapsuleDepartment,
+  silhouetteCapsuleGuidance,
+  capsuleTitleFor,
+  shopAudienceQueryToken,
+  type ClothingGenderId,
+  type CapsuleDepartment,
+} from './capsulePersonalise.js';
+import type { SilhouetteId } from './silhouette.js';
+
+export type { ClothingGenderId, CapsuleDepartment };
+export { resolveCapsuleDepartment, silhouetteCapsuleGuidance, capsuleTitleFor, shopAudienceQueryToken };
 
 export interface StarterBasicTemplate {
   name: string;
@@ -1141,9 +1154,8 @@ export interface StyleCapsulePiece extends StarterBasicTemplate {
 }
 
 /**
- * Shared neutral capsule for everyone — mix-and-match foundations
- * inspired by classic checklist capsules (tees, denim, trench, boots, gold jewellery).
- * Not personal style preferences; the same set for every account.
+ * Womenswear neutral capsule foundations — personalised further by clothing gender,
+ * dress preference, and styling silhouette in `everydayCapsule`.
  */
 const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
   // Tops
@@ -1616,17 +1628,60 @@ export const CAPSULE_RULES = [
   'Everything should mix and match.',
 ] as const;
 
-/** Neutral mix-and-match capsule everyone should own. Sizes come from the profile when present. */
-export function everydayCapsule(sizes: StarterSizeHints = {}): StyleCapsulePiece[] {
-  return EVERYDAY_STAPLES.map((basic) => ({
-    ...basic,
-    sizeLabel: sizeLabelFor(basic, sizes),
-  }));
+export interface EverydayCapsuleOptions {
+  sizes?: StarterSizeHints;
+  clothingGender?: ClothingGenderId | null;
+  bodyShape?: SilhouetteId | null;
+  dressPreference?: string | null;
+  bodyShapeLabel?: string | null;
 }
 
-function sizeLabelFor(template: StarterBasicTemplate, sizes: StarterSizeHints): string | null {
+export interface EverydayCapsuleResult {
+  pieces: StyleCapsulePiece[];
+  department: CapsuleDepartment;
+  title: string;
+  silhouetteGuidance: string | null;
+}
+
+/** Personalised mix-and-match capsule for the customer's gender and styling silhouette. */
+export function everydayCapsule(options: EverydayCapsuleOptions | StarterSizeHints = {}): StyleCapsulePiece[] {
+  return buildEverydayCapsule(options).pieces;
+}
+
+export function buildEverydayCapsule(options: EverydayCapsuleOptions | StarterSizeHints = {}): EverydayCapsuleResult {
+  const normalised = normaliseCapsuleOptions(options);
+  const { templates, department } = personaliseCapsuleTemplates(EVERYDAY_STAPLES, {
+    clothingGender: normalised.clothingGender,
+    bodyShape: normalised.bodyShape,
+    dressPreference: normalised.dressPreference,
+  });
+  const pieces = templates.map((basic) => ({
+    ...basic,
+    sizeLabel: sizeLabelFor(basic, normalised.sizes),
+  }));
+  return {
+    pieces,
+    department,
+    title: capsuleTitleFor(department, normalised.bodyShapeLabel ?? null),
+    silhouetteGuidance: silhouetteCapsuleGuidance(normalised.bodyShape ?? null, department),
+  };
+}
+
+function normaliseCapsuleOptions(options: EverydayCapsuleOptions | StarterSizeHints): EverydayCapsuleOptions {
+  if (
+    options
+    && typeof options === 'object'
+    && ('sizes' in options || 'clothingGender' in options || 'bodyShape' in options || 'dressPreference' in options || 'bodyShapeLabel' in options)
+  ) {
+    const typed = options as EverydayCapsuleOptions;
+    return { ...typed, sizes: typed.sizes ?? {} };
+  }
+  return { sizes: (options as StarterSizeHints) ?? {} };
+}
+
+function sizeLabelFor(template: StarterBasicTemplate, sizes: StarterSizeHints = {}): string | null {
   if (!template.sizeFrom) return null;
-  const value = sizes[template.sizeFrom];
+  const value = sizes?.[template.sizeFrom];
   return typeof value === 'string' && value.trim() ? value.trim().slice(0, 40) : null;
 }
 

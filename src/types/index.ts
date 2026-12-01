@@ -74,6 +74,9 @@ export type StylingSilhouetteId =
   | 'apple'
   | 'rectangle';
 
+/** Customer clothing department for wardrobe / capsule (not stylist persona). */
+export type ClothingGenderId = 'women' | 'men' | 'non-binary' | 'prefer-not-to-say';
+
 export interface PersonalDetails {
   firstName: string;
   ageRange?: string;
@@ -82,6 +85,8 @@ export interface PersonalDetails {
   weightKg?: number | string;
   country: string;
   currency: string;
+  /** Clothing gender for capsule and shop department. */
+  clothingGender?: ClothingGenderId;
   /** Styling silhouette preference (hourglass, pear, …) — not a medical assessment. */
   bodyShape?: StylingSilhouetteId;
   bodyShapeLabel?: string;

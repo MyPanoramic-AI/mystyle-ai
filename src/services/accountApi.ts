@@ -589,6 +589,12 @@ export interface WardrobeCapsulePiece {
 export interface WardrobeCapsuleResponse {
   style: string | null;
   title?: string;
+  department?: 'women' | 'men' | 'unisex';
+  clothingGender?: string;
+  bodyShape?: string | null;
+  bodyShapeLabel?: string | null;
+  bodyShapeNote?: string | null;
+  silhouetteGuidance?: string | null;
   rules?: string[];
   palette?: { name: string; hex: string }[];
   retailersQueried?: string[];

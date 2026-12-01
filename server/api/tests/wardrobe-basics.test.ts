@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { authHeaders, register, startApi } from './harness.js';
-import { everydayCapsule, resolveStarterStyleKey, starterBasicsForStyles } from '../src/domain/wardrobeBasics.js';
+import { buildEverydayCapsule, everydayCapsule, resolveStarterStyleKey, starterBasicsForStyles } from '../src/domain/wardrobeBasics.js';
 
 test('each known style resolves to exactly 10 starter basics', () => {
   const styles = [
@@ -21,7 +21,10 @@ test('each known style resolves to exactly 10 starter basics', () => {
   }
   assert.equal(resolveStarterStyleKey(['tailored']), 'Smart & Professional');
   assert.equal(resolveStarterStyleKey(['unknown-style']), 'Classic & Elegant');
-  const staples = everydayCapsule({ tops: 'M', bottoms: '32', dress: 'SA 34', shoe: '6' });
+  const staples = everydayCapsule({
+    sizes: { tops: 'M', bottoms: '32', dress: 'SA 34', shoe: '6' },
+    clothingGender: 'women',
+  });
   assert.ok(staples.length >= 24, 'capsule should be a full mix-and-match checklist');
   assert.equal(new Set(staples.map((piece) => piece.name)).size, staples.length);
   assert.ok(staples.some((piece) => piece.name === 'White Button-Down Shirt'));
@@ -31,6 +34,32 @@ test('each known style resolves to exactly 10 starter basics', () => {
   assert.equal(staples.find((piece) => piece.name === 'Black Midi Dress')?.sizeLabel, 'SA 34');
   assert.equal(staples.find((piece) => piece.name === 'White Button-Down Shirt')?.sizeLabel, 'M');
   assert.equal(staples.find((piece) => piece.name === 'Gold Pendant Necklace')?.sizeLabel, null);
+});
+
+test('capsule personalises by clothing gender, dress preference, and silhouette', () => {
+  const men = buildEverydayCapsule({ clothingGender: 'men', sizes: { tops: 'L', bottoms: '34', shoe: '9' } });
+  assert.equal(men.department, 'men');
+  assert.ok(men.title.toLowerCase().includes('menswear'));
+  assert.ok(men.pieces.some((piece) => piece.name === 'White Oxford Shirt'));
+  assert.ok(men.pieces.every((piece) => piece.category !== 'dresses'));
+  assert.ok(men.pieces.every((piece) => piece.subcategory.toLowerCase() !== 'skirt'));
+  assert.equal(men.pieces.find((piece) => piece.name === 'White Oxford Shirt')?.sizeLabel, 'L');
+
+  const noDresses = everydayCapsule({
+    clothingGender: 'women',
+    dressPreference: 'avoid-dresses-skirts',
+  });
+  assert.ok(noDresses.every((piece) => piece.category !== 'dresses'));
+  assert.ok(noDresses.every((piece) => piece.subcategory.toLowerCase() !== 'skirt'));
+
+  const pear = buildEverydayCapsule({
+    clothingGender: 'women',
+    bodyShape: 'pear',
+    bodyShapeLabel: 'Pear',
+  });
+  assert.ok(pear.title.includes('Pear'));
+  assert.ok(pear.silhouetteGuidance?.toLowerCase().includes('hip'));
+  assert.equal(pear.pieces.find((piece) => piece.name === 'Black Midi Skirt')?.subcategory, 'A-line Skirt');
 });
 
 test('completing a profile leaves the wardrobe empty for the customer to fill', async () => {

@@ -43,21 +43,35 @@ export function wardrobeLabelsFor(db: Sql, userId: string): {
       wardrobePieces.push(label);
     }
 
-    let sizes: { tops?: string | null; bottoms?: string | null; dress?: string | null; shoe?: string | null } = {};
+    let capsuleOptions: Parameters<typeof everydayCapsule>[0] = {};
     try {
-      const profile = getProfile(db, userId) as { sizes?: Record<string, unknown> };
+      const profile = getProfile(db, userId) as {
+        sizes?: Record<string, unknown>;
+        clothingGender?: unknown;
+        bodyShape?: unknown;
+        dressPreference?: unknown;
+      };
       const raw = profile.sizes && typeof profile.sizes === 'object' ? profile.sizes : {};
-      sizes = {
-        tops: typeof raw.tops === 'string' ? raw.tops : null,
-        bottoms: typeof raw.bottoms === 'string' ? raw.bottoms : null,
-        dress: typeof raw.dress === 'string' ? raw.dress : null,
-        shoe: typeof raw.shoe === 'string' ? raw.shoe : null,
+      capsuleOptions = {
+        sizes: {
+          tops: typeof raw.tops === 'string' ? raw.tops : null,
+          bottoms: typeof raw.bottoms === 'string' ? raw.bottoms : null,
+          dress: typeof raw.dress === 'string' ? raw.dress : null,
+          shoe: typeof raw.shoe === 'string' ? raw.shoe : null,
+        },
+        clothingGender: typeof profile.clothingGender === 'string'
+          ? profile.clothingGender as import('../domain/wardrobeBasics.js').ClothingGenderId
+          : null,
+        bodyShape: typeof profile.bodyShape === 'string'
+          ? profile.bodyShape as import('../domain/silhouette.js').SilhouetteId
+          : null,
+        dressPreference: typeof profile.dressPreference === 'string' ? profile.dressPreference : null,
       };
     } catch {
-      sizes = {};
+      capsuleOptions = {};
     }
 
-    const capsulePieces = everydayCapsule(sizes).slice(0, 12).map((piece) => {
+    const capsulePieces = everydayCapsule(capsuleOptions).slice(0, 12).map((piece) => {
       const base = [piece.colour, piece.name, piece.category ? `(${piece.category})` : '']
         .filter(Boolean)
         .join(' ')

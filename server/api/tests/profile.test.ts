@@ -59,7 +59,8 @@ test('a customer can save profile, measurements, and preferences', async () => {
       stylistAgeVibe: string;
       stylistVoice: string;
       stylistAnswerLength: string;
-      stylistPersona: { name: string; gender: string; ageVibe: string; voice: string; answerLength: string };
+      stylistPersona: { name: string; gender: string; ageVibe: string; voice: string; answerLength: string; audioVoice?: string };
+      clothingGender: string;
     };
     assert.equal(detailed.status, 200);
     assert.equal(detailedBody.ageRange, '25–34');
@@ -84,7 +85,9 @@ test('a customer can save profile, measurements, and preferences', async () => {
       ageVibe: 'forties',
       voice: 'direct-practical',
       answerLength: 'short',
+      audioVoice: 'marin',
     });
+    assert.equal(detailedBody.clothingGender, 'prefer-not-to-say');
     const preferences = await fetch(`${api.base}/api/preferences`, {
       method: 'PUT',
       headers,
