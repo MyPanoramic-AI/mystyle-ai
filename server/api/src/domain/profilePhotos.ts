@@ -3,6 +3,7 @@ import type { Sql } from '../db.js';
 import { hasGrantedConsent } from '../privacy/consent.js';
 import { assertPurpose, deleteOwnedMedia, saveMedia } from '../media/store.js';
 import { readAvatarHairstyles } from './avatarHairstyles.js';
+import { clearHairstylePreviewCache } from './hairstylePreviews.js';
 
 export const PHOTO_SLOTS = ['portrait', 'full_body_front', 'full_body_back', 'full_body_additional'] as const;
 export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
@@ -128,6 +129,9 @@ export function uploadProfilePhotoSlot(options: {
   options.db.prepare(
     `UPDATE customer_profiles SET ${SLOT_COLUMN[options.slot]} = ?, updated_at = ? WHERE user_id = ?`,
   ).run(saved.id, new Date(options.now).toISOString(), options.userId);
+  if (options.slot === 'portrait' || options.slot === 'full_body_front') {
+    clearHairstylePreviewCache(options.db, options.userId, options.now);
+  }
   if (previousId && previousId !== saved.id) {
     try {
       deleteOwnedMedia(options.db, options.mediaDir, options.userId, previousId, options.now);
@@ -156,6 +160,9 @@ export function deleteProfilePhotoSlot(options: {
   options.db.prepare(
     `UPDATE customer_profiles SET ${SLOT_COLUMN[options.slot]} = NULL, updated_at = ? WHERE user_id = ?`,
   ).run(new Date(options.now).toISOString(), options.userId);
+  if (options.slot === 'portrait' || options.slot === 'full_body_front') {
+    clearHairstylePreviewCache(options.db, options.userId, options.now);
+  }
   if (mediaId) {
     deleteOwnedMedia(options.db, options.mediaDir, options.userId, mediaId, options.now);
   }

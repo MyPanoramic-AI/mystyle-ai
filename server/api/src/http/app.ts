@@ -72,6 +72,7 @@ import {
 import { createVoicePreview } from '../ai/voicePreview.js';
 import { createVoiceLookVisual } from '../ai/voiceVisual.js';
 import { bakeStyleAvatar } from '../ai/styleAvatar.js';
+import { generateHairstylePreviews, getHairstylePreviews } from '../ai/hairstylePreviews.js';
 import { tryOnOpinionForUser } from '../ai/tryOnOpinion.js';
 import { loadWhatsAppConfig } from '../whatsapp/whatsappConfig.js';
 import {
@@ -993,6 +994,27 @@ export function createApp(deps: AppDeps): express.Express {
       hairstyles: body.hairstyles,
     });
     res.status(201).json(result);
+  }));
+  app.get('/api/profile/hairstyle-previews', route((req, res) => {
+    const session = requireUser(req);
+    const cache = getHairstylePreviews(deps.db, session.userId);
+    res.json({ previews: cache });
+  }));
+  app.post('/api/profile/hairstyle-previews', route(async (req, res) => {
+    const session = requireUser(req);
+    const body = (req.body && typeof req.body === 'object') ? req.body as Record<string, unknown> : {};
+    const result = await generateHairstylePreviews({
+      db: deps.db,
+      userId: session.userId,
+      config: aiConfig,
+      mediaDir: deps.config.mediaDir,
+      mediaMaxBytes: deps.config.mediaMaxBytes,
+      retentionMs: deps.config.retentionMs,
+      fetchImpl: deps.aiFetch,
+      now: deps.now,
+      force: body.force === true,
+    });
+    res.status(201).json({ previews: result });
   }));
   const aiLimiter = new RateLimiter(aiConfig.messageRateLimit, aiConfig.messageRateWindowMs, deps.now);
   const stylist = {

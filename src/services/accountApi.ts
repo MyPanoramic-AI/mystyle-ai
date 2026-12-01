@@ -134,6 +134,8 @@ export interface AccountApi {
   uploadProfilePhotoSlot(slot: ProfilePhotoSlot, imageBase64: string): Promise<ProfilePhotoUploadResult>;
   deleteProfilePhotoSlot(slot: ProfilePhotoSlot): Promise<{ slot: ProfilePhotoSlot; removedMediaId: string | null }>;
   bakeStyleAvatar(hairstyles: string[]): Promise<StyleAvatarBakeResult>;
+  getHairstylePreviews(): Promise<HairstylePreviewsResponse>;
+  generateHairstylePreviews(force?: boolean): Promise<HairstylePreviewsResponse>;
   savedProducts(): Promise<{ products: SavedProductRecord[] }>;
   saveProduct(body: { retailerSource?: string; externalProductId: string }): Promise<SavedProductRecord>;
   deleteSavedProduct(id: string): Promise<void>;
@@ -375,6 +377,28 @@ export interface StyleAvatarBakeResult {
   previousMediaId: string | null;
   photos: ProfilePhotoSlots;
   hairstyles: string[];
+}
+
+export interface HairstylePreviewItem {
+  label: string;
+  mediaId: string;
+}
+
+export interface HairstylePreviewCache {
+  sourcePortraitMediaId: string;
+  sourceFrontMediaId: string | null;
+  hair: {
+    colour: string;
+    length: 'short' | 'medium' | 'long';
+    lengthLabel: string;
+    texture: string;
+  };
+  previews: HairstylePreviewItem[];
+  updatedAt: string;
+}
+
+export interface HairstylePreviewsResponse {
+  previews: HairstylePreviewCache | null;
 }
 
 export interface ProfilePhotosResponse {
@@ -859,6 +883,14 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
       method: 'POST',
       body: { hairstyles },
       csrf: true,
+    }),
+    getHairstylePreviews: () => request('/api/profile/hairstyle-previews'),
+    generateHairstylePreviews: (force = false) => request('/api/profile/hairstyle-previews', {
+      method: 'POST',
+      body: { force },
+      csrf: true,
+      // Eight face-matched image edits can take several minutes.
+      timeoutMs: 600_000,
     }),
     savedProducts: () => request('/api/saved-products'),
     saveProduct: (body) => request('/api/saved-products', { method: 'POST', body, csrf: true }),

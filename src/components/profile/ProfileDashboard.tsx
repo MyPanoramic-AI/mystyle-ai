@@ -67,8 +67,9 @@ import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
 import { lockBodyScroll, unlockBodyScroll } from '../../utils/bodyScrollLock';
 import {
   AVATAR_HAIRSTYLE_PICK_COUNT,
-  AVATAR_HAIRSTYLE_PRESETS,
 } from '../../data/avatarHairstyles';
+import { mediaDisplayUrl } from '../../services/profilePhotosClient';
+import type { HairstylePreviewCache } from '../../services/accountApi';
 
 interface ProfileDashboardProps {
   profile: UserProfile;
@@ -137,6 +138,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const [selectedAvatarHairstyles, setSelectedAvatarHairstyles] = useState<string[]>(
     () => (photos.styleAvatarHairstyles ?? []).slice(0, AVATAR_HAIRSTYLE_PICK_COUNT),
   );
+  const [hairstylePreviewCache, setHairstylePreviewCache] = useState<HairstylePreviewCache | null>(null);
+  const [hairstylePreviewBusy, setHairstylePreviewBusy] = useState(false);
   const [accountCreditBalance, setAccountCreditBalance] = useState<number | null>(null);
   const [accountMembership, setAccountMembership] = useState<UserMembership | null>(null);
 
@@ -145,6 +148,22 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     if (!saved.length) return;
     setSelectedAvatarHairstyles((previous) => (previous.length === AVATAR_HAIRSTYLE_PICK_COUNT ? previous : saved.slice(0, AVATAR_HAIRSTYLE_PICK_COUNT)));
   }, [photos.styleAvatarHairstyles]);
+
+  useEffect(() => {
+    if (!usesAccount) {
+      setHairstylePreviewCache(null);
+      return undefined;
+    }
+    let cancelled = false;
+    void accountApi.getHairstylePreviews().then((response) => {
+      if (!cancelled) setHairstylePreviewCache(response.previews);
+    }).catch(() => {
+      if (!cancelled) setHairstylePreviewCache(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [usesAccount, photos.portraitMediaId, photos.fullBodyFrontMediaId]);
 
   useEffect(() => {
     if (!avatarExpanded) return undefined;
@@ -211,6 +230,42 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       return [...previous, label];
     });
     setAvatarMessage(null);
+  };
+
+  const handleGenerateHairstylePreviews = async (force = false) => {
+    if (!usesAccount) {
+      setAvatarMessage('Sign in to preview hairstyles on your face.');
+      return;
+    }
+    if (!canBakeAvatar) {
+      setAvatarMessage('Upload a portrait and a full-body front photograph first.');
+      setActiveEditSection('photos');
+      return;
+    }
+    setHairstylePreviewBusy(true);
+    setAvatarMessage(null);
+    try {
+      const response = await accountApi.generateHairstylePreviews(force);
+      setHairstylePreviewCache(response.previews);
+      setAvatarMessage(
+        response.previews
+          ? `Previews ready using your ${response.previews.hair.colour}, ${response.previews.hair.lengthLabel} hair. Choose ${AVATAR_HAIRSTYLE_PICK_COUNT} looks — the first styles your avatar.`
+          : 'No hairstyle previews yet.',
+      );
+    } catch (error) {
+      if (error instanceof AccountApiError && error.status === 401) {
+        onUnauthenticated?.();
+        return;
+      }
+      if (error instanceof AccountApiError && error.code === 'external_photo_ai_consent_required') {
+        setAvatarMessage('Grant External AI photograph consent in Privacy, then generate hairstyle previews.');
+        onOpenMembership?.('privacy', 'external_photo_ai');
+        return;
+      }
+      setAvatarMessage(error instanceof AccountApiError ? error.message : 'Could not create hairstyle previews.');
+    } finally {
+      setHairstylePreviewBusy(false);
+    }
   };
 
   const handleBakeStyleAvatar = async () => {
@@ -1114,10 +1169,10 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-[11px] font-semibold text-[#242326]">
-                    Save {AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles
+                    Choose {AVATAR_HAIRSTYLE_PICK_COUNT} looks on your face
                   </p>
                   <p className="text-[10px] text-[#5C585E]">
                     {selectedAvatarHairstyles.length}/{AVATAR_HAIRSTYLE_PICK_COUNT} selected
@@ -1125,37 +1180,90 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                   </p>
                 </div>
                 <p className="text-[11px] text-[#5C585E] leading-relaxed">
-                  Pick exactly four looks for outfit suggestions. The first selection styles this avatar; the stylist rotates among all four.
+                  We read your hair colour and length from your uploaded photos, then show styles on your exact face. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
                 </p>
+                {hairstylePreviewCache?.hair ? (
+                  <p className="text-[11px] text-[#242326] leading-relaxed rounded-xl bg-white border border-[#242326]/8 px-3 py-2">
+                    From your photos:{' '}
+                    <span className="font-semibold">{hairstylePreviewCache.hair.colour}</span>
+                    {' · '}
+                    <span className="font-semibold">{hairstylePreviewCache.hair.lengthLabel}</span>
+                    {' · '}
+                    <span className="font-semibold">{hairstylePreviewCache.hair.texture}</span>
+                  </p>
+                ) : null}
                 <div className="flex flex-wrap gap-2">
-                  {AVATAR_HAIRSTYLE_PRESETS.map((label) => {
-                    const selected = selectedAvatarHairstyles.includes(label);
-                    const order = selected ? selectedAvatarHairstyles.indexOf(label) + 1 : 0;
-                    const atLimit = !selected && selectedAvatarHairstyles.length >= AVATAR_HAIRSTYLE_PICK_COUNT;
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        disabled={avatarBusy || atLimit}
-                        onClick={() => toggleAvatarHairstyle(label)}
-                        aria-pressed={selected}
-                        className={[
-                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
-                          selected
-                            ? 'border-[#9C6A61] bg-[#9C6A61] text-white'
-                            : 'border-[#242326]/15 bg-white text-[#242326] hover:border-[#9C6A61]/50',
-                        ].join(' ')}
-                      >
-                        {selected ? (
-                          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[9px] font-bold">
-                            {order}
-                          </span>
-                        ) : null}
-                        {label}
-                      </button>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    disabled={hairstylePreviewBusy || avatarBusy || !usesAccount || !canBakeAvatar}
+                    onClick={() => { void handleGenerateHairstylePreviews(Boolean(hairstylePreviewCache)); }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#9C6A61] text-white hover:bg-[#83554D] disabled:opacity-60 cursor-pointer"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    {hairstylePreviewBusy
+                      ? 'Creating looks on your face…'
+                      : hairstylePreviewCache
+                        ? 'Refresh face previews'
+                        : 'Show styles on my face'}
+                  </button>
                 </div>
+                {hairstylePreviewBusy ? (
+                  <p className="text-[11px] text-[#5C585E] leading-relaxed" role="status">
+                    Matching styles to your face and hair. This can take a minute or two.
+                  </p>
+                ) : null}
+                {hairstylePreviewCache?.previews?.length ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                    {hairstylePreviewCache.previews.map((preview) => {
+                      const selected = selectedAvatarHairstyles.includes(preview.label);
+                      const order = selected ? selectedAvatarHairstyles.indexOf(preview.label) + 1 : 0;
+                      const atLimit = !selected && selectedAvatarHairstyles.length >= AVATAR_HAIRSTYLE_PICK_COUNT;
+                      return (
+                        <button
+                          key={`${preview.label}-${preview.mediaId}`}
+                          type="button"
+                          disabled={avatarBusy || hairstylePreviewBusy || atLimit}
+                          onClick={() => toggleAvatarHairstyle(preview.label)}
+                          aria-pressed={selected}
+                          className={[
+                            'relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+                            selected
+                              ? 'border-[#9C6A61] shadow-sm ring-2 ring-[#9C6A61]/25'
+                              : 'border-[#242326]/10 hover:border-[#9C6A61]/45',
+                          ].join(' ')}
+                        >
+                          <div className="aspect-[3/4] bg-[#F6F2EC] overflow-hidden">
+                            <img
+                              src={mediaDisplayUrl(preview.mediaId)}
+                              alt={`${preview.label} on you`}
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                            />
+                          </div>
+                          <div className="p-2 space-y-1">
+                            <p className="text-[11px] font-semibold text-[#242326] leading-snug line-clamp-2">
+                              {preview.label}
+                            </p>
+                            <p className="text-[10px] text-[#5C585E]">
+                              {selected ? `Selected · ${order}` : 'Tap to select'}
+                            </p>
+                          </div>
+                          {selected ? (
+                            <span className="absolute top-2 left-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9C6A61] text-white text-[11px] font-bold shadow">
+                              {order}
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-[#242326]/15 bg-white/70 px-4 py-6 text-center">
+                    <p className="text-[12px] text-[#5C585E] leading-relaxed max-w-sm mx-auto">
+                      Tap <span className="font-semibold text-[#242326]">Show styles on my face</span> to generate pictures with your exact face, hair colour, and length — then pick four.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {!canBakeAvatar && (
