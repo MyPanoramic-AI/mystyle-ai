@@ -13,6 +13,7 @@ import {
   ZoomOut,
   X,
 } from 'lucide-react';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/bodyScrollLock';
 
 interface ZoomableImageViewerProps {
   src: string;
@@ -79,12 +80,16 @@ export const ZoomableImageViewer: React.FC<ZoomableImageViewerProps> = ({
   }, [fullscreenOnly]);
 
   useEffect(() => {
-    if (!fullscreen) return;
+    if (!fullscreen) return undefined;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeFullscreen();
     };
+    lockBodyScroll();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      unlockBodyScroll();
+      window.removeEventListener('keydown', onKey);
+    };
   }, [fullscreen, closeFullscreen]);
 
   const zoomBy = (delta: number) => {
@@ -220,7 +225,11 @@ export const ZoomableImageViewer: React.FC<ZoomableImageViewerProps> = ({
   const stage = (
     <div
       ref={frameRef}
-      className={`relative overflow-hidden select-none touch-none ${
+      className={`relative overflow-hidden select-none ${
+        fullscreen || fullscreenOnly || scale > MIN_SCALE
+          ? 'touch-none'
+          : 'touch-pan-y'
+      } ${
         fullscreen || fullscreenOnly
           ? 'flex-1 min-h-0 rounded-none bg-transparent flex items-center justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]'
           : 'aspect-3/4 sm:aspect-auto sm:max-h-[70vh] bg-[#FAF7F2]'

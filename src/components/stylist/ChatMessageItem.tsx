@@ -14,6 +14,7 @@ import { ImageWithFallback } from '../common/ImageWithFallback';
 import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
 import { ShareToFriendButton } from '../common/ShareToFriendButton';
 import { imageSharePayload } from '../../services/shareToFriend';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/bodyScrollLock';
 
 interface ChatMessageItemProps {
   message: ChatMessage;
@@ -51,11 +52,10 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setLookExpanded(false);
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      unlockBodyScroll();
       window.removeEventListener('keydown', onKey);
     };
   }, [lookExpanded]);

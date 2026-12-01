@@ -58,7 +58,7 @@ export const OccasionScroller: React.FC<OccasionScrollerProps> = ({ onSelectOcca
       {/* Horizontal Carousel */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1 -mx-4 px-4 sm:mx-0 sm:px-0"
+        className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1 -mx-3 px-3 sm:mx-0 sm:px-0"
       >
         {OCCASION_SHORTCUTS.map((occasion) => (
           <button

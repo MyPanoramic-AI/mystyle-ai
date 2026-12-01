@@ -88,7 +88,7 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#FBF8F5] pb-4">
+    <div className="min-h-0 bg-[#FBF8F5] pb-4">
       <div className="bg-white border-b border-[#242326]/8 sticky z-30 top-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:top-[calc(4rem+env(safe-area-inset-top,0px))]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
           <button
@@ -109,7 +109,7 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
         </div>
       </div>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
         <div className="max-w-2xl space-y-3">
           <p className="text-sm text-[#5C585E]">
             The same capsule for everyone — neutrals that layer into dozens of outfits. Build toward these pieces; tick off what you already own.
@@ -230,7 +230,7 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
             ))}
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 };

@@ -193,7 +193,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 pb-16">
+    <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 bg-[#242326] text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-medium flex items-center gap-2 border border-white/10 animate-in fade-in slide-in-from-bottom-4">

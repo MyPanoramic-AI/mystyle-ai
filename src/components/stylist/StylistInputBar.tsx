@@ -264,7 +264,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
 
             {/* Attachment popover menu */}
             {showAttachmentMenu && (
-              <div className="absolute bottom-12 left-0 w-64 bg-white rounded-2xl shadow-xl border border-[#242326]/10 p-3 z-40 space-y-2 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute bottom-12 left-0 w-64 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-[#242326]/10 p-3 z-40 space-y-2 animate-in fade-in zoom-in-95 duration-150">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#9C6A61]">
                   Style from Photo
                 </div>

@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Check, MousePointerClick, X } from 'lucide-react';
 import { Button } from '../common/Button';
 import type { AppHowToStep, HowToPracticeKind } from '../../data/appHowToSteps';
@@ -129,9 +130,11 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
     onStepIndexChange(stepIndex - 1);
   };
 
-  return (
-    // Do NOT mount a full-screen fixed layer — on mobile WebKit that freezes page scroll
-    // even with pointer-events-none, and can leave the app unresponsive after the tour.
+  // Portal to body so fixed chrome is not trapped inside AppShell overflow / stylist lockViewport.
+  // Do NOT mount a full-screen fixed scrim — that freezes mobile WebKit scroll after the tour.
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <>
       {spotlight ? (
         <div
@@ -256,6 +259,7 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 };

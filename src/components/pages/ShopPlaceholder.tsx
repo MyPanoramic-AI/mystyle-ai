@@ -53,16 +53,16 @@ export const ShopPlaceholder: React.FC<ShopPlaceholderProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <button
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer min-h-11"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
         </button>
 
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#B49361]">
+        <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#B49361]">
           Smart Shopping · South Africa Focus
         </span>
       </div>

@@ -266,7 +266,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
   const nailLooks = rankByPreference(DEMO_NAILS, preferences?.nailStyles ?? [], (item) => `${item.title} ${item.style}`);
 
   return (
-    <div className="min-h-screen bg-[#FBF8F5] pb-4">
+    <div className="min-h-0 bg-[#FBF8F5] pb-4">
       {/* Toast feedback */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 bg-[#242326] text-white text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">

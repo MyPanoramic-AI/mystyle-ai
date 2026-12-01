@@ -31,7 +31,7 @@ export const StylistHeader: React.FC<StylistHeaderProps> = ({
 }) => {
   const stylist = resolveStylistPersona(profile);
   return (
-    <div className="bg-[#F6F2EC]/95 backdrop-blur-sm border-b border-[#242326]/8 px-3 sm:px-4 py-1.5 shrink-0 z-30">
+    <div className="bg-[#F6F2EC]/95 backdrop-blur-sm border-b border-[#242326]/8 px-3 sm:px-4 py-1.5 shrink-0 z-30 pt-safe">
       <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button

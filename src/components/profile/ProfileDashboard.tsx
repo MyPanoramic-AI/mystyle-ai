@@ -64,6 +64,7 @@ import {
 import { FamilyLinkInvitePanel } from '../family/FamilyLinkInvitePanel';
 import { WhatsAppConnectPanel } from './WhatsAppConnectPanel';
 import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/bodyScrollLock';
 import {
   AVATAR_HAIRSTYLE_PICK_COUNT,
   AVATAR_HAIRSTYLE_PRESETS,
@@ -150,11 +151,10 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setAvatarExpanded(false);
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      unlockBodyScroll();
       window.removeEventListener('keydown', onKey);
     };
   }, [avatarExpanded]);

@@ -19,7 +19,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onNavigate }) 
     { id: 'try-on' as NavigationTab, label: 'Fitting Room', shortLabel: 'Fit', icon: Camera },
     { id: 'shop' as NavigationTab, label: 'Shop', shortLabel: 'Shop', icon: ShoppingBag },
     { id: 'wardrobe' as NavigationTab, label: 'Wardrobe', shortLabel: 'Closet', icon: Shirt },
-    { id: 'capsule' as NavigationTab, label: 'Capsule', shortLabel: 'Capsule', icon: Layers },
+    { id: 'capsule' as NavigationTab, label: 'Capsule', shortLabel: 'Cap', icon: Layers },
     { id: 'profile' as NavigationTab, label: 'Profile', shortLabel: 'You', icon: User },
   ];
 

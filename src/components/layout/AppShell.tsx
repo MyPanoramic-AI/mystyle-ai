@@ -38,7 +38,9 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <div
-      className={`${lockViewport ? 'h-dvh overflow-hidden' : 'min-h-dvh'} flex flex-col bg-[#F6F2EC] text-[#242326] overflow-x-hidden`}
+      className={`${
+        lockViewport ? 'h-dvh max-h-dvh overflow-hidden' : 'min-h-dvh'
+      } flex flex-col bg-[#F6F2EC] text-[#242326] overflow-x-clip w-full min-w-0`}
     >
       {/* Hide global top bar on stylist so chat can use a ChatGPT-like full viewport. */}
       {!lockViewport && (
@@ -56,7 +58,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       <main
         className={`flex-1 w-full min-w-0 mx-auto ${
           lockViewport
-            ? 'max-w-none px-0 min-h-0 overflow-hidden flex flex-col pt-0 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
+            ? 'max-w-none px-0 min-h-0 overflow-hidden flex flex-col pt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
             : 'max-w-6xl px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-nav lg:pb-16'
         }`}
       >

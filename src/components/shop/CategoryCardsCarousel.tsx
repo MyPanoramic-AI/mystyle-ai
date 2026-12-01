@@ -38,7 +38,7 @@ export const CategoryCardsCarousel: React.FC<CategoryCardsCarouselProps> = ({
       </div>
 
       {/* Horizontal scrolling carousel on mobile, responsive grid on desktop */}
-      <div className="flex min-w-0 max-w-full overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 gap-2.5 scrollbar-none">
+      <div className="flex min-w-0 max-w-full overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 gap-2.5 scrollbar-none">
         {/* 'All' category button */}
         <button
           onClick={() => onSelectCategory('All')}

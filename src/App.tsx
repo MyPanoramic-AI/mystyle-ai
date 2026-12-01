@@ -369,8 +369,13 @@ export default function App({ account }: { account: ReadyAccount }) {
   const handleNavigate = (tab: NavigationTab) => {
     setActiveSubpage(null);
     setCurrentTab(tab);
+    restorePageInteractivity();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    restorePageInteractivity();
+  }, [currentTab, activeSubpage]);
 
   // Open internal Discover page
   const handleOpenDiscover = (collectionId?: string, lookId?: string) => {
