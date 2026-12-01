@@ -71,7 +71,9 @@ export function displayPieceName(name: string): string {
 function scoreProductForPiece(product: Product, piece: OutfitPieceItem, preferredRetailers: string[]): { score: number; nameHits: number } {
   let score = 0;
   const shopCats = categoryToShop(piece.category);
-  if (shopCats.includes(product.category)) score += 4;
+  const categoryHit = shopCats.includes(product.category);
+  if (categoryHit) score += 8;
+  else score -= 6;
   const nameHits = tokenOverlapScore(piece.name, `${product.name} ${product.shortDescription} ${product.colour}`);
   score += nameHits;
   if (piece.category === 'shoes' && /heel|loafer|sandal|sneaker|flat|boot|slipper|pump/.test(piece.name.toLowerCase())) {
@@ -79,30 +81,37 @@ function scoreProductForPiece(product: Product, piece: OutfitPieceItem, preferre
       score += 2;
     }
   }
+  if (piece.category === 'bottoms' && /trouser|jean|pant|skirt|short/.test(piece.name.toLowerCase())) {
+    if (/trouser|jean|pant|skirt|short/.test(`${product.name} ${product.shortDescription}`.toLowerCase())) score += 4;
+  }
+  if (piece.category === 'accessories' && /bag|tote|clutch|crossbody|earring|necklace|belt|scarf/.test(piece.name.toLowerCase())) {
+    if (/bag|tote|clutch|crossbody|earring|necklace|belt|scarf/.test(`${product.name} ${product.shortDescription}`.toLowerCase())) score += 4;
+  }
   if (preferredRetailers.length) {
     const preferred = preferredRetailers.some((retailer) => {
       const left = retailer.toLowerCase();
       const right = product.retailer.toLowerCase();
       return left.includes(right) || right.includes(left);
     });
-    if (preferred) score += 6;
-    else score -= 2;
+    if (preferred) score += 3;
   }
+  if (product.isLiveOffer && product.imageUrl) score += 2;
   return { score, nameHits };
 }
 
 function cataloguePool(): Product[] {
-  return getCachedLiveProducts();
+  return getCachedLiveProducts().filter((product) => Boolean(product.isLiveOffer && product.imageUrl));
 }
 
 export function matchShopProductForPiece(
   piece: OutfitPieceItem,
   profile?: UserProfile | null,
+  excludeProductIds: Set<string> = new Set(),
 ): Product | null {
   if (piece.owned || isWardrobeLabeledPiece(piece)) return null;
   const preferred = profile?.shopping?.favoriteRetailers ?? [];
-  const pool = cataloguePool();
-  const liveOnly = getCachedLiveProducts().length > 0;
+  const shopCats = categoryToShop(piece.category);
+  const pool = cataloguePool().filter((product) => !excludeProductIds.has(product.id));
   let best: Product | null = null;
   let bestScore = 0;
   let bestNameHits = 0;
@@ -114,12 +123,11 @@ export function matchShopProductForPiece(
       bestNameHits = nameHits;
     }
   }
-  // Require real name overlap — category alone must never rename a wardrobe gown into an unrelated midi dress.
-  const minHits = liveOnly ? 2 : 3;
-  const minScore = liveOnly ? 7 : 10;
-  if (bestNameHits < minHits || bestScore < minScore) return null;
-  // When live catalogue is active, never attach demo SKUs as verified matches.
-  if (liveOnly && best && !best.isLiveOffer) return null;
+  // Prefer category-aligned live listings; require name overlap unless category + garment-type tokens align strongly.
+  const categoryAligned = best ? shopCats.includes(best.category) : false;
+  if (!best || !best.imageUrl) return null;
+  if (!categoryAligned) return null;
+  if (bestNameHits < 2 && bestScore < 12) return null;
   return best;
 }
 
@@ -134,6 +142,36 @@ export async function hydrateLiveShopMatchesForIntent(
     q,
     retailers: profile?.shopping?.favoriteRetailers,
   });
+}
+
+/** Search once per gap piece so each row can get its own product image. */
+export async function hydrateLiveShopMatchesForOutfit(
+  outfit: StylistOutfitRecommendation,
+  profile?: UserProfile | null,
+): Promise<Product[]> {
+  const gapPieces = outfit.pieces.filter((piece) => !piece.owned && !isWardrobeLabeledPiece(piece));
+  const retailers = profile?.shopping?.favoriteRetailers;
+  const collected: Product[] = [];
+  for (const piece of gapPieces) {
+    const shopCats = categoryToShop(piece.category);
+    const q = displayPieceName(piece.name).slice(0, 80);
+    if (!q) continue;
+    const hits = await ensureLiveCatalogueSearch({
+      q,
+      retailers,
+      category: shopCats[0] ?? null,
+    });
+    collected.push(...hits);
+  }
+  if (outfit.occasion) {
+    collected.push(
+      ...(await ensureLiveCatalogueSearch({
+        q: outfit.occasion.slice(0, 80),
+        retailers,
+      })),
+    );
+  }
+  return collected;
 }
 
 export function matchWardrobeItemForPiece(
@@ -177,6 +215,7 @@ export function enrichOutfitWithShopMatches(
   profile?: UserProfile | null,
   wardrobeItems?: WardrobeItem[] | null,
 ): StylistOutfitRecommendation {
+  const usedProductIds = new Set<string>();
   const pieces = outfit.pieces.map((piece) => {
     const wardrobeHit = matchWardrobeItemForPiece(piece, wardrobeItems);
     if (wardrobeHit || isWardrobeLabeledPiece(piece)) {
@@ -193,7 +232,7 @@ export function enrichOutfitWithShopMatches(
       } satisfies OutfitPieceItem;
     }
 
-    const match = matchShopProductForPiece(piece, profile);
+    const match = matchShopProductForPiece(piece, profile, usedProductIds);
     if (!match) {
       return {
         ...piece,
@@ -202,8 +241,11 @@ export function enrichOutfitWithShopMatches(
         priceZar: 0,
         productId: undefined,
         owned: false,
+        // Never reuse another piece's product photo as a stand-in.
+        imageUrl: undefined,
       } satisfies OutfitPieceItem;
     }
+    usedProductIds.add(match.id);
     return {
       ...piece,
       name: match.name,

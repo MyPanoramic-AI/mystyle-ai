@@ -142,7 +142,7 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
             <div key={i} className="flex items-center gap-2.5 text-xs">
               <div className="w-9 h-11 rounded-md overflow-hidden bg-[#F6F2EC] border border-[#242326]/8 shrink-0">
                 <ImageWithFallback
-                  src={piece.imageUrl || outfit.imageUrl}
+                  src={piece.imageUrl || ''}
                   alt={piece.name}
                   className="w-full h-full"
                   imageClassName="object-cover object-center"
@@ -154,10 +154,10 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
                 <p className="text-[10px] text-[#5C585E] mt-0.5">
                   {piece.owned ? (
                     <span className="text-emerald-800">In wardrobe</span>
-                  ) : piece.productId ? (
-                    <>{piece.retailer} · Demo R{piece.priceZar.toLocaleString()}</>
+                  ) : piece.productId && piece.imageUrl ? (
+                    <>{piece.retailer} · R{piece.priceZar.toLocaleString()}</>
                   ) : (
-                    <span>Concept</span>
+                    <span>Concept · find in Shop</span>
                   )}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
                   priceZar: piece.owned ? 0 : piece.priceZar,
                   category: piece.category,
                   productId: piece.productId,
-                  imageUrl: piece.imageUrl || outfit.imageUrl,
+                  imageUrl: piece.imageUrl || '',
                 })}
                 onToast={showToast}
               />

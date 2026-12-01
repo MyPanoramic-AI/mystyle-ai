@@ -36,7 +36,12 @@ import { Button } from '../common/Button';
 import { ShieldCheck, Sparkles, X } from 'lucide-react';
 import { AccountApiError, accountApi, type StylistServerMessage } from '../../services/accountApi';
 import { toChatMessage } from '../../services/stylistView';
-import { enrichOutfitWithShopMatches, hydrateLiveShopMatchesForIntent, shopContextFromOutfit } from '../../services/stylistShopMatch';
+import {
+  enrichOutfitWithShopMatches,
+  hydrateLiveShopMatchesForIntent,
+  hydrateLiveShopMatchesForOutfit,
+  shopContextFromOutfit,
+} from '../../services/stylistShopMatch';
 import { fileToBase64 } from '../../services/profilePhotosClient';
 import type { PreloadedGarment } from '../../types/shop';
 import type { StylistOutfitRecommendation } from '../../types/stylist';
@@ -567,17 +572,22 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         profile,
         wardrobeItems: wardrobeItemsRef.current,
       });
+      const draftCards = chatMessage.outfitCards?.length
+        ? chatMessage.outfitCards
+        : chatMessage.outfitCard
+          ? [chatMessage.outfitCard]
+          : [];
+      for (const card of draftCards) {
+        await hydrateLiveShopMatchesForOutfit(card, profile);
+      }
       if (chatMessage.outfitCards?.length) {
+        const enrichedCards = chatMessage.outfitCards.map((card) =>
+          enrichOutfitWithShopMatches(card, profile, wardrobeItemsRef.current),
+        );
         chatMessage = {
           ...chatMessage,
-          outfitCards: chatMessage.outfitCards.map((card) =>
-            enrichOutfitWithShopMatches(card, profile, wardrobeItemsRef.current),
-          ),
-          outfitCard: enrichOutfitWithShopMatches(
-            chatMessage.outfitCards[0],
-            profile,
-            wardrobeItemsRef.current,
-          ),
+          outfitCards: enrichedCards,
+          outfitCard: enrichedCards[0],
         };
       } else if (chatMessage.outfitCard) {
         chatMessage = {

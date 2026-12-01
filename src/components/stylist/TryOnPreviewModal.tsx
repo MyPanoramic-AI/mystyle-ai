@@ -160,7 +160,7 @@ export const TryOnPreviewModal: React.FC<TryOnPreviewModalProps> = ({
                     </div>
                   </div>
                   <span className="font-semibold text-[#242326] shrink-0">
-                    Demo R{piece.priceZar.toLocaleString()}
+                    R{piece.priceZar.toLocaleString()}
                   </span>
                 </div>
               ))}
