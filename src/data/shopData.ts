@@ -22,15 +22,12 @@ export { pickPreferredProductSize } from '../utils/productSizeMatch';
 
 import heroEditorialImg from '../assets/images/hero_editorial_fashion_1791978397716.jpg';
 import dateNightImg from '../assets/images/fashion_date_night_1791978397788.jpg';
-import weddingGuestImg from '../assets/images/fashion_wedding_guest_1791978399342.jpg';
 import workOfficeImg from '../assets/images/fashion_work_office_1791978399975.jpg';
 import weekendCasualImg from '../assets/images/fashion_weekend_casual_1791978401075.jpg';
 import specialGalaImg from '../assets/images/fashion_special_gala_1791978474099.jpg';
-import holidayResortImg from '../assets/images/fashion_holiday_resort_1791978473683.jpg';
 import styleSportyImg from '../assets/images/style_sporty_active_1791980329185.jpg';
 import styleClassicImg from '../assets/images/style_classic_tailored_1791980329558.jpg';
 import styleMinimalImg from '../assets/images/style_modern_minimal_1791980327769.jpg';
-import styleTrendyImg from '../assets/images/style_trendy_bold_1791980328578.jpg';
 
 export interface CategoryInfo {
   name: ProductCategory;
