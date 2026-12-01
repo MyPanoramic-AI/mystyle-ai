@@ -184,7 +184,7 @@ export const MarketingHomePage: React.FC<MarketingHomePageProps> = ({
               All IStyleU functions, in one signed-in workspace.
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#5C585E] leading-relaxed">
-              After you log in, these are the tools available from the navigation and your profile. Nothing here requires a demonstration browse — create an account or log in to start.
+              After you log in, these are the tools available from the navigation and your profile. Create an account or log in to start.
             </p>
           </div>
 

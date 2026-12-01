@@ -68,8 +68,8 @@ test('mock try-on succeeds with demonstration result and does not consume credit
     const done = await pollJob(api.base, ada.cookie, job.id);
     assert.equal(done.status, 'succeeded');
     assert.equal(done.demonstration, true);
-    assert.equal(done.resultKind, 'demonstration');
-    assert.match(String(done.label), /Demonstration/i);
+    assert.equal(done.resultKind, 'preview');
+    assert.match(String(done.label), /Preview output/i);
     assert.ok(done.resultMediaId);
 
     const media = await fetch(`${api.base}/api/media/${done.resultMediaId}`, { headers: { cookie: ada.cookie } });

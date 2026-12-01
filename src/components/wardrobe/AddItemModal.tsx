@@ -25,7 +25,7 @@ interface AddItemModalProps {
   onSave: (item: Omit<WardrobeItem, 'id' | 'dateAdded' | 'timesWorn'> & { id?: string }, file?: File | null) => Promise<void> | void;
 }
 
-// Preset demonstration garments — local assets so populate works without external image hosts.
+// Preset preview garments — local assets so populate works without external image hosts.
 const PRESET_GARMENT_PHOTOS = [
   {
     name: 'Fine Gauge Merino Turtleneck',

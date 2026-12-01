@@ -48,13 +48,13 @@ export function buildAccountExportPayload(db: Sql, userId: string) {
     exportedAt: new Date().toISOString(),
     formatVersion: 1,
     source: 'mystyle_account_api',
-    note: 'This archive contains authenticated account records only. Browser demonstration localStorage is not included.',
+    note: 'This archive contains authenticated account records only. Browser-only localStorage is not included.',
     exclusions: [
       'password_hash',
       'session secrets and CSRF tokens',
       'API keys and operator tokens',
       'other accounts',
-      'browser demonstration localStorage',
+      'browser-only localStorage',
     ],
     account: {
       id: account.id,

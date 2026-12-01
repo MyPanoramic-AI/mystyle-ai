@@ -73,7 +73,7 @@ const STYLING_WAIT_LINES = [
 function waitLineFor(stylistName: string, index: number, demo: boolean): string {
   if (demo) {
     const demoLines = [
-      `${stylistName} is preparing a demonstration reply…`,
+      `${stylistName} is preparing a on-device reply…`,
       'Putting together a sample suggestion…',
       'Almost ready with a demo look…',
     ];
@@ -142,7 +142,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   const [newChatBusy, setNewChatBusy] = useState(false);
   const [inputPrefill, setInputPrefill] = useState<string>('');
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [serviceLabel, setServiceLabel] = useState(connection ? 'Checking the stylist' : 'Demonstration replies on this device');
+  const [serviceLabel, setServiceLabel] = useState(connection ? 'Checking the stylist' : 'On-device replies on this device');
   const [serviceNotice, setServiceNotice] = useState<string | null>(null);
   const [localDemo, setLocalDemo] = useState(false);
   const [serverReady, setServerReady] = useState(!connection);
@@ -586,14 +586,14 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
       setServiceLabel(availability.label);
       setVoiceEnabled(Boolean(availability.voice?.voiceEnabled));
       if (!availability.acceptingMessages) {
-        setServiceNotice('Live AI is switched off. You can continue with the labelled demonstration on this device.');
+        setServiceNotice('Live AI is switched off. You can continue with the on-device preview on this device.');
         setOfferLocalDemo(true);
         setServerReady(true);
         return;
       }
       // Look consults start a dedicated fresh chat — do not restore an older thread over it.
       if (openForLook) {
-        setServiceNotice(availability.liveEnabled ? null : 'These replies come from the demonstration stylist, not a live model.');
+        setServiceNotice(availability.liveEnabled ? null : 'These replies come from the on-device stylist, not a live model.');
         setServerReady(true);
         return;
       }
@@ -614,7 +614,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         setMessages(mapped);
         rememberGarmentFromMessages(mapped);
       }
-      setServiceNotice(availability.liveEnabled ? null : 'These replies come from the demonstration stylist, not a live model.');
+      setServiceNotice(availability.liveEnabled ? null : 'These replies come from the on-device stylist, not a live model.');
       setServerReady(true);
     }).catch((error: unknown) => {
       if (cancelled) return;
@@ -1130,7 +1130,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
             <div className="text-center">
               <span className="text-[10px] font-medium tracking-wide text-[#866a40]/90 inline-flex items-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-[#B49361]" />
-                {localDemo || !connection ? 'Demonstration replies on this device' : serviceLabel}
+                {localDemo || !connection ? 'On-device replies on this device' : serviceLabel}
               </span>
               {connection && !connection.aiConsent && !localDemo && (
                 <div className="mt-2 rounded-xl border border-[#242326]/8 bg-white/70 px-3 py-2.5 text-xs text-[#5C585E] text-left">
@@ -1148,10 +1148,10 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
                   {offerLocalDemo && connection && !localDemo && (
                     <button type="button" className="mt-2 font-semibold text-[#9C6A61]" onClick={() => {
                       setLocalDemo(true);
-                      setServiceLabel('Demonstration replies on this device');
-                      setServiceNotice('You are using the on-device demonstration. It is not a live model, and it can show sample shop cards.');
+                      setServiceLabel('On-device replies on this device');
+                      setServiceNotice('You are using the on-device preview. It is not a live model, and it can show sample shop cards.');
                     }}>
-                      Use the on-device demonstration
+                      Use the on-device preview
                     </button>
                   )}
                 </div>

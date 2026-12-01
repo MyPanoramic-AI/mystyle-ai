@@ -82,7 +82,7 @@ export class MockTextProvider implements TextProvider {
         lookVisualIntent: true,
         lookVisualPrompt: latest.slice(0, 700),
         responseText: hasImage
-          ? `I would visualize those changes on your photo${colourNote}${avoidNote}. On the live stylist this becomes a look image; this demonstration reply stays text-only.`
+          ? `I would visualize those changes on your photo${colourNote}${avoidNote}. On the live stylist this becomes a look image; this on-device reply stays text-only.`
           : `I would create a look visualization for that request${colourNote}${avoidNote}. Attach a photo (or save a profile portrait) on the live stylist so the image can keep your likeness.`,
         outfitTitle: 'Look visualization',
         accessories: ['statement earrings', 'structured bag'],

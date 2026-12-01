@@ -231,7 +231,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
   const handleAddToBag = (product: BeautyProductItem) => {
     if (accountBeauty) {
       setBeautyBag((current) => current.some((item) => item.id === product.id) ? current : [...current, product]);
-      showToast('Added to the demonstration list. These prices are not verified shop prices.');
+      showToast('Added to the sample list. These prices are not verified shop prices.');
       return;
     }
     addProductToBeautyBag(product);
@@ -372,7 +372,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
         <p className="mb-4 rounded-2xl border border-[#B49361]/30 bg-[#E5CDBE]/30 px-4 py-3 text-xs text-[#242326]">
           {accountBeauty
             ? 'These cards are editorial inspiration, not a makeover of you. Preview generation is not yet available. Saved selections stay on this account.'
-            : 'Demonstration saves stay in this browser. They are not part of a saved account, and these photographs are not a makeover.'}
+            : 'Preview saves stay in this browser. They are not part of a saved account, and these photographs are not a makeover.'}
         </p>
         {/* TAB 1: Complete Looks */}
         {activeTab === 'complete-looks' && (
@@ -699,7 +699,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
                 </h2>
                 <p className="text-xs text-[#5C585E]">
                   {accountBeauty
-                    ? 'Demonstration list only. These names and prices are not verified shop listings.'
+                    ? 'Sample list only. These names and prices are not verified shop listings.'
                     : 'Cosmetics, hair treatments, and luxury nail lacquers curated from South African retailers.'}
                 </p>
               </div>
@@ -768,7 +768,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
 
                 <div className="p-4 bg-[#F6F2EC]/50 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[#5C585E]">Demonstration estimate:</span>
+                    <span className="text-xs text-[#5C585E]">Sample estimate:</span>
                     <div className="text-base font-bold text-[#242326]">Demo R{bagTotalZar.toLocaleString()}</div>
                   </div>
                   <button
@@ -776,7 +776,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
                     className="px-4 py-2 bg-[#9C6A61] text-white text-xs font-medium rounded-xl hover:bg-[#8A5B53] cursor-pointer shadow-xs flex items-center gap-1.5"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Open demonstration shop</span>
+                    <span>Open sample shop</span>
                   </button>
                 </div>
               </div>

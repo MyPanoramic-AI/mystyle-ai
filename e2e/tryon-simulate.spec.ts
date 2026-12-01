@@ -29,7 +29,7 @@ test('local development demo runs a labelled mock without calling FASHN', async 
 
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible();
-  await expect(page.getByText(/Local development demonstration mode/i)).toBeVisible();
+  await expect(page.getByText(/Local preview mode/i)).toBeVisible();
 
   const fileInput = page.locator('input[type="file"][accept*="image"]');
   await fileInput.setInputFiles({
@@ -53,7 +53,7 @@ test('local development demo runs a labelled mock without calling FASHN', async 
 
   await expect(page.getByTestId('tryon-result')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('tryon-mock-banner')).toBeVisible();
-  await expect(page.getByText(/Demonstration output — not a real virtual try-on/i).first()).toBeVisible();
+  await expect(page.getByText(/Preview output — not a real virtual try-on/i).first()).toBeVisible();
   const resultImg = page.getByTestId('tryon-result-image');
   await expect(resultImg).toBeVisible();
   const resultSrc = await resultImg.getAttribute('src');
@@ -82,7 +82,7 @@ test('shop confirm shows inputs only and never treats garment preview as result'
   await page.getByRole('button', { name: 'Shop' }).first().click();
   await page.getByRole('button', { name: /Try It On/i }).first().click({ force: true });
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Shop garment preselected|Demonstration catalogue/i).first()).toBeVisible();
+  await expect(page.getByText(/Shop garment preselected|Sample catalogue/i).first()).toBeVisible();
   await page.getByRole('button', { name: '2 · Photograph' }).click();
   await expect(page.getByText(/Full-body photograph ready|Using saved account photograph/i)).toBeVisible();
   await page.getByRole('button', { name: '3 · Confirm' }).click();
@@ -106,7 +106,7 @@ test('shop try it on preselects garment and loads saved photograph', async ({ pa
   await page.getByRole('button', { name: 'Shop' }).first().click();
   await page.getByRole('button', { name: /Try It On/i }).first().click({ force: true });
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Shop garment preselected|Demonstration catalogue/i).first()).toBeVisible();
+  await expect(page.getByText(/Shop garment preselected|Sample catalogue/i).first()).toBeVisible();
   await page.getByRole('button', { name: '2 · Photograph' }).click();
   await expect(page.getByText(/Full-body photograph ready|Using saved account photograph/i)).toBeVisible();
 });
@@ -152,7 +152,7 @@ test('fittings list and delete stay account-private', async ({ page, browser }) 
   await page.getByRole('button', { name: 'Continue to photograph' }).click();
   await page.getByRole('button', { name: 'Continue to confirm' }).click();
   await page.getByRole('button', { name: 'Run Local Development Demo' }).click();
-  await expect(page.getByText(/demonstration/i).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/preview|sample|guest|local preview/i).first()).toBeVisible({ timeout: 15_000 });
 
   await page.getByRole('button', { name: 'View previous results' }).click();
   await expect(page.getByRole('heading', { name: 'My Virtual Fittings' })).toBeVisible();

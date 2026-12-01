@@ -1,7 +1,7 @@
 import type { Sql } from '../db.js';
 import { SA_RETAILER_REGISTRY } from '../shop/retailers.js';
 
-/** Demonstration catalogue hosts (legacy demo garments). */
+/** Sample catalogue hosts (legacy demo garments). */
 const DEMO_HOSTS = new Set(['images.unsplash.com', 'plus.unsplash.com']);
 
 /**

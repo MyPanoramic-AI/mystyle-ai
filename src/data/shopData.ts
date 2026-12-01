@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * 
  * South African Smart Shopping & Price Comparison Catalogue.
- * Purely illustrative demonstration dataset for frontend prototyping.
+ * Purely illustrative local dataset for frontend prototyping.
  * All prices, stock, and retailer affiliations are mock representations.
  */
 

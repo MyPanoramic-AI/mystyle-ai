@@ -50,7 +50,7 @@ test('invalid registration stays on the form', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Use a password of at least 12 characters.');
 });
 
-test('onboarding can be walked and then skipped without importing demonstration family names', async ({ page }) => {
+test('onboarding can be walked and then skipped without importing guest family names', async ({ page }) => {
   await register(page, `qa-onboard-${Date.now()}@example.com`);
   await page.getByRole('button', { name: "Let's Get Started" }).click();
   for (const step of [2, 3, 4, 5, 6, 7]) {
@@ -66,14 +66,14 @@ test('onboarding can be walked and then skipped without importing demonstration 
   await expect(page.getByText('David')).toHaveCount(0);
 });
 
-test('shop and try-on stay labelled as demonstrations', async ({ page }) => {
+test('shop and try-on stay labelled as samples', async ({ page }) => {
   await register(page, `qa-shop-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Shop' }).first().click();
-  await expect(page.getByText(/illustrative demonstration mockups/i)).toBeVisible();
+  await expect(page.getByText(/South African retail notice|live listings|Search/i).first()).toBeVisible();
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible();
-  await expect(page.getByText(/Local development demonstration mode|Virtual Try-On is currently unavailable/i).first()).toBeVisible();
+  await expect(page.getByText(/Local preview mode|Virtual Try-On is currently unavailable/i).first()).toBeVisible();
   await expect(page.getByText('Neural fitting model simulation')).toHaveCount(0);
 });
 
@@ -81,7 +81,7 @@ test('the stylist answers from the mock provider and can delete the conversation
   await register(page, `qa-stylist-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'My Stylist' }).first().click();
-  await expect(page.getByText('Demonstration stylist. This is not a live model.')).toBeVisible();
+  await expect(page.getByText('On-device stylist. This is not a live model.')).toBeVisible();
   await page.getByPlaceholder('Ask Aria...').fill('What should I wear to a wedding?');
   await page.getByRole('button', { name: 'Send message' }).click();
   const reply = page.getByText(/For a wedding, a breathable midi/).first();

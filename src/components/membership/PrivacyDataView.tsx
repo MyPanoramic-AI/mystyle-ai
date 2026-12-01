@@ -213,7 +213,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           Privacy & Data Protection
         </h2>
         <p className="text-xs text-[#5C585E]">
-          Account privacy controls use the signed-in server. Browser demonstration toggles below stay local and are not a legal privacy notice.
+          Account privacy controls use the signed-in server. Browser-only toggles below stay local and are not a legal privacy notice.
         </p>
       </div>
 
@@ -245,7 +245,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             { purpose: 'private_photo_storage', label: 'Private photograph storage', detail: 'Stores adult styling photographs privately for this account. Does not authorise FASHN, OpenAI, Gemini, or any external image AI.' },
             { purpose: 'ai_personalisation', label: 'Optional AI personalisation', detail: 'Allows the stylist to use saved style lists when personalisation is on. It does not start live model calls by itself.' },
             { purpose: 'marketing', label: 'Optional marketing communications', detail: 'Separate from styling. Defaults off.' },
-            { purpose: 'browser_profile_import', label: 'Optional import of previous browser profile data', detail: 'Does not import demonstration family or child profiles.' },
+            { purpose: 'browser_profile_import', label: 'Optional import of previous browser profile data', detail: 'Does not import guest family or child profiles.' },
           ].map((item) => {
             const focused = focusPurpose === item.purpose;
             return (
@@ -313,7 +313,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
         <div className="pt-2 space-y-3 border-t border-[#242326]/8">
           <h4 className="text-xs font-semibold text-[#242326]">Authenticated account export</h4>
           <p className="text-[11px] text-[#5C585E]">
-            Downloads a private ZIP of this account's server records after password confirmation. Browser demonstration data is not included.
+            Downloads a private ZIP of this account's server records after password confirmation. Browser-only data is not included.
           </p>
           <input
             type="password"
@@ -368,14 +368,14 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
       {saveSuccess && (
         <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-xs font-medium text-emerald-800 flex items-center gap-2.5 animate-fadeIn shadow-xs">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Browser demonstration privacy preferences updated locally.</span>
+          <span>Browser-only privacy preferences updated locally.</span>
         </div>
       )}
 
       {downloadSuccess && (
         <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-xs font-medium text-emerald-800 flex items-center gap-2.5 animate-fadeIn shadow-xs">
           <Download className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Browser demonstration export downloaded. This is not the signed-in account archive.</span>
+          <span>Browser-only export downloaded. This is not the signed-in account archive.</span>
         </div>
       )}
 
@@ -386,7 +386,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           </div>
           <div>
             <h3 className="font-serif text-base font-semibold text-[#242326]">
-              Browser demonstration photo preferences
+              Browser-only photo preferences
             </h3>
             <p className="text-xs text-[#5C585E]">
               These toggles only update localStorage. They do not control the account media store.
@@ -398,7 +398,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           <div className="py-3.5 flex items-center justify-between gap-4">
             <div>
               <span className="text-xs font-semibold text-[#242326] block">Ephemeral Fitting Photos Mode</span>
-              <span className="text-[11px] text-[#5C585E] block">Browser demonstration preference only.</span>
+              <span className="text-[11px] text-[#5C585E] block">Browser-only preference only.</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0">
               <input type="checkbox" checked={formData.ephemeralPhotosOnly} onChange={(e) => handleToggle('ephemeralPhotosOnly', e.target.checked)} className="sr-only peer" />
@@ -408,7 +408,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           <div className="py-3.5 flex items-center justify-between gap-4">
             <div>
               <span className="text-xs font-semibold text-[#242326] block">Cache High-Resolution Fitting Room Renders Locally</span>
-              <span className="text-[11px] text-[#5C585E] block">Browser demonstration preference only. Generation is not active.</span>
+              <span className="text-[11px] text-[#5C585E] block">Browser-only preference only. Generation is not active.</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0">
               <input type="checkbox" checked={formData.storeHighResTryOnsLocally} onChange={(e) => handleToggle('storeHighResTryOnsLocally', e.target.checked)} className="sr-only peer" />
@@ -424,7 +424,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif text-base font-semibold text-[#242326]">Browser demonstration learning preferences</h3>
+            <h3 className="font-serif text-base font-semibold text-[#242326]">Browser-only learning preferences</h3>
             <p className="text-xs text-[#5C585E]">Local only. Signed-in AI personalisation uses the account controls above.</p>
           </div>
         </div>
@@ -432,7 +432,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           <div className="py-3.5 flex items-center justify-between gap-4">
             <div>
               <span className="text-xs font-semibold text-[#242326] block">Continuous Aesthetic DNA Learning</span>
-              <span className="text-[11px] text-[#5C585E] block">Browser demonstration preference only.</span>
+              <span className="text-[11px] text-[#5C585E] block">Browser-only preference only.</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0">
               <input type="checkbox" checked={formData.allowStyleRecommendationsLearning} onChange={(e) => handleToggle('allowStyleRecommendationsLearning', e.target.checked)} className="sr-only peer" />
@@ -442,7 +442,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           <div className="py-3.5 flex items-center justify-between gap-4">
             <div>
               <span className="text-xs font-semibold text-[#242326] block">Personalized South African Retailer Matching</span>
-              <span className="text-[11px] text-[#5C585E] block">Browser demonstration preference only. Live retailer feeds are not connected.</span>
+              <span className="text-[11px] text-[#5C585E] block">Browser-only preference only. Live retailer feeds are not connected.</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0">
               <input type="checkbox" checked={formData.allowRetailerPersonalization} onChange={(e) => handleToggle('allowRetailerPersonalization', e.target.checked)} className="sr-only peer" />
@@ -451,7 +451,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           </div>
           <div className="py-3.5 flex items-center justify-between gap-4">
             <div>
-              <span className="text-xs font-semibold text-[#242326] block">Demonstration retention window</span>
+              <span className="text-xs font-semibold text-[#242326] block">Local retention window</span>
               <span className="text-[11px] text-[#5C585E] block">Not applied to the account database. Server retention remains undecided or operator-controlled.</span>
             </div>
             <select value={formData.dataRetentionMonths} onChange={(e) => handleToggle('dataRetentionMonths', Number(e.target.value))} className="px-3 py-1.5 text-xs rounded-xl bg-[#FAF7F2] border border-[#242326]/15 font-medium">
@@ -470,13 +470,13 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             <Download className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif text-base font-semibold text-[#242326]">Browser demonstration export</h3>
-            <p className="text-xs text-[#5C585E]">Downloads localStorage demonstration data only.</p>
+            <h3 className="font-serif text-base font-semibold text-[#242326]">Browser-only export</h3>
+            <p className="text-xs text-[#5C585E]">Downloads localStorage local data only.</p>
           </div>
         </div>
         <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF7F2] border border-[#242326]/6">
           <div className="text-xs text-[#5C585E]">
-            <span className="font-semibold text-[#242326] block mb-0.5">Export browser demonstration package</span>
+            <span className="font-semibold text-[#242326] block mb-0.5">Export browser-only package</span>
             <span>Not an authenticated account archive.</span>
           </div>
           <button onClick={handleDownload} className="px-4 py-2.5 rounded-xl bg-[#242326] hover:bg-[#38363a] text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
@@ -492,9 +492,9 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             <Trash2 className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif text-base font-semibold text-red-950">Clear local demonstration data</h3>
+            <h3 className="font-serif text-base font-semibold text-red-950">Clear local local data</h3>
             <p className="text-xs text-red-700/80">
-              Clears browser demonstration keys on this device only. It does not delete the signed-in server account.
+              Clears browser-only keys on this device only. It does not delete the signed-in server account.
             </p>
           </div>
         </div>
@@ -512,9 +512,9 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h3 className="font-serif text-xl font-semibold text-[#242326]">Clear local demonstration data?</h3>
+            <h3 className="font-serif text-xl font-semibold text-[#242326]">Clear local local data?</h3>
             <p className="text-xs text-[#5C585E] leading-relaxed">
-              This clears browser localStorage demonstration keys on this device. Your signed-in account on the server is unchanged.
+              This clears browser localStorage local keys on this device. Your signed-in account on the server is unchanged.
             </p>
             <div className="pt-3 flex justify-end gap-3">
               <button onClick={() => setShowResetModal(false)} className="px-4 py-2 text-xs font-medium text-[#5C585E] hover:text-[#242326] cursor-pointer">Cancel</button>

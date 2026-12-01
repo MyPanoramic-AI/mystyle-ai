@@ -163,7 +163,7 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
-                Demonstration Retailers
+                Preview Retailers
               </label>
               <span className="text-[10px] text-[#5C585E] italic">Mock stores</span>
             </div>
@@ -368,7 +368,7 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
               <Sparkles className="w-4 h-4 text-[#866a40]" />
               <div>
                 <span className="text-xs font-semibold text-[#242326]">
-                  Demonstration Sale Items Only
+                  Preview Sale Items Only
                 </span>
                 <p className="text-[10px] text-[#5C585E]">
                   Show items with simulated seasonal price reductions

@@ -61,7 +61,7 @@ export const DigitalWardrobeCard: React.FC<DigitalWardrobeCardProps> = ({
               </div>
               <div className="flex items-center gap-1.5 text-white/90">
                 <TrendingUp className="w-3.5 h-3.5 text-[#866a40]" />
-                <span>{accountCounts ? 'Gap suggestions are a demonstration' : 'Gap Intelligence Active'}</span>
+                <span>{accountCounts ? 'Gap suggestions are a preview' : 'Gap Intelligence Active'}</span>
               </div>
             </div>
           </div>

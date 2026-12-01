@@ -250,7 +250,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 No sample outfits here
               </h2>
               <p className="text-sm text-[#5C585E] max-w-2xl leading-relaxed">
-                Demonstration lookbooks have been removed. Open Saved Looks for outfits you kept,
+                Sample lookbooks have been removed. Open Saved Looks for outfits you kept,
                 ask the stylist to build from your wardrobe, or shop live South African retailers.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
@@ -325,7 +325,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                     No sample outfits
                   </h3>
                   <p className="text-xs text-[#5C585E] leading-relaxed">
-                    Demonstration lookbooks are removed. Use Saved Looks, your wardrobe, the stylist, or live shop search instead.
+                    Sample lookbooks are removed. Use Saved Looks, your wardrobe, the stylist, or live shop search instead.
                   </p>
                 </div>
                 <button

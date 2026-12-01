@@ -13,7 +13,7 @@ export const DELETION_EXPLANATION = {
     'Private photographs owned by this account will be deleted from private storage.',
     'You will not be able to sign in again with this email on this account.',
     'Credit ledger, provider-usage, and audit records may be kept in a minimised form for accounting or security until a retention period is approved.',
-    'This action does not clear browser demonstration data on other devices. Use Clear local demonstration data for this browser.',
+    'This action does not clear browser-only data on other devices. Use Clear local local data for this browser.',
   ],
   retainedPendingReview: [
     'credit_ledger',

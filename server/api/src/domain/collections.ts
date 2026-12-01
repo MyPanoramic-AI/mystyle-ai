@@ -52,7 +52,7 @@ function imageReference(value: unknown): string | null {
   if (text.length > 1000) {
     throw new ApiError('invalid_wardrobe', 'imageUrl is too long (max 1000 characters).', 400);
   }
-  // Catalogue assets, private media paths, or https demonstration references.
+  // Catalogue assets, private media paths, or https sample references.
   if (
     text.startsWith('/assets/')
     || text.startsWith('/images/')
@@ -369,13 +369,13 @@ const DEMO_CATALOGUE_SOURCE = 'mystyle_demo_catalogue';
 
 function savedProductView(row: Record<string, unknown>): Record<string, unknown> {
   const retailerSource = String(row.retailerSource);
-  const demonstration = retailerSource === DEMO_CATALOGUE_SOURCE || retailerSource.startsWith('demo_');
+  const preview = retailerSource === DEMO_CATALOGUE_SOURCE || retailerSource.startsWith('demo_');
   return {
     ...row,
-    demonstration,
-    sourceKind: demonstration ? 'demonstration_catalogue' : 'retailer_reference',
-    label: demonstration
-      ? 'Demonstration catalogue reference. Not a verified live retailer offer.'
+    demonstration: preview,
+    sourceKind: preview ? 'sample_catalogue' : 'retailer_reference',
+    label: preview
+      ? 'Sample catalogue reference. Not a verified live retailer offer.'
       : 'Saved product reference. Availability and price are not confirmed live.',
   };
 }

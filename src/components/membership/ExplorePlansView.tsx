@@ -55,7 +55,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
     setSuccessMessage(
       accountMode
         ? `Activating ${plan?.name ?? planId} (${serverCode}) on your account. Provisional entitlement only — no card charge.`
-        : `Demonstration only: ${plan?.name} is shown in this browser. No payment was taken.`,
+        : `Preview only: ${plan?.name} is shown in this browser. No payment was taken.`,
     );
     setTimeout(() => {
       setSuccessMessage(null);
@@ -107,7 +107,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
             >
               <span>Annual Billing</span>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#B49361] text-[#242326]">
-                Demonstration
+                Preview
               </span>
             </button>
           </div>
@@ -276,7 +276,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
             <ShieldCheck className="w-4 h-4 text-[#B49361]" />
             Cancel Anytime
           </span>
-          <p>This is a demonstration control. Nothing is billed, and the plan can be changed again in this browser.</p>
+          <p>This is a preview control. Nothing is billed, and the plan can be changed again in this browser.</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
@@ -292,7 +292,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
             <Info className="w-4 h-4 text-[#242326]" />
             Local Currency
           </span>
-          <p>Plan figures are demonstration amounts in rand. They are not a VAT invoice and no payment is processed.</p>
+          <p>Plan figures are preview amounts in rand. They are not a VAT invoice and no payment is processed.</p>
         </div>
       </div>
     </div>

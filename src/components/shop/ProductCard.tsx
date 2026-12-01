@@ -40,7 +40,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       if (onToast) {
         onToast(
           nowSaved
-            ? `Saved demonstration reference for "${product.name}"`
+            ? `Saved sample reference for "${product.name}"`
             : `Removed "${product.name}" from saved`,
         );
       }

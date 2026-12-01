@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Curated demonstration data for Family Profiles & Coordinated Family Styling.
+ * Curated local data for Family Profiles & Coordinated Family Styling.
  * Includes occasion presets, harmonised colour palettes, and coordinated outfit concepts.
  */
 

@@ -307,7 +307,7 @@ export function shopSearchQueryFromOutfit(outfit: StylistOutfitRecommendation): 
   const keywords: string[] = [];
   for (const piece of sources) {
     const clean = displayPieceName(piece.name)
-      .replace(/\b(your wardrobe|style suggestion|demonstration|from wardrobe)\b/gi, ' ')
+      .replace(/\b(your wardrobe|style suggestion|demonstration|preview|from wardrobe)\b/gi, ' ')
       .trim();
     for (const token of tokens(clean)) {
       if (!keywords.includes(token) && keywords.length < 5) keywords.push(token);
@@ -320,7 +320,7 @@ export function shopSearchQueryFromOutfit(outfit: StylistOutfitRecommendation): 
 
 function pieceSearchQuery(piece: OutfitPieceItem): string {
   const clean = displayPieceName(piece.name)
-    .replace(/\b(your wardrobe|style suggestion|demonstration|from wardrobe)\b/gi, ' ')
+    .replace(/\b(your wardrobe|style suggestion|demonstration|preview|from wardrobe)\b/gi, ' ')
     .trim();
   const keywords: string[] = [];
   for (const token of tokens(clean)) {

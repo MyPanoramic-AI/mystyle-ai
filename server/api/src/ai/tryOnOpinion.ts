@@ -133,7 +133,7 @@ export function buildLocalTryOnOpinion(profile: Record<string, unknown> | null, 
   }
   if (score <= -2 && tips.length === 0) tips.push('Try a clearer waist cue, or swap the loudest piece for something softer in your palette.');
   if (score >= 2) tips.push('Finish with a simple accessory so the silhouette stays the hero.');
-  if (demonstration) tips.push('This is a demonstration image — treat the styling advice as guidance, not a fit guarantee.');
+  if (demonstration) tips.push('This is a preview image — treat the styling advice as guidance, not a fit guarantee.');
   const verdict: TryOnOpinionVerdict = score <= -2 ? 'miss' : score >= 2 ? 'flatters' : 'mixed';
   const coreParts = [silhouette.line, style.line];
   if (verdict === 'flatters' && /hip/i.test(silhouette.line)) {
@@ -323,7 +323,7 @@ export async function tryOnOpinionForUser(
     .slice(0, 8);
   if (pieces.length === 0) throw new ApiError('invalid_message', 'Provide at least one garment piece for an opinion.', 400);
   const view = body.view === 'back' ? 'back' : 'front';
-  const demonstration = body.demonstration === true;
+  const preview = body.demonstration === true;
 
   let profile: Record<string, unknown> | null = null;
   try {
@@ -342,7 +342,7 @@ export async function tryOnOpinionForUser(
     profile = null;
   }
 
-  const local = buildLocalTryOnOpinion(profile, pieces, demonstration);
+  const local = buildLocalTryOnOpinion(profile, pieces, preview);
   const liveReady = runtime.config.provider === 'openai'
     && runtime.config.allowLive
     && Boolean(runtime.config.apiKey)

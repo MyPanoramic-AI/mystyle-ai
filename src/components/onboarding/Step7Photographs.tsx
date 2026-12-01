@@ -262,7 +262,7 @@ export const Step7Photographs: React.FC<Step7PhotographsProps> = ({
               </>
             ) : (
               <>
-                <strong>Demonstration mode:</strong> Photos stay in temporary browser memory only and are not uploaded.
+                <strong>Preview mode:</strong> Photos stay in temporary browser memory only and are not uploaded.
               </>
             )}
           </p>

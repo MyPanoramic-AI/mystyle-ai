@@ -77,10 +77,10 @@ export const MyMembershipView: React.FC<MyMembershipViewProps> = ({
 
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {accountMode ? `Account entitlement · ${accountStatus ?? 'active'}` : 'Browser demonstration'}
+              {accountMode ? `Account entitlement · ${accountStatus ?? 'active'}` : 'Browser-only'}
             </span>
             {accountMode ? (
-              <span className="sr-only">Browser demonstration is separate from this account entitlement.</span>
+              <span className="sr-only">Browser-only is separate from this account entitlement.</span>
             ) : null}
           </div>
 
@@ -108,19 +108,19 @@ export const MyMembershipView: React.FC<MyMembershipViewProps> = ({
                     : `R${publishedPrice ?? (membership.billingCycle === 'monthly' ? currentPlan.monthlyPriceZar : Math.round(currentPlan.yearlyPriceZar / 12))}`}
               </span>
               <span className="text-xs text-[#E5CDBE]/70 block">
-                {accountMode ? 'Provisional catalogue price · not billed' : 'Demonstration price, not billed'}
+                {accountMode ? 'Provisional catalogue price · not billed' : 'Sample price, not billed'}
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 mt-4 border-t border-white/10 text-xs">
             <div className="p-3 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10">
-              <span className="text-[#E5CDBE]/70 block mb-0.5">{accountMode ? 'Credit balance' : 'Demonstration allowance'}</span>
+              <span className="text-[#E5CDBE]/70 block mb-0.5">{accountMode ? 'Credit balance' : 'Sample allowance'}</span>
               <span className="font-semibold text-white text-sm flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
                 {accountMode
                   ? `${accountTestCredits ?? 0} test credits`
-                  : `${currentPlan.monthlyCredits} demonstration credits`}
+                  : `${currentPlan.monthlyCredits} sample credits`}
               </span>
             </div>
 
@@ -252,7 +252,7 @@ export const MyMembershipView: React.FC<MyMembershipViewProps> = ({
           <p>
             {accountMode
               ? 'Current membership and test credits come from the account server. Previewing a package never assigns a paid plan, never takes payment, and never changes your credit balance. No live credit card charges.'
-              : 'Demonstration browsing only. Tier switches and credit refills stay in local browser memory. No live credit card charges.'}
+              : 'Guest browsing only. Tier switches and credit refills stay in local browser memory. No live credit card charges.'}
           </p>
         </div>
       </div>

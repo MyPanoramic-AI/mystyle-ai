@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Demonstration dataset for IStyleU - Beauty Studio.
+ * Local dataset for IStyleU - Beauty Studio.
  */
 
 import {

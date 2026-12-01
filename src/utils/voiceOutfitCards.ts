@@ -1,5 +1,5 @@
 /**
- * Build demonstration outfit cards from spoken/typed Option 1–3 text
+ * Build preview outfit cards from spoken/typed Option 1–3 text
  * so Talk and Type can show the same garment-preview cards.
  */
 

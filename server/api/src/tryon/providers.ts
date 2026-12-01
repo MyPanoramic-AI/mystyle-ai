@@ -12,11 +12,11 @@ const FASHN_USD = 0.075;
 
 export class AccountMockProvider implements TryOnProvider {
   readonly id = 'mock';
-  readonly label = 'Local demonstration provider';
+  readonly label = 'Local preview provider';
   readonly model = 'mock-tryon-1';
   readonly availability = 'ready' as const;
   readonly imagesLeaveEnvironment = false;
-  readonly retentionSummary = 'Demonstration output stays on this account service and is never sent to FASHN or any external AI.';
+  readonly retentionSummary = 'Preview output stays on this account service and is never sent to FASHN or any external AI.';
 
   constructor(private readonly scenario: MockScenario = 'success') {}
 
@@ -35,11 +35,11 @@ export class AccountMockProvider implements TryOnProvider {
           actualCostUsd: 0,
         };
       case 'timeout':
-        throw new ApiError('timeout', 'The demonstration provider timed out.', 504);
+        throw new ApiError('timeout', 'The local preview provider timed out.', 504);
       case 'rate_limit':
-        throw new ApiError('rate_limit', 'The demonstration provider returned a rate limit.', 429);
+        throw new ApiError('rate_limit', 'The local preview provider returned a rate limit.', 429);
       case 'provider_error':
-        throw new ApiError('provider_error', 'The demonstration provider failed during generation.', 502);
+        throw new ApiError('provider_error', 'The local preview provider failed during generation.', 502);
       case 'invalid_output':
         return {
           providerJobId: 'mock-demo',
@@ -48,11 +48,11 @@ export class AccountMockProvider implements TryOnProvider {
           actualCostUsd: 0,
         };
       case 'invalid_credentials':
-        throw new ApiError('invalid_credentials', 'The demonstration provider rejected the credentials.', 401);
+        throw new ApiError('invalid_credentials', 'The local preview provider rejected the credentials.', 401);
       case 'missing_key':
-        throw new ApiError('missing_api_key', 'The demonstration provider has no API key.', 400);
+        throw new ApiError('missing_api_key', 'The local preview provider has no API key.', 400);
       default:
-        throw new ApiError('provider_error', 'Unknown demonstration scenario.', 500);
+        throw new ApiError('provider_error', 'Unknown preview scenario.', 500);
     }
   }
 }
@@ -80,7 +80,7 @@ export function listAccountProviders(config: TryOnConfig, quality: Quality = 'st
       estimatedCostUsd: 0,
       liveCapable: false,
       credentialsConfigured: true,
-      note: 'Produces a labelled demonstration image. Does not call FASHN and does not consume purchased credits.',
+      note: 'Produces an on-device preview image. Does not call FASHN and does not consume purchased credits.',
     },
     {
       id: v16.id,

@@ -362,7 +362,7 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
           <span>
             {usesAccount
               ? (testCredits === null ? 'Test credits unavailable' : `${testCredits} test credits`)
-              : `${credits.remainingCredits + credits.bonusCredits} demonstration credits`}
+              : `${credits.remainingCredits + credits.bonusCredits} sample credits`}
           </span>
         </button>
       </div>

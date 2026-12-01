@@ -40,7 +40,7 @@ export interface TryOnJobView {
   personMediaId: string;
   garmentMediaId: string;
   resultMediaId: string | null;
-  resultKind: 'demonstration' | 'provider' | null;
+  resultKind: 'preview' | 'provider' | null;
   demonstration: boolean;
   label: string;
   errorCode: string | null;
@@ -64,7 +64,7 @@ interface JobRow {
   personMediaId: string;
   garmentMediaId: string;
   resultMediaId: string | null;
-  resultKind: 'demonstration' | 'provider' | null;
+  resultKind: 'preview' | 'demonstration' | 'provider' | null;
   demonstration: number;
   creditReservationId: string | null;
   creditOperationId: string | null;
@@ -144,7 +144,7 @@ function assertScenario(value: unknown): MockScenario | null {
   if (value === undefined || value === null || value === '') return null;
   const allowed: MockScenario[] = ['success', 'timeout', 'rate_limit', 'provider_error', 'invalid_output', 'invalid_credentials', 'missing_key'];
   if (typeof value !== 'string' || !allowed.includes(value as MockScenario)) {
-    throw new ApiError('invalid_mock_scenario', 'That demonstration scenario is not supported.', 400);
+    throw new ApiError('invalid_mock_scenario', 'That preview scenario is not supported.', 400);
   }
   return value as MockScenario;
 }
@@ -175,10 +175,10 @@ function toView(row: JobRow, duplicate = false): TryOnJobView {
     personMediaId: row.personMediaId,
     garmentMediaId: row.garmentMediaId,
     resultMediaId: row.resultMediaId,
-    resultKind: row.resultKind,
+    resultKind: row.resultKind === 'demonstration' ? 'preview' : row.resultKind,
     demonstration: row.demonstration === 1,
     label: row.demonstration === 1
-      ? 'Demonstration output — not a real virtual try-on.'
+      ? 'Preview output — not a real virtual try-on.'
       : 'Provider try-on result',
     errorCode: row.errorCode,
     errorMessage: row.errorMessage,
@@ -332,7 +332,7 @@ async function loadCatalogueGarmentBytes(options: {
   } catch {
     throw new ApiError(
       'invalid_garment_url',
-      'Shop garment images must be catalogue assets or an allowed demonstration image host.',
+      'Shop garment images must be catalogue assets or an allowed sample image host.',
       400,
     );
   }
@@ -407,7 +407,7 @@ export function tryOnAvailability(db: Sql, userId: string, config: TryOnConfig) 
     note: generationMode === 'live'
       ? 'Live FASHN generation is available for this account when consent and credits allow. Images leave this environment.'
       : generationMode === 'local_mock'
-        ? 'Local development demonstration mode only. This does not call FASHN and is not a real virtual try-on.'
+        ? 'Local preview mode only. This does not call FASHN and is not a real virtual try-on.'
         : 'Virtual Try-On is currently unavailable. Your photographs have not been sent for AI processing.',
   };
 }
@@ -493,7 +493,7 @@ export function listTryOnGarments(db: Sql, userId: string): {
     preferredSource,
     shop: {
       selection: 'client_preload',
-      note: 'IStyleU Shop demonstration listings are chosen in Shop and arrive here as a preloaded garment image. They are demonstration catalogue references, not verified retailer products.',
+      note: 'IStyleU Shop sample listings are chosen in Shop and arrive here as a preloaded garment image. They are sample catalogue references, not verified retailer products.',
     },
   };
 }
@@ -557,7 +557,7 @@ export async function prepareTryOnJob(options: {
     note: live
       ? 'Preparation only. No FASHN request was sent and no credits were reserved.'
       : options.config.allowCustomerMock
-        ? 'Preparation only. A local development demonstration would not call FASHN or consume purchased credits.'
+        ? 'Preparation only. A local preview would not call FASHN or consume purchased credits.'
         : 'Virtual Try-On is unavailable. Photographs will not be sent for AI processing.',
   };
 }
@@ -607,7 +607,7 @@ async function resolveTryOnInputs(options: {
   const category = assertCategory(options.body.category);
   const scenario = assertScenario(options.body.mockScenario);
   if (scenario && providerId !== 'mock') {
-    throw new ApiError('invalid_mock_scenario', 'Demonstration scenarios apply only to the demonstration provider.', 400);
+    throw new ApiError('invalid_mock_scenario', 'Preview scenarios apply only to the local preview provider.', 400);
   }
 
   const personMediaId = text(options.body.personMediaId, 'personMediaId', 8, 80);
@@ -730,7 +730,7 @@ export async function createTryOnJob(options: {
   if (!live && !options.config.allowCustomerMock) {
     throw new ApiError(
       'mock_tryon_disabled',
-      'Demonstration try-on is not available in this environment. Live generation stays off until explicitly approved.',
+      'Preview try-on is not available in this environment. Live generation stays off until explicitly approved.',
       403,
     );
   }
@@ -982,7 +982,7 @@ export async function runTryOnJob(options: {
         provider_job_id = ?, updated_at = ?, finished_at = ?, error_code = NULL, error_message = NULL WHERE id = ?`,
     ).run(
       saved.id,
-      demonstration ? 'demonstration' : 'provider',
+      demonstration ? 'preview' : 'provider',
       demonstration,
       result.providerJobId,
       stamp(options.now),

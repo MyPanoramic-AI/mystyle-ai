@@ -368,7 +368,7 @@ export interface TryOnJobRecord {
   personMediaId: string;
   garmentMediaId: string;
   resultMediaId: string | null;
-  resultKind: 'demonstration' | 'provider' | null;
+  resultKind: 'preview' | 'provider' | null;
   demonstration: boolean;
   label: string;
   errorCode: string | null;

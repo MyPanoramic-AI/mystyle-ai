@@ -75,8 +75,8 @@ class FamilyService {
   private listeners: Array<() => void> = [];
 
   constructor() {
-    // Demonstration profiles are returned only when a screen asks for browser storage.
-    // They are never written until the demonstration user edits them, and never uploaded.
+    // Guest profiles are returned only when a screen asks for browser storage.
+    // They are never written until the preview user edits them, and never uploaded.
   }
 
   public subscribe(listener: () => void): () => void {

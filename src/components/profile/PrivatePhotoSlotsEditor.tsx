@@ -193,7 +193,7 @@ export const PrivatePhotoSlotsEditor: React.FC<PrivatePhotoSlotsEditorProps> = (
             </>
           ) : (
             <>
-              Demonstration mode: photographs stay in temporary browser memory only and are not uploaded to an account.
+              Preview mode: photographs stay in temporary browser memory only and are not uploaded to an account.
             </>
           )}
         </p>

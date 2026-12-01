@@ -19,7 +19,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return out;
 }
 
-/** Distinct demonstration PNG — never presented as a real FASHN output. */
+/** Distinct preview PNG — never presented as a real FASHN output. */
 export function demonstrationPng(width = 48, height = 64): Buffer {
   const raw = Buffer.alloc((width * 3 + 1) * height);
   for (let y = 0; y < height; y += 1) {

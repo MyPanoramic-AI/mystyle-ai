@@ -217,7 +217,7 @@ export const BeautyDetailModal: React.FC<BeautyDetailModalProps> = ({
               {/* Curated Products List */}
               <div className="pt-2">
                 <h5 className="text-xs font-mono tracking-wider uppercase text-[#5C585E] mb-2">
-                  Curated demonstration products ({completeLook.curatedProducts.length})
+                  Curated preview products ({completeLook.curatedProducts.length})
                 </h5>
                 <div className="space-y-2">
                   {completeLook.curatedProducts.map((prod) => (

@@ -721,8 +721,8 @@ export default function App({ account }: { account: ReadyAccount }) {
       ) : null}
       {account.mode === 'demo' ? (
         <div className="max-w-4xl mx-auto mb-4 rounded-2xl border border-[#B49361]/40 bg-[#E5CDBE]/30 px-4 py-3 text-sm text-[#242326] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <span>Demonstration profile. This is not a saved customer account.</span>
-          <button type="button" className="text-xs font-semibold uppercase tracking-wider text-[#9C6A61]" onClick={account.leaveDemo}>Leave demonstration</button>
+          <span>Guest profile. This is not a saved customer account.</span>
+          <button type="button" className="text-xs font-semibold uppercase tracking-wider text-[#9C6A61]" onClick={account.leaveDemo}>Leave guest mode</button>
         </div>
       ) : null}
       <Suspense fallback={<SubpageFallback />}>
@@ -752,7 +752,7 @@ export default function App({ account }: { account: ReadyAccount }) {
           onSendToTryOn={handleSendFamilyToTryOn}
           onSendToShop={handleSendFamilyToShop}
           onAskStylist={handleAskStylistFamily}
-          browserNotice={account.mode === 'account' ? 'Family profiles and event plans are saved with this account. Dependent profiles cannot sign in, and they are not sent to AI or shopping services.' : 'Demonstration family profiles stay in this browser. They are not part of a saved account.'}
+          browserNotice={account.mode === 'account' ? 'Family profiles and event plans are saved with this account. Dependent profiles cannot sign in, and they are not sent to AI or shopping services.' : 'Guest family profiles stay in this browser. They are not part of a saved account.'}
           accountFamily={account.family}
           onBack={() => {
             setActiveSubpage(null);

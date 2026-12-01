@@ -65,7 +65,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       if (onToast) {
         onToast(
           nowSaved
-            ? `Saved demonstration reference for "${product.name}"`
+            ? `Saved sample reference for "${product.name}"`
             : `Removed "${product.name}" from saved items`,
         );
       }
@@ -212,7 +212,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-2 gap-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
-                    {isLive ? 'Available sizes' : 'Demonstration Sizes'}
+                    {isLive ? 'Available sizes' : 'Sample sizes'}
                   </label>
                   <span className="text-[10px] text-[#5C585E] text-right">
                     {sizeAutoPicked

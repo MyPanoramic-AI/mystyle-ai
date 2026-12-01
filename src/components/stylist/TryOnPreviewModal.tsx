@@ -103,7 +103,7 @@ export const TryOnPreviewModal: React.FC<TryOnPreviewModalProps> = ({
                     Silhouette Fit Simulation
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-[#1B382B]/10 text-[#1B382B] font-medium">
-                    <Check className="w-3 h-3" /> Demonstration preview
+                    <Check className="w-3 h-3" /> Style preview
                   </span>
                 </div>
 
@@ -156,7 +156,7 @@ export const TryOnPreviewModal: React.FC<TryOnPreviewModalProps> = ({
                     <div className="text-[11px] text-[#5C585E] flex items-center gap-2">
                       <span className="text-[#9C6A61] font-medium">{piece.retailer}</span>
                       <span>·</span>
-                      <span className="text-emerald-700">Demonstration</span>
+                      <span className="text-emerald-700">Preview</span>
                     </div>
                   </div>
                   <span className="font-semibold text-[#242326] shrink-0">

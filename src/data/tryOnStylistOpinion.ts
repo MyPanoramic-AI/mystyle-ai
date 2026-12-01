@@ -172,7 +172,7 @@ export function buildLocalTryOnOpinion(input: TryOnOpinionInput): TryOnOpinion {
     tips.push('Finish with a simple accessory so the silhouette stays the hero.');
   }
   if (input.demonstration) {
-    tips.push('This is a demonstration image — treat the styling advice as guidance, not a fit guarantee.');
+    tips.push('This is a preview image — treat the styling advice as guidance, not a fit guarantee.');
   }
 
   const coreParts = [silhouette.line, style.line];

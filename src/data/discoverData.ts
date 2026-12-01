@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Discover no longer ships demonstration outfits.
+ * Discover no longer ships sample outfits.
  * Saved looks and stylist/wardrobe-driven flows supply real pieces instead.
  */
 

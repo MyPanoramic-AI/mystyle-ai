@@ -54,7 +54,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                   Price Comparison Engine
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">
-                  {product.isLiveOffer ? 'Live offers' : 'Demonstration'}
+                  {product.isLiveOffer ? 'Live offers' : 'Preview'}
                 </span>
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#242326] mt-0.5">
@@ -83,7 +83,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
             <div className="p-3.5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/10 flex items-start gap-2.5 text-xs text-[#5C585E]">
               <Info className="w-4 h-4 text-[#866a40] shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-[#242326]">Offline demonstration data:</span>{' '}
+                <span className="font-semibold text-[#242326]">Offline local data:</span>{' '}
                 Live storefront search did not return matching offers, so these are illustrative catalogue rows only.
               </div>
             </div>

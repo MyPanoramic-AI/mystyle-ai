@@ -92,7 +92,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>
             {accountMode
-              ? 'Browser demonstration preferences updated on this device. Your signed-in account profile was not changed.'
+              ? 'Browser-only preferences updated on this device. Your signed-in account profile was not changed.'
               : 'Account preferences successfully updated and saved locally.'}
           </span>
         </div>
@@ -362,16 +362,16 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
 
             {passwordBlocked ? (
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900" role="status">
-                Your signed-in account password cannot be changed from this demonstration form. Use Forgot password on the sign-in screen. No password was updated.
+                Your signed-in account password cannot be changed from this guest form. Use Forgot password on the sign-in screen. No password was updated.
               </div>
             ) : passwordSuccess ? (
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800">
-                Password updated in this browser demonstration profile only. No account password was changed.
+                Password updated in this browser-only profile only. No account password was changed.
               </div>
             ) : (
               <div className="space-y-3">
                 <p className="text-[11px] text-[#5C585E]">
-                  Demonstration only. This does not change a signed-in account password.
+                  Preview only. This does not change a signed-in account password.
                 </p>
                 <div>
                   <label className="block text-xs font-semibold text-[#242326] mb-1">Current Password</label>
@@ -410,7 +410,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
                   onClick={() => setPasswordSuccess(true)}
                   className="px-4 py-2 text-xs font-semibold bg-[#242326] text-white rounded-xl hover:bg-[#38363a] cursor-pointer"
                 >
-                  Update Demonstration Password
+                  Update Guest password
                 </button>
               )}
             </div>

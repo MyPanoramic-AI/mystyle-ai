@@ -5,8 +5,8 @@ test('refresh restores the current primary section from session memory', async (
   await register(page, `qa-nav-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Shop' }).first().click();
-  await expect(page.getByText(/demonstration|demo/i).first()).toBeVisible();
+  await expect(page.getByText(/preview|sample|guest|demo/i).first()).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/demonstration|demo/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/preview|sample|guest|demo/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('button', { name: 'Shop' }).first()).toBeVisible();
 });

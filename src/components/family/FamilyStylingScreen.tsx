@@ -337,7 +337,7 @@ export const FamilyStylingScreen: React.FC<FamilyStylingScreenProps> = ({
               <strong className="text-[#242326]">Minor Privacy & Safeguarding:</strong>
               {' '}{accountFamily
                 ? 'A dependent profile is a planning record on this adult account. It cannot sign in, and it is not sent to AI, try-on, or shopping services. Photographs of children are not accepted.'
-                : 'These demonstration profiles stay in this browser. They are not uploaded to an account.'}
+                : 'These preview profiles stay in this browser. They are not uploaded to an account.'}
             </div>
           </div>
         </div>

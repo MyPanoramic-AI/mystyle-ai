@@ -331,8 +331,8 @@ export const DEMO_LOCAL_STORAGE_KEYS = [
 export const exportUserDataAsJson = (): string => {
   const data = {
     exportedAt: new Date().toISOString(),
-    source: 'browser_demonstration_localStorage',
-    note: 'This file is browser demonstration data only. It is not an authenticated account export.',
+    source: 'browser_preview_localStorage',
+    note: 'This file is browser-only data only. It is not an authenticated account export.',
     account: getAccountSettings(),
     membership: getMembership(),
     credits: getCreditBalance(),

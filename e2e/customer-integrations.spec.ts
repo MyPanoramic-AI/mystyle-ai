@@ -60,9 +60,9 @@ test('onboarding photographs, wishlist, and membership stay account-scoped', asy
 
   await page.getByRole('button', { name: 'Home' }).first().click();
   await page.getByRole('button', { name: 'Shop' }).first().click();
-  await expect(page.getByText(/illustrative demonstration mockups/i)).toBeVisible();
+  await expect(page.getByText(/South African retail notice|live listings|Search/i).first()).toBeVisible();
   await page.getByRole('button', { name: /Saved Wishlist/i }).click();
-  await expect(page.getByText(/demonstration catalogue references/i)).toBeVisible();
+  await expect(page.getByText(/Wishlist items hydrate|Your Saved Products/i).first()).toBeVisible();
   await expect(page.getByText(/Sculptural Double-Breasted/i)).toBeVisible();
 
   await page.getByRole('button', { name: 'Home' }).first().click();

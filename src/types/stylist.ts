@@ -10,7 +10,7 @@ export interface OutfitPieceItem {
   category: 'tops' | 'bottoms' | 'dress' | 'shoes' | 'outerwear' | 'accessories';
   retailerUrl?: string;
   inStock?: boolean;
-  /** Matched demonstration catalogue product for Shop now. */
+  /** Matched sample catalogue product for Shop now. */
   productId?: string;
   /** True when this piece is already in the customer's wardrobe. */
   owned?: boolean;

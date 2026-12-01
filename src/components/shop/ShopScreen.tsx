@@ -293,7 +293,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         </h1>
         <p className="text-xs sm:text-sm text-[#5C585E] max-w-xl">
           {usedDemoFallback
-            ? 'No verified live listings right now. Try another search or retailer — demo catalogue pieces are no longer shown.'
+            ? 'No verified live listings right now. Try another search or retailer.'
             : 'Searching South African storefronts for verified prices and product links. Confirm checkout on the retailer site.'}
         </p>
         {liveLoading && (
@@ -334,7 +334,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           )}
         </div>
 
-        {/* Demonstration Search Suggestion Chips */}
+        {/* Search Suggestion Chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-left">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C585E] shrink-0 mr-1">
             Try:
@@ -589,7 +589,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF7F2]/60 border border-[#242326]/8 text-left space-y-1 text-xs text-[#5C585E]">
             <div className="flex items-center gap-2 text-[#242326] font-semibold">
               <Info className="w-4 h-4 text-[#866a40]" />
-              <span>South African Demonstration Retail Notice</span>
+              <span>South African retail notice</span>
             </div>
             <p className="leading-relaxed">
               Listings come from live South African storefront search when retailers respond. Confirm price and stock on the retailer site before buying.

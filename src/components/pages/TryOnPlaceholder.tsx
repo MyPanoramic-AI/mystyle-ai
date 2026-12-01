@@ -742,7 +742,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
           setStep('result');
           void refreshFittings();
           showStatus(next.demonstration
-            ? 'Local development demonstration complete — not a real FASHN fitting.'
+            ? 'Local preview complete — not a real FASHN fitting.'
             : 'Virtual try-on complete. This is an AI visualisation, not a precise physical fit guarantee.');
         } else if (next.status === 'failed' || next.status === 'cancelled') {
           stopPolling();
@@ -979,7 +979,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
         ? `Generating ${viewLabel} with the same outfit…`
         : orderedLayers.length > 0
           ? `Building a layered look (${totalSteps} pieces)…`
-          : (generationMode === 'live' ? 'Starting virtual try-on…' : 'Starting local development demonstration…'),
+          : (generationMode === 'live' ? 'Starting virtual try-on…' : 'Starting local preview…'),
     );
 
     let currentPersonId = startPersonId;
@@ -1073,8 +1073,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       showStatus(
         finalJob.demonstration
           ? (orderedLayers.length > 0
-            ? 'Layered local demonstration complete — not a real FASHN fitting.'
-            : 'Local development demonstration complete — not a real FASHN fitting.')
+            ? 'Layered local preview complete — not a real FASHN fitting.'
+            : 'Local preview complete — not a real FASHN fitting.')
           : (orderedLayers.length > 0
             ? 'Layered virtual try-on complete. Use Back view to see the rear when you have a back photo.'
             : 'Virtual try-on complete. Use Back view to see the rear when you have a back photo.'),
@@ -1105,7 +1105,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       if (!finalJob) return;
       showStatus(
         finalJob.demonstration
-          ? 'Full-body back demonstration view ready — not a real FASHN fitting.'
+          ? 'Full-body back preview view ready — not a real FASHN fitting.'
           : 'Full-body back try-on view ready. Toggle Front and Back to compare.',
       );
     } catch (error) {
@@ -1327,7 +1327,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
 
         {generationMode === 'local_mock' && (
           <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#B49361]/40 text-xs text-[#5C585E]">
-            <span className="font-semibold text-[#9C6A61]">Local development demonstration mode.</span>{' '}
+            <span className="font-semibold text-[#9C6A61]">Local preview mode.</span>{' '}
             This environment can run a labelled local demo that does not call FASHN and is not a real fitting.
           </div>
         )}
@@ -1345,7 +1345,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
                 </span>
                 <h4 className="font-serif text-base font-semibold text-[#242326] mt-0.5">{preloadedGarment.productName}</h4>
                 <p className="text-xs text-[#5C585E] mt-0.5">
-                  Demonstration catalogue · {preloadedGarment.retailer}. Not a verified retailer offer.
+                  Sample catalogue · {preloadedGarment.retailer}. Not a verified retailer offer.
                 </p>
               </div>
             </div>
@@ -1868,17 +1868,17 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B49361]">
-                  {activeViewJob.demonstration ? 'Demonstration output — not a real virtual try-on' : 'Provider try-on result'}
+                  {activeViewJob.demonstration ? 'Preview output — not a real virtual try-on' : 'Provider try-on result'}
                 </p>
                 <h2 className="font-serif text-lg font-semibold text-[#242326] mt-1">
-                  {activeViewJob.demonstration ? 'Development demonstration result' : 'Virtual try-on result'}
+                  {activeViewJob.demonstration ? 'Local preview result' : 'Virtual try-on result'}
                 </h2>
               </div>
               <span className="text-[11px] text-[#5C585E]">{activeViewJob.label}</span>
             </div>
             {activeViewJob.demonstration && (
               <p className="text-xs p-3 rounded-xl bg-[#F6F2EC] border border-[#242326]/8 text-[#5C585E]" data-testid="tryon-mock-banner">
-                Demonstration output — not a real virtual try-on. The image below is a local mock, not a FASHN provider result.
+                Preview output — not a real virtual try-on. The image below is a local mock, not a FASHN provider result.
               </p>
             )}
 
@@ -1926,8 +1926,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
 
             <ZoomableImageViewer
               src={resultUrl}
-              alt={activeViewJob.demonstration ? 'Demonstration try-on output' : 'Provider try-on result'}
-              caption={`${activeResultView === 'back' ? 'Full-body back view' : 'Front view'} · ${activeViewJob.demonstration ? 'Demonstration output — not a real virtual try-on' : 'Virtual try-on result'}`}
+              alt={activeViewJob.demonstration ? 'Preview try-on output' : 'Provider try-on result'}
+              caption={`${activeResultView === 'back' ? 'Full-body back view' : 'Front view'} · ${activeViewJob.demonstration ? 'Preview output — not a real virtual try-on' : 'Virtual try-on result'}`}
               data-testid="tryon-result-image"
               mediaId={activeViewJob.resultMediaId ?? undefined}
               viewLabel={activeResultView}
@@ -2058,7 +2058,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[#242326] truncate">
-                          {item.demonstration ? 'Local demo' : 'Provider result'} · {item.category}
+                          {item.demonstration ? 'Local preview' : 'Provider result'} · {item.category}
                         </p>
                         <p className="text-[11px] text-[#5C585E]">
                           {new Date(item.finishedAt || item.createdAt).toLocaleString()} · {item.label}

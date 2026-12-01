@@ -78,7 +78,7 @@ test('HTML gateway failures retry until JSON is available', async () => {
   assert.equal(attempts, 3);
 });
 
-test('browser demonstration records are not imported unless selected, and family keys never are', () => {
+test('Browser-only records are not imported unless selected, and family keys never are', () => {
   const store = new Map<string, string>();
   store.set('mystyle_ai_user_profile_v1', JSON.stringify({
     personal: { firstName: 'Nandi', heightCm: 168, country: 'South Africa', currency: 'ZAR (R)' },

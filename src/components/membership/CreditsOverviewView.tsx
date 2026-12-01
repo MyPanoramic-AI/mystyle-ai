@@ -49,7 +49,7 @@ export const CreditsOverviewView: React.FC<CreditsOverviewViewProps> = ({
     setSuccessMessage(
       accountMode
         ? 'Top-ups are not available from the browser. Test credits stay on the server ledger.'
-        : `Demonstration only: added ${pack.credits + pack.bonusCredits} browser credits. No payment was taken.`,
+        : `Preview only: added ${pack.credits + pack.bonusCredits} browser credits. No payment was taken.`,
     );
     setTimeout(() => {
       setSuccessMessage(null);
@@ -228,7 +228,7 @@ export const CreditsOverviewView: React.FC<CreditsOverviewViewProps> = ({
 
               <div>
                 <div className="py-2 border-t border-[#242326]/8 mb-3 flex items-center justify-between">
-                  <span className="text-xs text-[#5C585E]">Demonstration price</span>
+                  <span className="text-xs text-[#5C585E]">Sample price</span>
                   <span className="font-serif text-base font-bold text-[#242326]">
                     Demo R{pack.priceZar}
                   </span>

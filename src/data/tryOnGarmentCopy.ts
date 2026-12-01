@@ -180,7 +180,7 @@ export function describeTryOnGarment(input: GarmentCopyInput): GarmentStylingCop
     if (tip.trim()) bullets.push(tip.trim());
   }
   if (input.source === 'shop') {
-    bullets.push('Shop demonstration listing — confirm colour and fabric in person when you buy.');
+    bullets.push('Shop sample listing — confirm colour and fabric in person when you buy.');
   }
   if (input.source === 'upload' || input.source === 'garment_reference') {
     bullets.push('Uploaded reference — descriptions are styling guidance inferred from the piece, not a lab fabric test.');

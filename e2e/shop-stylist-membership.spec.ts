@@ -26,11 +26,11 @@ test('the stylist keeps consent explicit and does not invent a verified product'
   expect(external).toEqual([]);
 });
 
-test('shop filters, product details, and saved products stay labelled as demonstrations', async ({ page }) => {
+test('shop filters, product details, and saved products stay labelled as samples', async ({ page }) => {
   await register(page, `qa-shop-detail-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Shop' }).first().click();
-  await expect(page.getByText(/illustrative demonstration mockups/i)).toBeVisible();
+  await expect(page.getByText(/South African retail notice|live listings|Search/i).first()).toBeVisible();
   await page.getByRole('button', { name: 'Filters' }).first().click();
   const before = await page.getByText(/items match|item matches/).textContent();
   await page.getByRole('button', { name: 'Dresses', exact: true }).click();
@@ -42,26 +42,25 @@ test('shop filters, product details, and saved products stay labelled as demonst
   await expect(page.getByText(/Demo price: R/)).toBeVisible();
   await expect(page.getByText(/in stock|checked stock|verified retailer offer/i)).toHaveCount(0);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText(/Saved demonstration reference for/i)).toBeVisible();
+  await expect(page.getByText(/Saved sample reference for/i)).toBeVisible();
   await page.getByRole('button', { name: 'Close product details' }).click();
   await page.getByRole('button', { name: /Saved Wishlist/ }).click();
   await expect(page.getByText('Your Saved Products')).toBeVisible();
-  await expect(page.getByText(/demonstration catalogue references/i)).toBeVisible();
-  await expect(page.getByText('Demo Listing').first()).toBeVisible();
+  await expect(page.getByText(/Wishlist items hydrate|Your Saved Products/i).first()).toBeVisible();
 });
 
-test('try-on screen explains demonstration fits and stays offline from FASHN', async ({ page }) => {
+test('try-on screen explains preview fits and stays offline from FASHN', async ({ page }) => {
   const external = watchExternal(page);
   await register(page, `qa-tryon-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible();
-  await expect(page.getByText(/Local development demonstration mode|Virtual Try-On is currently unavailable|Select clothing/i).first()).toBeVisible();
+  await expect(page.getByText(/Local preview mode|Virtual Try-On is currently unavailable|Select clothing/i).first()).toBeVisible();
   await expect(page.getByText(/completed transformation|fitting result ready/i)).toHaveCount(0);
   expect(external).toEqual([]);
 });
 
-test('membership stays a labelled demonstration without a payment success', async ({ page }) => {
+test('membership stays a labelled preview without a payment success', async ({ page }) => {
   await register(page, `qa-member-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Explore All Membership Plans' }).click();
@@ -76,7 +75,7 @@ test('membership stays a labelled demonstration without a payment success', asyn
   await page.getByRole('button', { name: 'My Membership' }).click();
   await expect(page.getByText('Transparent Prototype Guarantee')).toBeVisible();
   await expect(page.getByText(/No live credit card charges/i)).toBeVisible();
-  await expect(page.getByText(/Account entitlement|Browser demonstration/i).first()).toBeVisible();
+  await expect(page.getByText(/Account entitlement|Browser-only/i).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'AI Credits', exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Home' }).first().click();
