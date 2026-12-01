@@ -5,10 +5,6 @@ import { garmentFollowUpActions } from '../data/garmentFollowUps';
 import { enrichOutfitWithShopMatches, isWardrobeLabeledPiece } from './stylistShopMatch';
 import { spokenTextHasOutfitOptions, voiceOutfitCardsFromText } from '../utils/voiceOutfitCards';
 import { customerFollowUpChip } from '../utils/customerFollowUps';
-import workOfficeImg from '../assets/images/fashion_work_office_1791978399975.jpg';
-import weddingGuestImg from '../assets/images/fashion_wedding_guest_1791978399342.jpg';
-import weekendCasualImg from '../assets/images/fashion_weekend_casual_1791978401075.jpg';
-
 const SWATCHES: Record<string, string> = {
   navy: '#1B2A4A',
   ivory: '#F4EDE4',
@@ -24,11 +20,9 @@ const SWATCHES: Record<string, string> = {
   neutral: '#C8B8A8',
 };
 
-function imageFor(occasion: string): string {
-  const value = occasion.toLowerCase();
-  if (value.includes('wedding')) return weddingGuestImg;
-  if (value.includes('party') || value.includes('summer') || value.includes('weekend')) return weekendCasualImg;
-  return workOfficeImg;
+/** Never use stock model photos for outfit concepts — that reads as a different person. */
+function conceptImageUrl(generatedMediaId: string | null): string {
+  return generatedMediaId ? `/api/media/${generatedMediaId}` : '';
 }
 
 function swatch(name: string): string {
@@ -80,9 +74,7 @@ function buildConceptCard(input: {
     title: input.title || (input.generatedMediaId ? 'Look visualization' : 'Outfit concept'),
     aesthetic: input.aesthetic || (input.generatedMediaId ? 'Generated look' : 'Style suggestion'),
     occasion: input.occasion || (input.generatedMediaId ? 'Styled look' : 'Outfit concept'),
-    imageUrl: input.generatedMediaId
-      ? `/api/media/${input.generatedMediaId}`
-      : imageFor(input.occasion),
+    imageUrl: conceptImageUrl(input.generatedMediaId),
     stylistRationale: input.rationale,
     pieces,
     palette: (input.colours.length ? input.colours : ['ivory']).slice(0, 4).map(swatch),

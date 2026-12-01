@@ -6,10 +6,6 @@
 import type { StylistOutfitRecommendation, UserProfile } from '../types';
 import type { WardrobeItem } from '../types/wardrobe';
 import { enrichOutfitWithShopMatches } from '../services/stylistShopMatch';
-import workOfficeImg from '../assets/images/fashion_work_office_1791978399975.jpg';
-import weddingGuestImg from '../assets/images/fashion_wedding_guest_1791978399342.jpg';
-import weekendCasualImg from '../assets/images/fashion_weekend_casual_1791978401075.jpg';
-
 const OPTION_SPLIT =
   /\boption\s*(1|2|3|one|two|three|een|twee|drie)\b[:.\s-]*/gi;
 
@@ -19,15 +15,6 @@ function optionNumber(token: string): number | null {
   if (value === '2' || value === 'two' || value === 'twee') return 2;
   if (value === '3' || value === 'three' || value === 'drie') return 3;
   return null;
-}
-
-function imageFor(text: string): string {
-  const value = text.toLowerCase();
-  if (value.includes('wedding')) return weddingGuestImg;
-  if (value.includes('party') || value.includes('summer') || value.includes('weekend') || value.includes('picnic')) {
-    return weekendCasualImg;
-  }
-  return workOfficeImg;
 }
 
 function guessCategory(name: string): StylistOutfitRecommendation['pieces'][number]['category'] {
@@ -135,7 +122,8 @@ export function voiceOutfitCardsFromText(
       title: `Option ${option.index}: ${garmentNames[0] || `Option ${option.index}`}`,
       aesthetic: `Option ${option.index}`,
       occasion,
-      imageUrl: imageFor(`${occasion} ${option.body}`),
+      // Empty until See this look generates a personal visualization — never a stock model.
+      imageUrl: '',
       stylistRationale: why,
       pieces,
       palette: ['#F4EDE4', '#E5CDBE', '#C4A574'].slice(0, 3),

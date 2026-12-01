@@ -119,6 +119,7 @@ test('buildLookVisualPrompt keeps identity when a reference photo is present', (
     hasCustomerPhoto: true,
   });
   assert.match(withPhoto, /IDENTITY LOCK/i);
+  assert.match(withPhoto, /unmistakable|identical real customer|ethnicity/i);
   assert.match(withPhoto, /Soft waves, gold hoop earrings/);
   assert.match(withPhoto, /full-body/i);
   assert.match(withPhoto, /FORBIDDEN: product photography/i);

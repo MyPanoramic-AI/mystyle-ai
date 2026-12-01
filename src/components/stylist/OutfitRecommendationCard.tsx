@@ -24,6 +24,7 @@ interface OutfitRecommendationCardProps {
 
 export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> = ({
   outfit,
+  photos,
   onNavigateToShop,
   onShopNow,
   onGenerateLook,
@@ -50,6 +51,12 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
   const displayedPieces = showAllPieces ? outfit.pieces : outfit.pieces.slice(0, 2);
   // Generated look media is full-body — never crop it into a landscape strip on mobile.
   const isGeneratedLook = Boolean(outfit.imageUrl && /\/api\/media\//.test(outfit.imageUrl));
+  const identityPhotoUrl = photos?.styleAvatarUrl
+    || photos?.profilePhotoUrl
+    || photos?.fullBodyFrontUrl
+    || undefined;
+  // Concept cards must never show a stock fashion model — that looks like a different person.
+  const showConceptIdentity = !isGeneratedLook;
 
   return (
     <div className="rounded-xl border border-[#242326]/10 bg-white overflow-hidden my-0.5 w-full max-w-xl">
@@ -60,15 +67,42 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
             : 'aspect-[16/10] max-h-[14rem] sm:max-h-[16rem]'
         }`}
       >
-        <ImageWithFallback
-          src={outfit.imageUrl}
-          alt={outfit.title}
-          className="w-full h-full"
-          imageClassName={isGeneratedLook ? 'object-contain object-center' : 'object-cover object-center'}
-          fallbackTitle={outfit.title}
-          priority={isGeneratedLook}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex flex-col justify-end p-3 text-white pointer-events-none">
+        {isGeneratedLook ? (
+          <ImageWithFallback
+            src={outfit.imageUrl}
+            alt={outfit.title}
+            className="w-full h-full"
+            imageClassName="object-contain object-center"
+            fallbackTitle={outfit.title}
+            priority
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(135deg, ${outfit.palette[0] || '#F6F2EC'} 0%, ${outfit.palette[1] || '#E5CDBE'} 45%, ${outfit.palette[2] || '#C4A574'} 100%)`,
+            }}
+          >
+            {identityPhotoUrl ? (
+              <div className="absolute top-3 left-3 w-[30%] max-w-[7.5rem] aspect-[3/4] rounded-2xl overflow-hidden border border-white/55 shadow-sm bg-white/25">
+                <ImageWithFallback
+                  src={identityPhotoUrl}
+                  alt="You"
+                  className="w-full h-full"
+                  imageClassName="object-cover object-top"
+                  fallbackTitle="You"
+                  priority
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-3 text-white pointer-events-none">
+          {showConceptIdentity ? (
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#E5CDBE] mb-0.5">
+              Outfit concept · tap See this look
+            </span>
+          ) : null}
           <span className="text-[10px] text-white/80 font-medium tracking-wide">
             {outfit.occasion}
             {outfit.aesthetic ? ` · ${outfit.aesthetic}` : ''}
@@ -76,6 +110,13 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
           <h4 className="font-serif text-base sm:text-lg font-semibold text-white leading-snug">
             {outfit.title}
           </h4>
+          {showConceptIdentity ? (
+            <p className="text-[11px] text-white/90 leading-snug mt-1 max-w-[20rem]">
+              {identityPhotoUrl
+                ? 'Visualize this outfit on you — not a stock model.'
+                : 'Generate a personal visualization of this outfit on you.'}
+            </p>
+          ) : null}
         </div>
       </div>
 

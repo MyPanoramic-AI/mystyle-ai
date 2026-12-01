@@ -521,7 +521,8 @@ async function maybeAttachLookImage(
       prompt,
       referenceImages: references,
       fetchImpl: runtime.fetchImpl,
-      allowTextFallback: !(hasCustomerPhoto || (hasPriorLook && additive && !lockedOutfit)),
+      // Never invent a stranger when we have the customer's photos — text-only fallback drifts likeness.
+      allowTextFallback: !hasCustomerPhoto && !(hasPriorLook && additive && !lockedOutfit),
     });
     const saved = saveMedia({
       db: runtime.db,

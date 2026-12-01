@@ -224,7 +224,7 @@ export async function createVoiceLookVisual(opts: {
       prompt: imagePrompt,
       referenceImages: references,
       fetchImpl: opts.fetchImpl,
-      allowTextFallback: !(hasCustomerPhoto || (hasPriorLook && additive)),
+      allowTextFallback: !hasCustomerPhoto && !(hasPriorLook && additive),
     });
     const saved = saveMedia({
       db: opts.db,

@@ -66,12 +66,26 @@ export function readProfilePhotoSlots(db: Sql, userId: string): ProfilePhotoSlot
   };
 }
 
-/** Media IDs used as customer identity for look visualizations. Avatar wins when present. */
+/**
+ * Media IDs used as customer identity for look visualizations.
+ * Prefer styling avatar + original portrait so face likeness stays anchored to real photos
+ * (avatar alone can drift). Fall back to full-body front + portrait.
+ */
 export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
-  if (slots.styleAvatarMediaId) return [slots.styleAvatarMediaId];
-  return [slots.fullBodyFrontMediaId, slots.portraitMediaId, slots.fullBodyBackMediaId]
-    .filter((id): id is string => Boolean(id))
-    .slice(0, 2);
+  const ids = [
+    slots.styleAvatarMediaId,
+    slots.portraitMediaId,
+    slots.fullBodyFrontMediaId,
+    slots.fullBodyBackMediaId,
+  ].filter((id): id is string => Boolean(id));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const id of ids) {
+    if (seen.has(id) || unique.length >= 3) continue;
+    seen.add(id);
+    unique.push(id);
+  }
+  return unique;
 }
 
 function slotMediaId(slots: ReturnType<typeof readProfilePhotoSlots>, slot: PhotoSlot): string | null {

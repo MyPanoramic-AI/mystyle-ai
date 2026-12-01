@@ -45,19 +45,19 @@ test('styleAvatarSourceIds prefers front then portrait then optional angles (max
   assert.deepEqual(styleAvatarSourceIds(slots({ portraitMediaId: 'p1' })), []);
 });
 
-test('identityMediaIdsForLooks prefers style avatar over raw slots', () => {
+test('identityMediaIdsForLooks prefers avatar plus portrait for likeness', () => {
   assert.deepEqual(identityMediaIdsForLooks(slots({
     styleAvatarMediaId: 'avatar-1',
     portraitMediaId: 'p1',
     fullBodyFrontMediaId: 'f1',
     fullBodyBackMediaId: 'b1',
-  })), ['avatar-1']);
+  })), ['avatar-1', 'p1', 'f1']);
 
   assert.deepEqual(identityMediaIdsForLooks(slots({
     portraitMediaId: 'p1',
     fullBodyFrontMediaId: 'f1',
     fullBodyBackMediaId: 'b1',
-  })), ['f1', 'p1']);
+  })), ['p1', 'f1', 'b1']);
 });
 
 test('buildStyleAvatarPrompt locks identity and uses a neutral base layer', () => {

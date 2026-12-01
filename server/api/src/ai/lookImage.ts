@@ -162,9 +162,10 @@ export function normalizeLookBrief(input: {
 }
 
 const CUSTOMER_IDENTITY_RULES = [
-  "IDENTITY LOCK: The output person MUST be the same real customer shown in the uploaded reference photograph(s).",
-  'Preserve their exact face, skin tone, hairline, body shape, and proportions.',
-  'Do not invent a fashion model, celebrity, or different person. Do not beautify into a different identity.',
+  'IDENTITY LOCK (critical): The output person MUST be the identical real customer in the reference photograph(s) — same face, bone structure, age, ethnicity, skin tone, hair colour, hairline, and body proportions.',
+  'If multiple references are provided, treat the clearest face/portrait as the face identity source and the full-body shot as the body source.',
+  'Do NOT invent a fashion model, stock model, celebrity, younger/older person, or different ethnicity. Do not “beautify” into a different identity.',
+  'Likeness must stay unmistakable — a friend who knows them should recognise them instantly.',
   'Use reference photos for face and body identity only — never copy plain avatar base-layer clothing into the output.',
 ].join(' ');
 
