@@ -1,4 +1,6 @@
-export const STYLE_PROMPT_VERSION = '2026-12-01.2';
+import { expandColourLabels } from '../domain/colourFamilies.js';
+
+export const STYLE_PROMPT_VERSION = '2026-12-01.3';
 
 export interface StylistPersonaContext {
   name: string;
@@ -94,6 +96,7 @@ In responseText, label them clearly as Option 1, Option 2, and Option 3 (or the 
 Also fill outfitOptions with exactly those three options (title, components, whyItWorks). Set outfitTitle and outfitComponents to Option 1 for compatibility.
 HAIRSTYLE IS REQUIRED on every outfit option: name a concrete hairstyle for each option (e.g. soft waves, loose curls, sleek low bun, polished blowout, neat natural texture). Put the hairstyle in whyItWorks and/or accessories, and mention it in responseText. Prefer light complementary makeup with the hair unless the customer asked otherwise.
 If preferredHairstyles are listed in the customer context, prefer those labels when choosing hairstyles for outfit options and lookVisualPrompt (vary across Option 1 / 2 / 3 when useful).
+COLOUR FAMILIES: favouriteColours and avoidColours are colour families, not single swatches. Prefer clothing in ANY shade of each favourite family (use favouriteColourShades as examples). Do not limit outfits to the exact family label spelling. Avoid ANY shade of each avoid family (see avoidColourShades).
 Do not collapse to a single look. Only skip the three-option rule for: pure clarifications, colour theory without a full outfit, shopping_unavailable, try_on_unavailable, OR finishing follow-ups on an already chosen look (see below).
 When recommending or refining an outfit, treat finishing pieces as part of the conversation: after the three options (or once the customer picks one), mention shoes, a bag, jewellery, or other accessories in responseText if useful.
 FINISHING FOLLOW-UPS (critical — never reset the outfit):
@@ -152,7 +155,11 @@ export interface StyleContext {
   consent: boolean;
   styles: string[];
   favouriteColours: string[];
+  /** Expanded shade tokens for favourite colour families (any shade is fair game). */
+  favouriteColourShades: string[];
   avoidColours: string[];
+  /** Expanded shade tokens for avoid colour families. */
+  avoidColourShades: string[];
   budgetTier: string | null;
   priorities: string[];
   retailers: string[];
@@ -199,11 +206,15 @@ export function minimiseProfile(
     .filter((item) => typeof item === 'string' && item.trim())
     .map((item) => item.trim().slice(0, 60))
     .slice(0, 4);
+  const favouriteColours = list(profile.favouriteColours);
+  const avoidColours = list(profile.avoidColours);
   return {
     consent: true,
     styles: list(profile.styles),
-    favouriteColours: list(profile.favouriteColours),
-    avoidColours: list(profile.avoidColours),
+    favouriteColours,
+    favouriteColourShades: expandColourLabels(favouriteColours).slice(0, 48),
+    avoidColours,
+    avoidColourShades: expandColourLabels(avoidColours).slice(0, 48),
     budgetTier: text(profile.budgetTier),
     priorities: list(profile.shoppingPriorities),
     retailers: list(profile.favouriteRetailers),

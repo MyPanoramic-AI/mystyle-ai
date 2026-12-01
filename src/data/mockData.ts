@@ -349,30 +349,7 @@ export const SOUTH_AFRICAN_RETAILERS = [
   'Other',
 ];
 
-export const SWATCH_COLORS = [
-  { name: 'Warm Ivory', hex: '#F6F2EC', border: true },
-  { name: 'Soft Blush', hex: '#E5CDBE', border: false },
-  { name: 'Muted Rose', hex: '#9C6A61', border: false },
-  { name: 'Camel / Tan', hex: '#C49A6C', border: false },
-  { name: 'Deep Olive', hex: '#4B5320', border: false },
-  { name: 'Navy Blue', hex: '#1B263B', border: false },
-  { name: 'Forest Emerald', hex: '#1B382B', border: false },
-  { name: 'Burgundy Wine', hex: '#5E1914', border: false },
-  { name: 'Rich Chocolate', hex: '#3E2723', border: false },
-  { name: 'Charcoal Grey', hex: '#242326', border: false },
-  { name: 'Pure White', hex: '#FFFFFF', border: true },
-  { name: 'Soft Gold', hex: '#B49361', border: false },
-];
-
-export const AVOID_COLORS_LIST = [
-  'Neon Yellow',
-  'Bright Orange',
-  'Hot Pink',
-  'Lime Green',
-  'Electric Blue',
-  'Mustard Yellow',
-  'None',
-];
+export { SWATCH_COLORS, AVOID_COLORS_LIST } from './colourFamilies';
 
 export const SIZE_OPTIONS = {
   tops: ['XS (SA 30)', 'S (SA 32)', 'M (SA 34)', 'L (SA 36)', 'XL (SA 38)', 'XXL (SA 40)', 'Not sure'],
@@ -386,7 +363,7 @@ export const DEMO_USER_PROFILE = {
   location: 'Cape Town, South Africa',
   stylePersona: 'Chic Minimalist & Contemporary Tailoring',
   bodyShape: 'Balanced Hourglass',
-  favoriteColors: ['Warm Ivory', 'Deep Olive', 'Muted Rose', 'Soft Camel'],
+  favoriteColors: ['Cream / Ivory', 'Green', 'Pink', 'Camel / Tan'],
   budgetTier: 'Smart Premium',
   retailersInterest: ['Woolworths Studio', 'Superbalist Editorial', 'Zara', 'Country Road'],
 };

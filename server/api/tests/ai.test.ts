@@ -40,7 +40,9 @@ test('the mock provider styles from connected wardrobe and capsule pieces', asyn
       consent: true,
       styles: ['classic'],
       favouriteColours: ['navy'],
+      favouriteColourShades: [],
       avoidColours: [],
+      avoidColourShades: [],
       budgetTier: null,
       priorities: [],
       retailers: ['Woolworths'],
@@ -76,7 +78,9 @@ test('the mock provider mixes wardrobe, unowned capsule, and shop pieces by defa
       consent: true,
       styles: ['classic'],
       favouriteColours: ['navy'],
+      favouriteColourShades: [],
       avoidColours: [],
+      avoidColourShades: [],
       budgetTier: null,
       priorities: [],
       retailers: ['Woolworths'],
@@ -176,6 +180,7 @@ test('profile context keeps consent off and drops identifying fields', () => {
   assert.equal(context?.heightCm, 168);
   assert.equal(context?.weightKg, 62);
   assert.deepEqual(context?.favouriteColours, ['chartreuse']);
+  assert.ok(context?.favouriteColourShades.includes('chartreuse'));
   assert.deepEqual(context?.preferredHairstyles, []);
   const withHair = minimiseProfile(profile, true, {
     preferredHairstyles: ['Soft polished waves', 'Sleek low bun', 'Loose beach curls', 'Soft blowout'],
@@ -186,6 +191,9 @@ test('profile context keeps consent off and drops identifying fields', () => {
     'Loose beach curls',
     'Soft blowout',
   ]);
+  const withBlue = minimiseProfile({ ...profile, favouriteColours: ['Blue'] }, true);
+  assert.ok(withBlue?.favouriteColourShades.includes('navy'));
+  assert.ok(withBlue?.favouriteColourShades.includes('sky'));
 });
 
 test('the Gemini request matches the documented structured-output contract and is not called while live is off', () => {

@@ -28,7 +28,6 @@ import { DEFAULT_STYLIST_PERSONA } from '../../data/stylistPersona';
 import {
   STYLE_CATEGORIES,
   SWATCH_COLORS,
-  AVOID_COLORS_LIST,
   SIZE_OPTIONS,
   SOUTH_AFRICAN_RETAILERS,
 } from '../../data/mockData';
@@ -437,7 +436,10 @@ export const EditSectionModal: React.FC<EditSectionModalProps> = ({
               <label className="block text-xs font-semibold text-[#242326] uppercase mb-2">
                 Favourite Colours
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto no-scrollbar">
+              <p className="text-[11px] text-[#5C585E] mb-2 leading-relaxed">
+                Any shade of the colours you pick is fair game.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-64 overflow-y-auto no-scrollbar">
                 {SWATCH_COLORS.map((swatch) => {
                   const isSelected = colours.favoriteColors.includes(swatch.name);
                   return (

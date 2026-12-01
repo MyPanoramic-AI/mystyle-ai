@@ -98,6 +98,9 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
               </label>
               <span className="text-[11px] text-[#5C585E]">Select all that you love</span>
             </div>
+            <p className="text-[11px] text-[#5C585E] mb-2 leading-relaxed">
+              Any shade of the colours you pick is fair game.
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {SWATCH_COLORS.map((swatch) => {
                 const isSelected = favoriteColors.includes(swatch.name);
@@ -119,7 +122,7 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
                       style={{ backgroundColor: swatch.hex }}
                     >
                       {isSelected && (
-                        <Check className={`w-3 h-3 ${swatch.hex === '#FFFFFF' || swatch.hex === '#F6F2EC' ? 'text-[#242326]' : 'text-white'}`} />
+                        <Check className={`w-3 h-3 ${swatch.border || swatch.hex === '#E2B84B' || swatch.hex === '#E5A4B5' ? 'text-[#242326]' : 'text-white'}`} />
                       )}
                     </span>
                     <span className="text-xs font-medium truncate">{swatch.name}</span>
@@ -137,6 +140,9 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
               </label>
               <span className="text-[11px] text-[#5C585E]">Optional</span>
             </div>
+            <p className="text-[11px] text-[#5C585E] mb-2 leading-relaxed">
+              Avoiding a colour skips every shade in that family.
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {AVOID_COLORS_LIST.map((color) => {
                 const isSelected = color === 'None' ? avoidColors.length === 0 : avoidColors.includes(color);

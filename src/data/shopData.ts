@@ -15,6 +15,7 @@ import {
   ShoppingSortOption,
 } from '../types/shop';
 import { UserProfile } from '../types';
+import { colourMatchesFamily } from './colourFamilies';
 
 import heroEditorialImg from '../assets/images/hero_editorial_fashion_1791978397716.jpg';
 import dateNightImg from '../assets/images/fashion_date_night_1791978397788.jpg';
@@ -1963,8 +1964,8 @@ function profileSizeMatches(product: Product, profile?: UserProfile): boolean | 
 export function productConflictsWithProfile(product: Product, profile?: UserProfile): boolean {
   if (!profile) return false;
 
-  const avoid = profile.colours?.avoidColors || [];
-  if (avoid.some((colour) => product.colour.toLowerCase().includes(colour.toLowerCase()) || colour.toLowerCase().includes(product.colour.toLowerCase()))) {
+  const avoid = (profile.colours?.avoidColors || []).filter((colour) => colour && colour !== 'None');
+  if (colourMatchesFamily(product.colour, avoid)) {
     return true;
   }
 
@@ -2016,13 +2017,13 @@ export function calculateProfileAffinity(product: Product, profile?: UserProfile
   if (sizeMatch === true) score += 12;
   if (sizeMatch === false) score -= 8;
 
-  // Match favourite colours / penalise avoid colours
+  // Match favourite colour families (any shade) / penalise avoid families
   const favColours = profile.colours?.favoriteColors || [];
-  if (favColours.some((c: string) => product.colour.toLowerCase().includes(c.toLowerCase()))) {
+  if (colourMatchesFamily(product.colour, favColours)) {
     score += 6;
   }
-  const avoidColours = profile.colours?.avoidColors || [];
-  if (avoidColours.some((c: string) => product.colour.toLowerCase().includes(c.toLowerCase()))) {
+  const avoidColours = (profile.colours?.avoidColors || []).filter((c: string) => c && c !== 'None');
+  if (colourMatchesFamily(product.colour, avoidColours)) {
     score -= 20;
   }
 
