@@ -136,6 +136,12 @@ export interface AccountApi {
   bakeStyleAvatar(hairstyles: string[], makeups: string[]): Promise<StyleAvatarBakeResult>;
   getHairstylePreviews(): Promise<HairstylePreviewsResponse>;
   generateHairstylePreviews(force?: boolean): Promise<HairstylePreviewsResponse>;
+  getMakeupPreviews(): Promise<MakeupPreviewsResponse>;
+  generateMakeupPreviews(force?: boolean): Promise<MakeupPreviewsResponse>;
+  saveAvatarLookPreferences(body: {
+    hairstyles?: string[];
+    makeups?: string[];
+  }): Promise<AvatarLookPreferencesResult>;
   savedProducts(): Promise<{ products: SavedProductRecord[] }>;
   saveProduct(body: { retailerSource?: string; externalProductId: string }): Promise<SavedProductRecord>;
   deleteSavedProduct(id: string): Promise<void>;
@@ -401,6 +407,28 @@ export interface HairstylePreviewCache {
 
 export interface HairstylePreviewsResponse {
   previews: HairstylePreviewCache | null;
+}
+
+export interface MakeupPreviewItem {
+  label: string;
+  mediaId: string;
+}
+
+export interface MakeupPreviewCache {
+  sourcePortraitMediaId: string;
+  sourceFrontMediaId: string | null;
+  previews: MakeupPreviewItem[];
+  updatedAt: string;
+}
+
+export interface MakeupPreviewsResponse {
+  previews: MakeupPreviewCache | null;
+}
+
+export interface AvatarLookPreferencesResult {
+  hairstyles: string[];
+  makeups: string[];
+  photos: ProfilePhotoSlots;
 }
 
 export interface ProfilePhotosResponse {
@@ -893,6 +921,19 @@ export function createAccountApi(options?: { baseUrl?: string; fetchImpl?: typeo
       csrf: true,
       // Eight face-matched image edits can take several minutes.
       timeoutMs: 600_000,
+    }),
+    getMakeupPreviews: () => request('/api/profile/makeup-previews'),
+    generateMakeupPreviews: (force = false) => request('/api/profile/makeup-previews', {
+      method: 'POST',
+      body: { force },
+      csrf: true,
+      // Eight face-matched image edits can take several minutes.
+      timeoutMs: 600_000,
+    }),
+    saveAvatarLookPreferences: (body) => request('/api/profile/avatar-look-preferences', {
+      method: 'PUT',
+      body,
+      csrf: true,
     }),
     savedProducts: () => request('/api/saved-products'),
     saveProduct: (body) => request('/api/saved-products', { method: 'POST', body, csrf: true }),

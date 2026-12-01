@@ -14,6 +14,7 @@ const PURPOSES = new Set([
   'full_body_additional',
   'style_avatar',
   'hairstyle_preview',
+  'makeup_preview',
   'tryon_result',
   'stylist_attachment',
   'stylist_look_result',
@@ -36,7 +37,7 @@ export function assertPurpose(purpose: unknown): string {
   if (typeof purpose !== 'string' || !PURPOSES.has(purpose)) {
     throw new ApiError(
       'invalid_purpose',
-      'Purpose must be wardrobe, profile, garment_reference, profile_portrait, full_body_front, full_body_back, full_body_additional, style_avatar, hairstyle_preview, tryon_result, stylist_attachment, or stylist_look_result.',
+      'Purpose must be wardrobe, profile, garment_reference, profile_portrait, full_body_front, full_body_back, full_body_additional, style_avatar, hairstyle_preview, makeup_preview, tryon_result, stylist_attachment, or stylist_look_result.',
       400,
     );
   }

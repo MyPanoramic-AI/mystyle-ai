@@ -17,3 +17,6 @@ export const AVATAR_MAKEUP_PRESETS = [
 export type AvatarMakeupPreset = (typeof AVATAR_MAKEUP_PRESETS)[number];
 
 export const AVATAR_MAKEUP_PICK_COUNT = 4;
+
+/** How many face-matched makeup previews to generate for the picker. */
+export const AVATAR_MAKEUP_PREVIEW_COUNT = 8;

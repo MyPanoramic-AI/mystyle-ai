@@ -5,6 +5,7 @@ import { assertPurpose, deleteOwnedMedia, saveMedia } from '../media/store.js';
 import { readAvatarHairstyles } from './avatarHairstyles.js';
 import { readAvatarMakeups } from './avatarMakeups.js';
 import { clearHairstylePreviewCache } from './hairstylePreviews.js';
+import { clearMakeupPreviewCache } from './makeupPreviews.js';
 
 export const PHOTO_SLOTS = ['portrait', 'full_body_front', 'full_body_back', 'full_body_additional'] as const;
 export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
@@ -134,6 +135,7 @@ export function uploadProfilePhotoSlot(options: {
   ).run(saved.id, new Date(options.now).toISOString(), options.userId);
   if (options.slot === 'portrait' || options.slot === 'full_body_front') {
     clearHairstylePreviewCache(options.db, options.userId, options.now);
+    clearMakeupPreviewCache(options.db, options.userId, options.now);
   }
   if (previousId && previousId !== saved.id) {
     try {
@@ -165,6 +167,7 @@ export function deleteProfilePhotoSlot(options: {
   ).run(new Date(options.now).toISOString(), options.userId);
   if (options.slot === 'portrait' || options.slot === 'full_body_front') {
     clearHairstylePreviewCache(options.db, options.userId, options.now);
+    clearMakeupPreviewCache(options.db, options.userId, options.now);
   }
   if (mediaId) {
     deleteOwnedMedia(options.db, options.mediaDir, options.userId, mediaId, options.now);
