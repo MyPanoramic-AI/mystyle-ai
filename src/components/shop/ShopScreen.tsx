@@ -15,10 +15,12 @@ import { UserProfile, NavigationTab } from '../../types';
 import { ShopPreloadedContext } from '../pages/ShopPlaceholder';
 import {
   SA_RETAILERS,
+  DEMO_SIZES,
   POPULAR_SEARCH_PRESETS,
   filterAndSortProducts,
 } from '../../data/shopData';
 import type { SouthAfricanRetailer } from '../../types/shop';
+import { catalogueFilterSizesFromProfile } from '../../utils/productSizeMatch';
 import { savedProductsService } from '../../services/savedProductsService';
 import { getShopProduct, parseLiveProductId, searchShopProducts } from '../../services/shopSearchApi';
 import { CategoryCardsCarousel } from './CategoryCardsCarousel';
@@ -49,7 +51,7 @@ interface ShopScreenProps {
   onClearPreloadedContext?: () => void;
 }
 
-const DEFAULT_FILTERS: ShoppingFilters = {
+const BASE_FILTERS: ShoppingFilters = {
   category: 'All',
   retailers: [],
   sizes: [],
@@ -60,6 +62,19 @@ const DEFAULT_FILTERS: ShoppingFilters = {
   occasion: 'All',
   onlyDemoSale: false,
 };
+
+function defaultFiltersForProfile(profile?: UserProfile): ShoppingFilters {
+  return {
+    ...BASE_FILTERS,
+    sizes: catalogueFilterSizesFromProfile(profile, DEMO_SIZES),
+  };
+}
+
+function profileSizesFingerprint(profile?: UserProfile): string {
+  if (!profile?.sizes) return '';
+  const s = profile.sizes;
+  return [s.topsSize, s.bottomsSize, s.dressSize, s.shoeSize, s.bustCm, s.waistCm, s.hipCm].join('|');
+}
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({
   profile,
@@ -73,9 +88,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
   // Search & Filters State
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [filters, setFilters] = useState<ShoppingFilters>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<ShoppingFilters>(() => defaultFiltersForProfile(profile));
   const [sortOption, setSortOption] = useState<ShoppingSortOption>('recommended');
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
+  const [appliedProfileSizesKey, setAppliedProfileSizesKey] = useState(() => profileSizesFingerprint(profile));
 
   // Selected product for detail modal
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -99,6 +115,15 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     });
     return unsubscribe;
   }, []);
+
+  // Keep catalogue size chips aligned with the customer's saved sizes / measurements.
+  useEffect(() => {
+    const nextKey = profileSizesFingerprint(profile);
+    if (nextKey === appliedProfileSizesKey) return;
+    const nextSizes = catalogueFilterSizesFromProfile(profile, DEMO_SIZES);
+    setFilters((prev) => ({ ...prev, sizes: nextSizes }));
+    setAppliedProfileSizesKey(nextKey);
+  }, [profile, appliedProfileSizesKey]);
 
   // Synchronize preloaded context from Discover, Stylist, or Try-On Buy now
   useEffect(() => {
@@ -236,7 +261,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   }, [filters, sortOption, profile, liveProducts]);
 
   const handleResetFilters = () => {
-    setFilters(DEFAULT_FILTERS);
+    setFilters(defaultFiltersForProfile(profile));
+    setAppliedProfileSizesKey(profileSizesFingerprint(profile));
     setSearchQuery('');
   };
 

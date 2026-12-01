@@ -223,9 +223,16 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
 
           {/* 4. Sizes */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#242326] mb-2">
-              Available Sizes
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
+                Available Sizes
+              </label>
+              {filters.sizes.length > 0 && (
+                <span className="text-[10px] text-[#5C585E] italic">
+                  Pre-selected from your sizes
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {DEMO_SIZES.map((size) => {
                 const isSelected = filters.sizes.includes(size);
@@ -234,7 +241,7 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
                     key={size}
                     type="button"
                     onClick={() => handleToggleSize(size)}
-                    className={`w-10 h-9 rounded-xl text-xs font-medium border flex items-center justify-center transition-all cursor-pointer ${
+                    className={`min-w-10 h-9 px-2 rounded-xl text-xs font-medium border flex items-center justify-center transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-[#242326] text-white border-[#242326] font-semibold'
                         : 'bg-white text-[#242326] border-[#242326]/15 hover:border-[#242326]/40'

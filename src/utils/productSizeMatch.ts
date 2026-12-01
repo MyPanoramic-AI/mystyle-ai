@@ -1,4 +1,4 @@
-import type { UserProfile } from '../types';
+import type { ClothingSizes, UserProfile } from '../types';
 import type { Product, ProductCategory } from '../types/shop';
 
 /** SA dress/top numeric codes → letter size used on many demo listings. */
@@ -23,6 +23,17 @@ const SA_UK_SHOE_TO_EU: Record<string, string> = {
   '9': '42',
 };
 
+/** Bust cm midpoint → SA dress/top numeric code (approx women's RTW). */
+const BUST_CM_TO_SA: Array<[number, string]> = [
+  [80, '30'],
+  [84, '32'],
+  [88, '34'],
+  [92, '36'],
+  [96, '38'],
+  [100, '40'],
+  [104, '42'],
+];
+
 function extractAlphaToken(value: string): string | null {
   const match = value.trim().toUpperCase().match(/\b(XXXL|XXL|XL|XXS|XS|S|M|L)\b/);
   return match?.[1] ?? null;
@@ -32,20 +43,27 @@ function extractNumbers(value: string): string[] {
   return value.match(/\d{1,3}/g) ?? [];
 }
 
+function usableSizeLabel(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed || /^not sure$/i.test(trimmed)) return null;
+  return trimmed;
+}
+
 function preferredSizeLabelForCategory(product: Product, profile: UserProfile): string | null {
   const sizes = profile.sizes;
   if (!sizes) return null;
   if (product.category === 'Shoes') {
-    return sizes.shoeSize && sizes.shoeSize !== 'Not sure' ? sizes.shoeSize : null;
+    return usableSizeLabel(sizes.shoeSize);
   }
   if (product.category === 'Tops & Blouses' || product.category === 'Jackets & Blazers' || product.category === 'Activewear') {
-    return sizes.topsSize && sizes.topsSize !== 'Not sure' ? sizes.topsSize : null;
+    return usableSizeLabel(sizes.topsSize);
   }
   if (product.category === 'Jeans & Trousers') {
-    return sizes.bottomsSize && sizes.bottomsSize !== 'Not sure' ? sizes.bottomsSize : null;
+    return usableSizeLabel(sizes.bottomsSize);
   }
   if (product.category === 'Dresses') {
-    return sizes.dressSize && sizes.dressSize !== 'Not sure' ? sizes.dressSize : null;
+    return usableSizeLabel(sizes.dressSize);
   }
   return null;
 }
@@ -67,6 +85,90 @@ function candidateTokensFromProfileSize(label: string, category: ProductCategory
   }
 
   return [...tokens];
+}
+
+function saCodeFromBustCm(bustCm: number): string | null {
+  if (!Number.isFinite(bustCm) || bustCm <= 0) return null;
+  let best: string | null = null;
+  let bestDelta = Number.POSITIVE_INFINITY;
+  for (const [midpoint, code] of BUST_CM_TO_SA) {
+    const delta = Math.abs(bustCm - midpoint);
+    if (delta < bestDelta) {
+      bestDelta = delta;
+      best = code;
+    }
+  }
+  return best;
+}
+
+function waistInchFromCm(waistCm: number): string | null {
+  if (!Number.isFinite(waistCm) || waistCm <= 0) return null;
+  const inches = Math.round(waistCm / 2.54);
+  const even = inches % 2 === 0 ? inches : inches + 1;
+  if (even < 24 || even > 46) return null;
+  return String(even);
+}
+
+function addMeasurementTokens(tokens: Set<string>, sizes: ClothingSizes): void {
+  const bust = Number(sizes.bustCm);
+  const saFromBust = saCodeFromBustCm(bust);
+  if (saFromBust) {
+    tokens.add(saFromBust);
+    if (SA_TO_ALPHA[saFromBust]) tokens.add(SA_TO_ALPHA[saFromBust]!);
+  }
+
+  const waistInch = waistInchFromCm(Number(sizes.waistCm));
+  if (waistInch) tokens.add(waistInch);
+}
+
+/**
+ * Catalogue filter chips that should be pre-selected from the customer's
+ * clothing sizes and body measurements. Intersects with the available chip list.
+ * Includes One Size when any personal size is known so accessories stay visible.
+ */
+export function catalogueFilterSizesFromProfile(
+  profile?: UserProfile | null,
+  availableSizes: readonly string[] = [],
+): string[] {
+  if (!profile?.sizes) return [];
+  const sizes = profile.sizes;
+  const tokens = new Set<string>();
+
+  const clothingEntries: Array<{ label: string | null; category: ProductCategory }> = [
+    { label: usableSizeLabel(sizes.topsSize), category: 'Tops & Blouses' },
+    { label: usableSizeLabel(sizes.bottomsSize), category: 'Jeans & Trousers' },
+    { label: usableSizeLabel(sizes.dressSize), category: 'Dresses' },
+    { label: usableSizeLabel(sizes.shoeSize), category: 'Shoes' },
+  ];
+
+  for (const entry of clothingEntries) {
+    if (!entry.label) continue;
+    for (const token of candidateTokensFromProfileSize(entry.label, entry.category)) {
+      tokens.add(token);
+    }
+  }
+
+  addMeasurementTokens(tokens, sizes);
+
+  if (tokens.size === 0) return [];
+
+  // Accessories / one-size listings should remain browsable alongside fitted sizes.
+  tokens.add('One Size');
+
+  if (!availableSizes.length) {
+    return [...tokens];
+  }
+
+  const available = new Set(availableSizes.map((s) => s.trim()));
+  const ordered = availableSizes.filter((chip) => {
+    const normalized = chip.trim();
+    if (available.has(normalized) && tokens.has(normalized)) return true;
+    // Match case-insensitively for letter sizes.
+    const upper = normalized.toUpperCase();
+    return [...tokens].some((t) => t.toUpperCase() === upper);
+  });
+
+  return ordered;
 }
 
 function scoreSizeAgainstCandidates(size: string, candidates: string[]): number {

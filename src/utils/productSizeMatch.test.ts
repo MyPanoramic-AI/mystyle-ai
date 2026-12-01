@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pickPreferredProductSize } from './productSizeMatch.ts';
+import { catalogueFilterSizesFromProfile, pickPreferredProductSize } from './productSizeMatch.ts';
 import type { Product } from '../types/shop';
 import type { UserProfile } from '../types';
 
@@ -129,4 +129,55 @@ test('pickPreferredProductSize returns null without a usable profile size', () =
     }),
   );
   assert.equal(chosen, null);
+});
+
+const CATALOGUE_CHIPS = [
+  'XS', 'S', 'M', 'L', 'XL', 'XXL',
+  '28', '30', '32', '34', '36', '37', '38', '39', '40', '41',
+  'One Size',
+];
+
+test('catalogueFilterSizesFromProfile pre-selects tops, bottoms, dress, and shoe chips', () => {
+  const chips = catalogueFilterSizesFromProfile(
+    profile({
+      topsSize: 'M (SA 34)',
+      bottomsSize: '32 (SA 34)',
+      dressSize: 'SA 34 / UK 10',
+      shoeSize: 'SA/UK 6',
+    }),
+    CATALOGUE_CHIPS,
+  );
+  // Letter + SA/waist numerics from clothing labels, EU shoe, and One Size for accessories.
+  assert.deepEqual(chips, ['S', 'M', '32', '34', '39', 'One Size']);
+});
+
+test('catalogueFilterSizesFromProfile falls back to body measurements', () => {
+  const chips = catalogueFilterSizesFromProfile(
+    profile({
+      topsSize: 'Not sure',
+      bottomsSize: 'Not sure',
+      dressSize: 'Not sure',
+      shoeSize: 'Not sure',
+      bustCm: '88',
+      waistCm: '70',
+    }),
+    CATALOGUE_CHIPS,
+  );
+  assert.ok(chips.includes('M'));
+  assert.ok(chips.includes('34'));
+  assert.ok(chips.includes('28') || chips.includes('30')); // ~70cm waist → ~28"
+  assert.ok(chips.includes('One Size'));
+});
+
+test('catalogueFilterSizesFromProfile returns empty without usable sizes', () => {
+  const chips = catalogueFilterSizesFromProfile(
+    profile({
+      topsSize: 'Not sure',
+      bottomsSize: 'Not sure',
+      dressSize: 'Not sure',
+      shoeSize: 'Not sure',
+    }),
+    CATALOGUE_CHIPS,
+  );
+  assert.deepEqual(chips, []);
 });

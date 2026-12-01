@@ -105,7 +105,26 @@ export const DEMO_COLOURS = [
   'Terracotta',
 ];
 
-export const DEMO_SIZES = ['XS', 'S', 'M', 'L', 'XL', '32', '34', '36', '38', '40', 'One Size'];
+/** Catalogue size chips — letter, SA/waist numeric, EU shoe, and one-size. */
+export const DEMO_SIZES = [
+  'XS',
+  'S',
+  'M',
+  'L',
+  'XL',
+  'XXL',
+  '28',
+  '30',
+  '32',
+  '34',
+  '36',
+  '37',
+  '38',
+  '39',
+  '40',
+  '41',
+  'One Size',
+];
 
 export const DEMO_OCCASIONS = [
   'Work & Executive',
