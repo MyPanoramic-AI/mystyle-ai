@@ -284,7 +284,11 @@ function garmentUrlForServer(url: string): string | null {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
     // Same-origin catalogue assets: send path only so the API can read dist/assets.
     if (typeof window !== 'undefined' && parsed.origin === window.location.origin) {
-      if (parsed.pathname.startsWith('/assets/') || parsed.pathname.startsWith('/images/')) {
+      if (
+        parsed.pathname.startsWith('/assets/')
+        || parsed.pathname.startsWith('/images/')
+        || parsed.pathname.startsWith('/capsule/')
+      ) {
         return `${parsed.pathname}${parsed.search}`;
       }
     }

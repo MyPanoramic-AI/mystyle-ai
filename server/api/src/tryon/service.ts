@@ -17,6 +17,7 @@ import {
   type TryOnProviderId,
 } from './providers.js';
 import type { TryOnConfig } from './tryonConfig.js';
+import { remoteGarmentUrlAllowed } from './garmentHosts.js';
 
 const CATEGORIES = new Set<GarmentCategory>(['tops', 'bottoms', 'one-pieces', 'outerwear', 'shoes', 'bags', 'accessories']);
 const QUALITIES = new Set<Quality>(['draft', 'standard', 'high']);
@@ -222,11 +223,6 @@ function isInsideDir(rootDir: string, candidate: string): boolean {
   return full === root || full.startsWith(root + path.sep);
 }
 
-const ALLOWED_REMOTE_GARMENT_HOSTS = new Set([
-  'images.unsplash.com',
-  'plus.unsplash.com',
-]);
-
 function cataloguePathname(raw: string, appPublicUrl: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 500) return null;
@@ -254,8 +250,14 @@ function cataloguePathname(raw: string, appPublicUrl: string): string | null {
   return url.pathname;
 }
 
+function isStaticCataloguePath(pathname: string): boolean {
+  return pathname.startsWith('/assets/')
+    || pathname.startsWith('/images/')
+    || pathname.startsWith('/capsule/');
+}
+
 function readStaticCatalogueBytes(staticDir: string, pathname: string, maxBytes: number): Buffer | null {
-  if (!pathname.startsWith('/assets/') && !pathname.startsWith('/images/')) return null;
+  if (!isStaticCataloguePath(pathname)) return null;
   const relative = pathname.replace(/^\/+/, '');
   const full = path.resolve(staticDir, relative);
   if (!isInsideDir(staticDir, full) || !existsSync(full)) return null;
@@ -292,8 +294,9 @@ async function fetchGarmentBytes(options: {
 
 /**
  * Load a shop/catalogue/wardrobe preview image.
- * Same-origin /assets|/images from disk (or appPublicUrl fetch), plus a small Unsplash allowlist.
- * Never follows arbitrary remote hosts.
+ * Same-origin /assets|/images|/capsule from disk (or appPublicUrl fetch),
+ * plus Unsplash demos and allowlisted SA retailer / Shopify CDN hosts.
+ * Cached shop_offers image URLs are also permitted. Never follows arbitrary remote hosts.
  */
 async function loadCatalogueGarmentBytes(options: {
   garmentImageUrl: string;
@@ -301,12 +304,13 @@ async function loadCatalogueGarmentBytes(options: {
   appPublicUrl: string;
   maxBytes: number;
   fetchImpl?: typeof fetch;
+  db?: Sql | null;
 }): Promise<Buffer> {
   const trimmed = options.garmentImageUrl.trim();
   const fetchImpl = options.fetchImpl ?? fetch;
   const pathname = cataloguePathname(trimmed, options.appPublicUrl);
 
-  if (pathname && (pathname.startsWith('/assets/') || pathname.startsWith('/images/'))) {
+  if (pathname && isStaticCataloguePath(pathname)) {
     if (options.staticDir) {
       const fromDisk = readStaticCatalogueBytes(options.staticDir, pathname, options.maxBytes);
       if (fromDisk) return fromDisk;
@@ -332,7 +336,7 @@ async function loadCatalogueGarmentBytes(options: {
       400,
     );
   }
-  if (remote.protocol !== 'https:' || !ALLOWED_REMOTE_GARMENT_HOSTS.has(remote.hostname)) {
+  if (!remoteGarmentUrlAllowed(remote, options.db)) {
     throw new ApiError(
       'invalid_garment_url',
       'That garment image host is not allowed. Use a Shop listing, wardrobe photo, or upload.',
@@ -652,6 +656,7 @@ async function resolveTryOnInputs(options: {
         appPublicUrl: options.appPublicUrl || '',
         maxBytes: options.maxBytes,
         fetchImpl: options.fetchImpl,
+        db: options.db,
       });
     } else {
       throw new ApiError(

@@ -839,3 +839,65 @@ test('allowlisted remote garmentImageUrl is fetched server-side', async () => {
     await api.close();
   }
 });
+
+test('Shopify CDN shop listing garmentImageUrl is fetched server-side', async () => {
+  const pngBytes = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const remoteUrl = 'https://cdn.shopify.com/s/files/1/0854/9947/8299/files/EDG1908260892.jpg';
+  const tryOnFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url === remoteUrl) {
+      return new Response(pngBytes, { status: 200, headers: { 'content-type': 'image/jpeg' } });
+    }
+    return fetch(input, init);
+  };
+  const api = await startApi({}, { tryOnFetch });
+  try {
+    const ada = await register(api.base, 'tryon-shopify-url@example.com');
+    const personMediaId = await uploadPerson(api.base, ada.cookie, ada.body.csrfToken);
+    const created = await fetch(`${api.base}/api/tryon/jobs`, {
+      method: 'POST',
+      headers: authHeaders(ada.cookie, ada.body.csrfToken),
+      body: JSON.stringify({
+        personMediaId,
+        garmentImageUrl: remoteUrl,
+        category: 'tops',
+        providerId: 'mock',
+        idempotencyKey: 'shopify-url-001',
+      }),
+    });
+    const createdText = await created.text();
+    assert.equal(created.status, 201, createdText);
+    const job = JSON.parse(createdText) as { id: string };
+    const done = await pollJob(api.base, ada.cookie, job.id);
+    assert.equal(done.status, 'succeeded');
+  } finally {
+    await api.close();
+  }
+});
+
+test('non-allowlisted remote garmentImageUrl is rejected', async () => {
+  const api = await startApi();
+  try {
+    const ada = await register(api.base, 'tryon-bad-host@example.com');
+    const personMediaId = await uploadPerson(api.base, ada.cookie, ada.body.csrfToken);
+    const created = await fetch(`${api.base}/api/tryon/jobs`, {
+      method: 'POST',
+      headers: authHeaders(ada.cookie, ada.body.csrfToken),
+      body: JSON.stringify({
+        personMediaId,
+        garmentImageUrl: 'https://evil.example/garment.jpg',
+        category: 'tops',
+        providerId: 'mock',
+        idempotencyKey: 'bad-host-001',
+      }),
+    });
+    assert.equal(created.status, 400);
+    const body = await created.json() as { message?: string };
+    assert.match(String(body.message || ''), /host is not allowed/i);
+  } finally {
+    await api.close();
+  }
+});
