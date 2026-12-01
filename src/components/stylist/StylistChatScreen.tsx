@@ -205,23 +205,52 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
   }, []);
 
   const requestVoiceLookVisual = useCallback(async (prompt: string, opts?: { force?: boolean }) => {
-    const conversation = conversationIdRef.current;
-    if (!conversation || !connection) {
-      setServiceNotice('Start or open a live stylist chat to generate a look visualization.');
+    const cleaned = prompt.replace(/\s+/g, ' ').trim();
+    if (cleaned.length < 8) {
+      setVoiceLookError('Add a bit more outfit detail before generating a look.');
       return;
     }
-    const cleaned = prompt.replace(/\s+/g, ' ').trim();
-    if (cleaned.length < 8) return;
-    if (voiceVisualInFlightRef.current) return;
-    // Avoid regenerating the same ask repeatedly in one call.
+    if (localDemo || !connection) {
+      const message = 'Sign in and use the live stylist chat to generate a look visualization.';
+      setVoiceLookError(message);
+      setServiceNotice(message);
+      return;
+    }
+    if (voiceVisualInFlightRef.current) {
+      setVoiceLookError('A look is already being created — please wait a moment.');
+      return;
+    }
+
+    // Avoid regenerating the same ask repeatedly in one call (force bypasses for See this look).
     const dedupeKey = cleaned.slice(0, 160).toLowerCase();
-    if (!opts?.force && voiceVisualDoneForPromptRef.current === dedupeKey) return;
+    if (!opts?.force && voiceVisualDoneForPromptRef.current === dedupeKey) {
+      setVoiceLookError('That look was already generated. Tap See this look again to refresh it.');
+      return;
+    }
+
     voiceVisualInFlightRef.current = true;
     setVoiceLookLoading(true);
     setCardLookBusy(true);
     setVoiceLookError(null);
     setServiceNotice(null);
+
+    // Safety: never leave the button stuck if a request hangs past the client timeout.
+    const stuckTimer = window.setTimeout(() => {
+      if (!voiceVisualInFlightRef.current) return;
+      voiceVisualInFlightRef.current = false;
+      setVoiceLookLoading(false);
+      setCardLookBusy(false);
+      setVoiceLookError('Look generation timed out. Please try See this look again.');
+    }, 95_000);
+
     try {
+      let conversation = conversationIdRef.current;
+      if (!conversation) {
+        const fresh = await connection.startFresh();
+        conversation = fresh.id;
+        setConversationId(fresh.id);
+        conversationIdRef.current = fresh.id;
+      }
       const result = await accountApi.createStylistVoiceVisual(conversation, cleaned);
       voiceVisualDoneForPromptRef.current = dedupeKey;
       setVoiceLookVisual({
@@ -240,23 +269,30 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
           lookImageUrl: result.imageUrl,
         },
       ]);
+      setVoiceLookError(null);
       voiceAnnounceRef.current(result.title);
       window.setTimeout(() => {
         const pane = chatScrollRef.current;
         if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: 'smooth' });
       }, 80);
     } catch (error) {
-      const message = error instanceof AccountApiError
+      let message = error instanceof AccountApiError
         ? error.message
         : 'Could not create a look visualization right now.';
+      if (error instanceof AccountApiError && error.code === 'external_photo_ai_consent_required') {
+        message = 'Grant External AI photograph consent in Privacy, then tap See this look again.';
+      } else if (error instanceof AccountApiError && error.code === 'look_image_disabled') {
+        message = 'Look visualization is not enabled on the server right now.';
+      }
       setVoiceLookError(message);
       setServiceNotice(message);
     } finally {
+      window.clearTimeout(stuckTimer);
       voiceVisualInFlightRef.current = false;
       setVoiceLookLoading(false);
       setCardLookBusy(false);
     }
-  }, [connection]);
+  }, [connection, localDemo]);
 
   const handleGenerateLook = useCallback(async (outfit: StylistOutfitRecommendation) => {
     setActiveShopOutfit(outfit);

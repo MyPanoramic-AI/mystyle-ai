@@ -34,7 +34,7 @@ export function wantsLookVisualization(text: string, modelIntent: boolean): bool
   if (isHairOrMakeupEdit(value) && /\b(add|adds|adding|with|change|restyle|style|do|give|show|soft|loose|glam|natural)\b/.test(value)) {
     return true;
   }
-  return /\b(generate|visuali[sz]e|show me|give me|send me|can you show|can you give|i want (to see|the picture|a picture|a photo|a look)|i just want the picture|show me what|create (an? )?(image|picture|look|photo)|render|picture of|photo of|image of|a picture|a photo|picture of me|photo of me|style my hair|change my hair|restyle( my hair)?|add accessories|with accessories|make me look|show (me )?how (it|this) (would|could) look|what (this|it|that|you) (would|are) look|what you are imagining)\b/.test(value);
+  return /\b(generate|visuali[sz]e|show me|give me|send me|can you show|can you give|i want (to see|the picture|a picture|a photo|a look)|i just want the picture|show me what|create (an? )?(image|picture|look|photo)|render|picture of|photo of|image of|a picture|a photo|picture of me|photo of me|see (the|this|that) look|see my look|style my hair|change my hair|restyle( my hair)?|add accessories|with accessories|make me look|show (me )?how (it|this) (would|could) look|what (this|it|that|you) (would|are) look|what you are imagining)\b/.test(value);
 }
 
 const FINISHING_ITEM = String.raw`(?:nude )?pumps?|heels?|sandals?|slippers?|mules?|flats?|loafers?|sneakers|trainers|boots?|shoes?|footwear|bag|handbag|tote|clutch|hoops?|earrings?|necklace|bracelet|belt|hat|shawl|scarf|jacket|blazer|cardigan`;

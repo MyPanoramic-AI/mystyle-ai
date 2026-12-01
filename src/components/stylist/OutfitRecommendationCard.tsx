@@ -168,7 +168,7 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
               title="Ask the stylist to generate a look visualization of this outfit"
             >
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
-              <span>{busy ? 'Creating…' : 'See look'}</span>
+              <span>{busy ? 'Creating…' : 'See this look'}</span>
             </button>
           )}
 

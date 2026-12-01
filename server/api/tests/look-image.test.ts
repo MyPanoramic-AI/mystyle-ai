@@ -14,6 +14,8 @@ import {
 test('wantsLookVisualization detects hair and accessory requests', () => {
   assert.equal(wantsLookVisualization('Can you style my hair and add accessories?', false), true);
   assert.equal(wantsLookVisualization('Show me how this would look', false), true);
+  assert.equal(wantsLookVisualization('See this look', false), true);
+  assert.equal(wantsLookVisualization('see my look please', false), true);
   assert.equal(wantsLookVisualization('What colours suit me?', false), false);
   assert.equal(wantsLookVisualization('Just advice please', true), true);
   assert.equal(wantsLookVisualization('add red slippers please', false), false);
