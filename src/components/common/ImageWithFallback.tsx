@@ -11,6 +11,8 @@ interface ImageWithFallbackProps extends React.ImgHTMLAttributes<HTMLImageElemen
   className?: string;
   imageClassName?: string;
   aspectRatioClass?: string;
+  /** Skip lazy-loading (needed for looks inside nested overflow scrollers on mobile). */
+  priority?: boolean;
 }
 
 export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
@@ -20,6 +22,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   className = '',
   imageClassName = '',
   aspectRatioClass = '',
+  priority = false,
   ...props
 }) => {
   const [hasError, setHasError] = useState(false);
@@ -57,7 +60,8 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
         onLoad={() => setIsLoaded(true)}
         onError={() => setHasError(true)}
         className={`w-full h-full ${fitClass} transition-opacity duration-300 ${

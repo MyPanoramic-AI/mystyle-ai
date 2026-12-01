@@ -9,8 +9,9 @@ import { ChatMessage, StylistQuickAction, TemporaryPhotos, UserProfile } from '.
 import type { StylistOutfitRecommendation } from '../../types/stylist';
 import { OutfitRecommendationCard } from './OutfitRecommendationCard';
 import { BeautyTipCard } from './BeautyTipCard';
-import { Maximize2, Sparkles, Paperclip, X } from 'lucide-react';
+import { Maximize2, Sparkles, Paperclip } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
 import { ShareToFriendButton } from '../common/ShareToFriendButton';
 import { imageSharePayload } from '../../services/shareToFriend';
 
@@ -194,20 +195,21 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
         {/* Generated look visualization (hair, accessories, styled finish) */}
         {isStylist && message.lookImageUrl && (
-          <div className="rounded-xl overflow-hidden border border-[#242326]/8 bg-white max-w-sm sm:max-w-md">
+          <div className="rounded-xl overflow-hidden border border-[#242326]/8 bg-white w-full max-w-sm sm:max-w-md">
             <button
               type="button"
               onClick={() => setLookExpanded(true)}
-              className="aspect-[3/4] max-h-[22rem] sm:max-h-[26rem] w-full bg-[#FAF7F2] relative flex items-center justify-center cursor-zoom-in group text-left"
+              className="relative block w-full min-h-[18rem] h-[min(58vh,24rem)] sm:h-[min(60vh,28rem)] bg-[#FAF7F2] cursor-zoom-in group text-left"
               aria-label="View full look picture"
-              title="Click to view full picture"
+              title="Tap to view full picture"
             >
               <ImageWithFallback
                 src={message.lookImageUrl}
                 alt="Generated look"
-                className="w-full h-full"
+                className="absolute inset-0 w-full h-full"
                 imageClassName="object-contain object-center"
                 fallbackTitle="Generated look"
+                priority
               />
               <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-[#242326]/75 px-2 py-1 text-[10px] font-semibold text-white opacity-90 group-hover:opacity-100">
                 <Maximize2 className="w-3 h-3" />
@@ -234,7 +236,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             <div className="px-2.5 py-1.5 text-[10px] text-[#5C585E] flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 <Sparkles className="w-3 h-3 text-[#9C6A61] shrink-0" />
-                <span className="truncate">Tap to enlarge</span>
+                <span className="truncate">Tap to enlarge · pinch to zoom</span>
               </span>
               <ShareToFriendButton
                 variant="chip"
@@ -252,38 +254,14 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
         {lookExpanded && message.lookImageUrl && typeof document !== 'undefined'
           ? createPortal(
-              <div
-                className="fixed inset-0 z-[120] bg-[#242326]/92 backdrop-blur-sm flex flex-col"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Full look picture"
-              >
-                <div className="flex items-center justify-between gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-                  <p className="text-sm font-semibold text-white truncate">Look visualization</p>
-                  <button
-                    type="button"
-                    onClick={() => setLookExpanded(false)}
-                    className="inline-flex items-center gap-1.5 shrink-0 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
-                    aria-label="Close full picture"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    Close
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className="flex-1 min-h-0 flex items-center justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] cursor-zoom-out"
-                  onClick={() => setLookExpanded(false)}
-                  aria-label="Close full picture"
-                >
-                  <img
-                    src={message.lookImageUrl}
-                    alt="Full look visualization"
-                    className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
-                    onClick={(event) => event.stopPropagation()}
-                  />
-                </button>
-              </div>,
+              <ZoomableImageViewer
+                src={message.lookImageUrl}
+                alt="Full look visualization"
+                caption="Look visualization"
+                fullscreenOnly
+                maxScale={6}
+                onClose={() => setLookExpanded(false)}
+              />,
               document.body,
             )
           : null}

@@ -1090,6 +1090,19 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
         />
       ) : (
         <div className="shrink-0 border-t border-[#242326]/8 bg-[#F6F2EC]/95 backdrop-blur-md">
+          {(cardLookBusy || voiceLookError) && (
+            <div
+              className="px-3 sm:px-4 pt-2 max-w-3xl mx-auto"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="rounded-xl border border-[#242326]/10 bg-white px-3 py-2 text-[11px] text-[#5C585E] leading-relaxed">
+                {cardLookBusy
+                  ? 'Creating your look visualization… it will appear in the chat when ready.'
+                  : voiceLookError}
+              </div>
+            </div>
+          )}
           <StylistInputBar
             onSendMessage={handleUserSend}
             isGenerating={isTyping}

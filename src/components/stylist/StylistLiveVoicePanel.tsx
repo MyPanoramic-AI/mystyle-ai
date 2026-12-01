@@ -4,11 +4,13 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Mic, MicOff, PhoneOff, Radio, Volume2, Sparkles, ImageIcon, Loader2 } from 'lucide-react';
 import type { GptLiveStatus, GptLiveTranscriptTurn } from '../../hooks/useGptLiveVoice';
 import type { StylistOutfitRecommendation } from '../../types/stylist';
 import type { TemporaryPhotos, UserProfile } from '../../types';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { ZoomableImageViewer } from '../common/ZoomableImageViewer';
 import { ShareToFriendButton } from '../common/ShareToFriendButton';
 import { imageSharePayload } from '../../services/shareToFriend';
 import { OutfitRecommendationCard } from './OutfitRecommendationCard';
@@ -232,10 +234,16 @@ export const StylistLiveVoicePanel: React.FC<StylistLiveVoicePanelProps> = ({
           )}
 
           {hasOutfitCards && (
-            <div className="mb-3 flex-1 min-h-0 overflow-y-auto space-y-3 pr-1 animate-in fade-in duration-500">
+            <div
+              className={`mb-3 min-h-0 overflow-y-auto space-y-3 pr-1 animate-in fade-in duration-500 ${
+                hasLook
+                  ? 'shrink-0 max-h-[18vh] lg:max-h-[28vh]'
+                  : 'flex-1'
+              }`}
+            >
               <p className="inline-flex items-center gap-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[11px] font-semibold text-white">
                 <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
-                Garment previews for her options
+                {hasLook ? 'Outfit options' : 'Garment previews for her options'}
               </p>
               {outfitCards.map((outfit) => (
                 <div key={outfit.id} className="rounded-2xl overflow-hidden">
@@ -293,18 +301,19 @@ export const StylistLiveVoicePanel: React.FC<StylistLiveVoicePanelProps> = ({
               <button
                 type="button"
                 onClick={() => setLookExpanded(true)}
-                className="relative flex-1 min-h-[28vh] sm:min-h-[40vh] rounded-2xl border border-white/10 bg-black/30 overflow-hidden flex items-center justify-center p-2 sm:p-3 cursor-zoom-in"
+                className="relative flex-1 min-h-[36vh] sm:min-h-[44vh] rounded-2xl border border-white/10 bg-black/30 overflow-hidden cursor-zoom-in"
                 aria-label="View full look"
-                title="Tap to view full picture"
+                title="Tap to view full picture · pinch to zoom"
               >
                 <ImageWithFallback
                   src={lookVisual!.imageUrl}
                   alt={lookVisual?.title || 'Look visualization'}
-                  className={`max-h-full max-w-full h-full w-auto transition-all duration-700 ease-out ${
+                  className={`absolute inset-0 w-full h-full transition-all duration-700 ease-out ${
                     imageRevealed ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
                   }`}
                   imageClassName="object-contain object-center"
                   fallbackTitle={lookVisual?.title || 'Look'}
+                  priority
                 />
                 <span className="absolute bottom-2 right-2 rounded-full bg-black/55 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/90">
                   Full picture
@@ -361,34 +370,19 @@ export const StylistLiveVoicePanel: React.FC<StylistLiveVoicePanelProps> = ({
         </aside>
       </div>
 
-      {lookExpanded && lookVisual?.imageUrl && (
-        <div
-          className="fixed inset-0 z-50 bg-black/92 flex flex-col"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Full look picture"
-        >
-          <div className="flex items-center justify-between gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-            <p className="text-sm font-semibold text-white truncate">
-              {lookVisual.title || `${stylistName}'s look`}
-            </p>
-            <button
-              type="button"
-              onClick={() => setLookExpanded(false)}
-              className="shrink-0 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white"
-            >
-              Close
-            </button>
-          </div>
-          <div className="flex-1 min-h-0 flex items-center justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <img
+      {lookExpanded && lookVisual?.imageUrl && typeof document !== 'undefined'
+        ? createPortal(
+            <ZoomableImageViewer
               src={lookVisual.imageUrl}
               alt={lookVisual.title || 'Full look visualization'}
-              className="max-h-full max-w-full object-contain"
-            />
-          </div>
-        </div>
-      )}
+              caption={lookVisual.title || `${stylistName}'s look`}
+              fullscreenOnly
+              maxScale={6}
+              onClose={() => setLookExpanded(false)}
+            />,
+            document.body,
+          )
+        : null}
 
       {/* Bottom controls */}
       <footer className="relative z-10 px-4 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">

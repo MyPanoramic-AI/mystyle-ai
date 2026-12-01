@@ -48,18 +48,27 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
   };
 
   const displayedPieces = showAllPieces ? outfit.pieces : outfit.pieces.slice(0, 2);
+  // Generated look media is full-body — never crop it into a landscape strip on mobile.
+  const isGeneratedLook = Boolean(outfit.imageUrl && /\/api\/media\//.test(outfit.imageUrl));
 
   return (
     <div className="rounded-xl border border-[#242326]/10 bg-white overflow-hidden my-0.5 w-full max-w-xl">
-      {/* Visual Image Header — taller so the outfit is actually visible */}
-      <div className="relative aspect-[16/10] max-h-[14rem] sm:max-h-[16rem] bg-[#242326]/5 overflow-hidden">
+      <div
+        className={`relative bg-[#FAF7F2] overflow-hidden ${
+          isGeneratedLook
+            ? 'aspect-[3/4] max-h-[20rem] sm:max-h-[24rem]'
+            : 'aspect-[16/10] max-h-[14rem] sm:max-h-[16rem]'
+        }`}
+      >
         <ImageWithFallback
           src={outfit.imageUrl}
           alt={outfit.title}
-          className="w-full h-full object-cover"
+          className="w-full h-full"
+          imageClassName={isGeneratedLook ? 'object-contain object-center' : 'object-cover object-center'}
           fallbackTitle={outfit.title}
+          priority={isGeneratedLook}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex flex-col justify-end p-3 text-white">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex flex-col justify-end p-3 text-white pointer-events-none">
           <span className="text-[10px] text-white/80 font-medium tracking-wide">
             {outfit.occasion}
             {outfit.aesthetic ? ` · ${outfit.aesthetic}` : ''}
