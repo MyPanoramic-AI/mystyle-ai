@@ -30,6 +30,7 @@ import { AppHowToTour } from './components/howto/AppHowToTour';
 import { APP_HOW_TO_STEPS, howToStorageKey, type AppHowToStep, type HowToPracticeKind } from './data/appHowToSteps';
 import { accountApi } from './services/accountApi';
 import { photosFromSlots } from './services/profilePhotosClient';
+import { restorePageInteractivity } from './utils/restorePageInteractivity';
 import {
   BeautyCategory,
   BeautyProductItem,
@@ -142,22 +143,16 @@ export default function App({ account }: { account: ReadyAccount }) {
     setStylistState({});
     setHowToActive(false);
     window.scrollTo({ top: 0 });
-
-    // WebKit can leave touch hit-testing dead after tearing down the tour sheet.
-    if (typeof document !== 'undefined') {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement) active.blur();
-      const body = document.body;
-      const prevOverflow = body.style.overflow;
-      const prevTouchAction = body.style.touchAction;
-      body.style.overflow = 'hidden';
-      body.style.touchAction = 'none';
-      window.requestAnimationFrame(() => {
-        body.style.overflow = prevOverflow;
-        body.style.touchAction = prevTouchAction;
-      });
-    }
+    // Clear any leftover overflow/touch locks — never briefly set overflow:hidden (that can stick on iOS).
+    restorePageInteractivity();
+    window.setTimeout(() => restorePageInteractivity(), 50);
+    window.setTimeout(() => restorePageInteractivity(), 250);
   };
+
+  useEffect(() => {
+    if (howToActive) return;
+    restorePageInteractivity();
+  }, [howToActive]);
 
   const navigateHowToStep = (step: AppHowToStep) => {
     const dest = step.destination;

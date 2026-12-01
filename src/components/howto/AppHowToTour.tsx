@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, MousePointerClick, X } from 'lucide-react';
 import { Button } from '../common/Button';
 import type { AppHowToStep, HowToPracticeKind } from '../../data/appHowToSteps';
+import { restorePageInteractivity } from '../../utils/restorePageInteractivity';
 
 interface SpotlightRect {
   top: number;
@@ -98,8 +99,7 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
   useEffect(() => {
     return () => {
       clearPendingTimers();
-      const active = document.activeElement;
-      if (active instanceof HTMLElement) active.blur();
+      restorePageInteractivity();
     };
   }, []);
 
@@ -130,14 +130,12 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
   };
 
   return (
-    // Root + decorative layers must be pointer-events-none (not inherited).
-    // Only Skip and the visible card use pointer-events-auto.
-    <div className="fixed inset-0 z-[80] pointer-events-none" aria-live="polite">
-      <div className="absolute inset-0 bg-[#242326]/20 pointer-events-none" aria-hidden />
-
+    // Do NOT mount a full-screen fixed layer — on mobile WebKit that freezes page scroll
+    // even with pointer-events-none, and can leave the app unresponsive after the tour.
+    <>
       {spotlight ? (
         <div
-          className="pointer-events-none absolute z-[85] rounded-2xl border-2 border-[#B49361] ring-4 ring-[#B49361]/25 motion-safe:animate-pulse"
+          className="pointer-events-none fixed z-[85] rounded-2xl border-2 border-[#B49361] ring-4 ring-[#B49361]/25 motion-safe:animate-pulse"
           style={{
             top: spotlight.top,
             left: spotlight.left,
@@ -148,12 +146,15 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
         />
       ) : null}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90] px-3 sm:px-0">
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg mx-auto z-[90] px-3 sm:px-0"
+        aria-live="polite"
+      >
         <div
           role="dialog"
           aria-modal="false"
           aria-labelledby="howto-tour-title"
-          className="pointer-events-auto max-h-[min(36dvh,280px)] sm:max-h-[min(70vh,520px)] rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden flex flex-col"
+          className="pointer-events-auto max-h-[min(42dvh,320px)] sm:max-h-[min(70vh,520px)] rounded-3xl bg-[#F6F2EC] border border-[#242326]/10 shadow-2xl overflow-hidden flex flex-col"
         >
           <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3 shrink-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#866a40]">
@@ -255,6 +256,6 @@ export const AppHowToTour: React.FC<AppHowToTourProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
