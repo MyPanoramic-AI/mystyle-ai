@@ -96,6 +96,41 @@ const LOOK_COMPOSITION_RULES = [
 
 const HAIR_IN_BRIEF = /\b(hair|hairstyle|hairdo|curls?|curly|waves?|wavy|bun|braid|ponytail|updo|blowout|fringe|bangs|parting|natural texture|sleek|blow-dry)\b/i;
 
+export function normalizePreferredHairstyles(preferredHairstyles?: string[] | null): string[] {
+  if (!Array.isArray(preferredHairstyles)) return [];
+  const unique: string[] = [];
+  const seen = new Set<string>();
+  for (const item of preferredHairstyles) {
+    if (typeof item !== 'string') continue;
+    const label = item.trim();
+    if (!label || seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase());
+    unique.push(label);
+    if (unique.length >= 4) break;
+  }
+  return unique;
+}
+
+/** True when the brief already names one of the customer's saved hairstyles. */
+export function briefNamesPreferredHairstyle(prompt: string, preferredHairstyles: string[]): boolean {
+  const lower = prompt.toLowerCase();
+  return preferredHairstyles.some((label) => lower.includes(label.toLowerCase()));
+}
+
+function pickPreferredHairstyle(preferredHairstyles: string[]): string {
+  return preferredHairstyles[Math.floor(Math.random() * preferredHairstyles.length)]!;
+}
+
+/** Hard rule injected into look image prompts when the customer saved avatar hairstyles. */
+export function savedHairstyleLockRule(preferredHairstyles?: string[] | null): string {
+  const saved = normalizePreferredHairstyles(preferredHairstyles);
+  if (!saved.length) return '';
+  return [
+    `HAIRSTYLE LOCK (mandatory): use ONLY one of these saved customer hairstyles — ${saved.join('; ')}.`,
+    'Do not invent any other cut, updo, colour, or trend style. Keep their real hair colour and length from the reference photos.',
+  ].join(' ');
+}
+
 /** Every look brief must name a hairstyle so images never ship with unfinished hair. */
 export function ensureHairstyleInLookPrompt(
   prompt: string,
@@ -103,15 +138,13 @@ export function ensureHairstyleInLookPrompt(
   preferredHairstyles?: string[] | null,
 ): string {
   const trimmed = prompt.trim();
-  if (HAIR_IN_BRIEF.test(trimmed)) return trimmed;
-  const saved = (preferredHairstyles ?? [])
-    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
-    .map((item) => item.trim())
-    .slice(0, 4);
+  const saved = normalizePreferredHairstyles(preferredHairstyles);
   if (saved.length) {
-    const pick = saved[Math.floor(Math.random() * saved.length)]!;
-    return `${trimmed} Hairstyle: ${pick}; light complementary makeup.`.slice(0, 900);
+    if (briefNamesPreferredHairstyle(trimmed, saved)) return trimmed;
+    const pick = pickPreferredHairstyle(saved);
+    return `${trimmed} CRITICAL HAIRSTYLE OVERRIDE: ignore any other hair description above. Use exactly “${pick}” from the customer's saved styles only (${saved.join('; ')}); light complementary makeup.`.slice(0, 900);
   }
+  if (HAIR_IN_BRIEF.test(trimmed)) return trimmed;
   const occasion = (occasionHint || '').toLowerCase();
   let hairstyle = 'soft polished waves';
   if (/\b(wedding|evening|formal|gala|black.?tie)\b/.test(occasion) || /\b(wedding|evening|formal)\b/.test(trimmed)) {
@@ -130,15 +163,17 @@ export function normalizeLookBrief(input: {
   modelPrompt: string | null;
   outfitContext?: string | null;
   additive: boolean;
+  preferredHairstyles?: string[] | null;
 }): string {
   const raw = (input.modelPrompt || input.userText).trim().slice(0, 700);
   const context = (input.outfitContext || '').trim().slice(0, 400);
+  const preferred = normalizePreferredHairstyles(input.preferredHairstyles);
   const hairMakeup = isHairOrMakeupEdit(`${input.userText} ${input.modelPrompt ?? ''}`);
   if (!input.additive) {
     const dressed = context
       ? `${raw} Dress them in this complete outfit (never avatar base clothes): ${context}`
       : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
-    return ensureHairstyleInLookPrompt(dressed, context);
+    return ensureHairstyleInLookPrompt(dressed, context, preferred);
   }
   if (hairMakeup) {
     const parts = [
@@ -148,7 +183,7 @@ export function normalizeLookBrief(input: {
       'Hair must sit naturally on the head; makeup on the face only. Keep pose and framing.',
     ];
     if (context) parts.push(`Outfit that must stay identical: ${context}`);
-    return parts.join(' ').slice(0, 900);
+    return ensureHairstyleInLookPrompt(parts.join(' '), context, preferred).slice(0, 900);
   }
   const parts = [
     'Show the SAME full-body outfitted person as before in a REAL styled outfit (never avatar base clothes).',
@@ -158,7 +193,7 @@ export function normalizeLookBrief(input: {
     'Example of correct result for shoes: the person still wears the same styled outfit, now with the requested shoes clearly on their feet — not a photo of shoes alone, and not avatar loungewear.',
   ];
   if (context) parts.push(`Outfit that must remain visible: ${context}`);
-  return ensureHairstyleInLookPrompt(parts.join(' '), context);
+  return ensureHairstyleInLookPrompt(parts.join(' '), context, preferred);
 }
 
 const CUSTOMER_IDENTITY_RULES = [
@@ -216,7 +251,11 @@ export function buildLookVisualPrompt(input: {
   hasCustomerPhoto?: boolean;
   /** Prior outfit title/pieces so additive edits stay faithful even without a strong model brief. */
   outfitContext?: string | null;
+  /** Exactly the customer's saved avatar hairstyles — images must not invent others. */
+  preferredHairstyles?: string[] | null;
 }): string {
+  const preferred = normalizePreferredHairstyles(input.preferredHairstyles);
+  const hairLock = savedHairstyleLockRule(preferred);
   const combined = `${input.userText} ${input.modelPrompt ?? ''} ${input.outfitContext ?? ''}`;
   const additive = isAdditiveLookEdit(combined) || Boolean(input.hasPriorLook && isAdditiveLookEdit(`${input.userText} ${input.modelPrompt ?? ''}`));
   const brief = normalizeLookBrief({
@@ -224,6 +263,7 @@ export function buildLookVisualPrompt(input: {
     modelPrompt: input.modelPrompt,
     outfitContext: input.outfitContext,
     additive: additive || Boolean(input.hasPriorLook),
+    preferredHairstyles: preferred,
   });
   const hairMakeup = isHairOrMakeupEdit(combined);
   const additiveHint = hairMakeup
@@ -238,6 +278,7 @@ export function buildLookVisualPrompt(input: {
       'Edit the fashion look using the reference images.',
       'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
       identity,
+      hairLock,
       NEVER_AVATAR_OUTFIT_RULES,
       'Apply the requested addition or change from the styling request while keeping a complete styled outfit.',
       'The subject of the photo must remain the dressed customer, never the added accessory alone and never avatar loungewear.',
@@ -253,6 +294,7 @@ export function buildLookVisualPrompt(input: {
     return [
       'Edit the previous fashion look visualization image provided as the reference.',
       'Preserve the same person, pose, and framing. Preserve styled garments unless the brief changes them.',
+      hairLock,
       NEVER_AVATAR_OUTFIT_RULES,
       'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never avatar base clothes or accessory-only shots.',
       LOOK_COMPOSITION_RULES,
@@ -267,6 +309,7 @@ export function buildLookVisualPrompt(input: {
     return [
       "Create a polished fashion look visualization of this customer.",
       identity,
+      hairLock,
       NEVER_AVATAR_OUTFIT_RULES,
       'Dress them in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
       'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
@@ -280,6 +323,7 @@ export function buildLookVisualPrompt(input: {
 
   return [
     'Create a photorealistic fashion look visualization for an adult customer in a complete styled outfit with a finished hairstyle.',
+    hairLock,
     NEVER_AVATAR_OUTFIT_RULES,
     LOOK_COMPOSITION_RULES,
     additiveHint,

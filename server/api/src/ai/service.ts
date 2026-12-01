@@ -499,11 +499,12 @@ async function maybeAttachLookImage(
         : (lockedOutfit
           ? `Full-body look of the customer wearing: ${lockedOutfit}. Keep their face and body from the reference photos.`
           : null));
+    const preferredHairstyles = readAvatarHairstyles(runtime.db, userId);
     const modelPrompt = rawModelPrompt
       ? ensureHairstyleInLookPrompt(
         rawModelPrompt,
         reply.occasion ?? lockedOutfit,
-        readAvatarHairstyles(runtime.db, userId),
+        preferredHairstyles,
       )
       : null;
     const prompt = buildLookVisualPrompt({
@@ -513,6 +514,7 @@ async function maybeAttachLookImage(
       hasPriorLook: hasPriorLook || (isHairOrMakeupEdit(userText) && Boolean(lockedOutfit)),
       hasCustomerPhoto,
       outfitContext: lockedOutfit,
+      preferredHairstyles,
     });
     // Never invent a stranger when the customer uploaded photos. For additive edits without
     // customer photos, also avoid text-only fallback that can become a product shot.

@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type { Sql } from '../db.js';
 import { ApiError, logEvent } from '../errors.js';
 import { getProfile } from '../domain/profiles.js';
+import { readAvatarHairstyles } from '../domain/avatarHairstyles.js';
 import { identityMediaIdsForLooks, readProfilePhotoSlots } from '../domain/profilePhotos.js';
 import { requireExternalPhotoConsentForVision } from '../domain/silhouette.js';
 import { readOwnedMedia, saveMedia } from '../media/store.js';
@@ -15,6 +16,7 @@ import { resolvePersonaFromProfile } from './context.js';
 import {
   buildLookVisualPrompt,
   composeLookReferences,
+  ensureHairstyleInLookPrompt,
   generateLookImage,
   isAdditiveLookEdit,
   shouldAttachLookImage,
@@ -208,14 +210,21 @@ export async function createVoiceLookVisual(opts: {
 
   const persona = resolvePersonaFromProfile(getProfile(opts.db, opts.userId) as Record<string, unknown>);
   const additive = isAdditiveLookEdit(promptText) || hasPriorLook;
+  const preferredHairstyles = readAvatarHairstyles(opts.db, opts.userId);
   const voiceFraming = 'Voice request: show the COMPLETE full-length person head-to-toe in one frame — face, outfit, and shoes visible together. Do not crop to a close-up.';
+  const modelPrompt = ensureHairstyleInLookPrompt(
+    promptText,
+    priorLook?.outfitContext ?? null,
+    preferredHairstyles,
+  );
   const imagePrompt = buildLookVisualPrompt({
     userText: `${promptText}. ${voiceFraming}`,
-    modelPrompt: promptText,
+    modelPrompt,
     hasReferencePhoto: references.length > 0,
     hasPriorLook,
     hasCustomerPhoto,
     outfitContext: priorLook?.outfitContext ?? null,
+    preferredHairstyles,
   });
 
   try {

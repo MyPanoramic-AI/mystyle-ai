@@ -107,8 +107,43 @@ test('ensureHairstyleInLookPrompt always names a hairstyle', () => {
     'casual',
     ['Sleek low bun', 'Soft blowout'],
   );
-  assert.match(preferred, /Hairstyle:/i);
+  assert.match(preferred, /CRITICAL HAIRSTYLE OVERRIDE|Hairstyle:/i);
   assert.match(preferred, /Sleek low bun|Soft blowout/);
+});
+
+test('ensureHairstyleInLookPrompt overrides non-saved hairstyles with a saved one', () => {
+  const locked = ensureHairstyleInLookPrompt(
+    'Coral knit, indigo jeans. Soft glam side sweep.',
+    'casual',
+    ['Sleek low bun', 'Soft blowout'],
+  );
+  assert.match(locked, /CRITICAL HAIRSTYLE OVERRIDE/i);
+  assert.match(locked, /Sleek low bun|Soft blowout/);
+  assert.match(locked, /saved styles only/i);
+});
+
+test('ensureHairstyleInLookPrompt keeps a brief that already names a saved style', () => {
+  const kept = ensureHairstyleInLookPrompt(
+    'Coral knit with Sleek low bun',
+    'casual',
+    ['Sleek low bun', 'Soft blowout'],
+  );
+  assert.equal(kept.includes('CRITICAL HAIRSTYLE OVERRIDE'), false);
+  assert.match(kept, /Sleek low bun/);
+});
+
+test('buildLookVisualPrompt locks to saved hairstyles only', () => {
+  const prompt = buildLookVisualPrompt({
+    userText: 'Show me this look',
+    modelPrompt: 'Navy blazer, white tee, indigo jeans',
+    hasReferencePhoto: true,
+    hasCustomerPhoto: true,
+    preferredHairstyles: ['Sleek low bun', 'Soft blowout', 'Neat natural texture', 'Soft polished waves'],
+  });
+  assert.match(prompt, /HAIRSTYLE LOCK/i);
+  assert.match(prompt, /Sleek low bun/);
+  assert.match(prompt, /Soft blowout/);
+  assert.match(prompt, /ONLY one of these saved customer hairstyles/i);
 });
 
 test('buildLookVisualPrompt keeps identity when a reference photo is present', () => {
