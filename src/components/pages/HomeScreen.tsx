@@ -4,10 +4,9 @@
  */
 
 import React from 'react';
-import { UserProfile, NavigationTab, OccasionShortcut, StyleInspiration } from '../../types';
+import { UserProfile, NavigationTab, OccasionShortcut } from '../../types';
 import { PersonalisedGreeting } from '../home/PersonalisedGreeting';
 import { EditorialHero } from '../home/EditorialHero';
-import { StyleInspirationSection } from '../home/StyleInspirationSection';
 import { OccasionCarousel } from '../home/OccasionCarousel';
 import { ShoppingPreview } from '../home/ShoppingPreview';
 import { StyleProfileSummary } from '../home/StyleProfileSummary';
@@ -26,7 +25,6 @@ interface HomeScreenProps {
   onNavigate: (tab: NavigationTab) => void;
   onSelectOccasion: (occasion: OccasionShortcut) => void;
   onAskStylist: (initialPrompt?: string) => void;
-  onExploreLook: (inspiration: StyleInspiration) => void;
   onStartOnboarding: () => void;
   onDiscoverStyles?: () => void;
   onOpenFamily?: () => void;
@@ -44,7 +42,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigate,
   onSelectOccasion,
   onAskStylist,
-  onExploreLook,
   onStartOnboarding,
   onDiscoverStyles,
   onOpenFamily,
@@ -75,14 +72,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         onDiscoverStyles={onDiscoverStyles}
       />
 
-      {/* 3. Picked For Your Style */}
-      <StyleInspirationSection
-        userStyles={profile.styles}
-        onExploreLook={onExploreLook}
-        onDiscoverStyles={onDiscoverStyles}
-      />
-
-      {/* 4. Style For The Occasion (8 Curated Collections) */}
+      {/* 3. Style For The Occasion */}
       <OccasionCarousel
         onSelectOccasion={onSelectOccasion}
       />

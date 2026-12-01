@@ -10,11 +10,7 @@ import { SavedLookItem } from '../types/discover';
 
 const STORAGE_KEY = 'mystyle_saved_looks_v1';
 
-// Default starter saved looks for an immediately engaging experience
-const DEFAULT_SAVED: SavedLookItem[] = [
-  { lookId: 'look-parisian-chic', savedAt: 'Yesterday' },
-  { lookId: 'look-coastal-summer', savedAt: '3 days ago' },
-];
+const DEFAULT_SAVED: SavedLookItem[] = [];
 
 class SavedLooksService {
   private listeners: Set<() => void> = new Set();

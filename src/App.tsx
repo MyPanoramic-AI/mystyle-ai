@@ -8,7 +8,6 @@ import type { ReadyAccount } from './account/AccountRoot';
 import {
   NavigationTab,
   OccasionShortcut,
-  StyleInspiration,
   StylistNavigationState,
   UserProfile,
   TemporaryPhotos,
@@ -408,18 +407,6 @@ export default function App({ account }: { account: ReadyAccount }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleStyleSimilar = (inspiration: StyleInspiration) => {
-    setActiveSubpage(null);
-    setStylistState({
-      occasionTitle: inspiration.occasion,
-      suggestedPrompt: `Help me style an outfit inspired by "${inspiration.title}" with a ${inspiration.aesthetic} aesthetic for ${inspiration.occasion}.`,
-      origin: 'inspiration',
-      timestamp: Date.now(),
-    });
-    setCurrentTab('stylist');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   // Discover Action 1: Try This Look -> Navigates to Try On
   const handleTryThisLook = (look: FashionLook) => {
     setTryOnPreloadedLook(look);
@@ -813,7 +800,6 @@ export default function App({ account }: { account: ReadyAccount }) {
           onNavigate={handleNavigate}
           onSelectOccasion={handleSelectOccasion}
           onAskStylist={handleAskStylist}
-          onExploreLook={handleStyleSimilar}
           onStartOnboarding={() => setIsOnboardingActive(true)}
           onDiscoverStyles={() => handleOpenDiscover()}
           onOpenFamily={() => handleOpenFamily('planner')}

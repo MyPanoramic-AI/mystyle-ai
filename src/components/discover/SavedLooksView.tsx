@@ -63,7 +63,7 @@ export const SavedLooksView: React.FC<SavedLooksViewProps> = ({
             Your style collection starts here.
           </h3>
           <p className="text-xs sm:text-sm text-[#5C585E] leading-relaxed max-w-xs mx-auto">
-            Save looks you love and find them whenever inspiration strikes.
+            Save looks from your wardrobe studio or stylist. Sample lookbooks are no longer included.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export const SavedLooksView: React.FC<SavedLooksViewProps> = ({
             className="inline-flex items-center gap-2"
           >
             <Compass className="w-4 h-4" />
-            <span>Discover Looks</span>
+            <span>Back to Discover</span>
           </Button>
         </div>
       </div>

@@ -36,7 +36,7 @@ import {
   type TryOnProviderId,
 } from '../../services/accountApi';
 import { fileToBase64, mediaDisplayUrl } from '../../services/profilePhotosClient';
-import { SHOP_PRODUCTS, rankProductsForProfile } from '../../data/shopData';
+import { rankProductsForProfile } from '../../data/shopData';
 import { getCachedLiveProducts, ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
 import type { Product } from '../../types/shop';
 import { buildLocalTryOnOpinion, type TryOnOpinion } from '../../data/tryOnStylistOpinion';
@@ -158,8 +158,7 @@ function categoryFromText(raw?: string | null): TryOnCategory {
 }
 
 function tryOnCataloguePool(): Product[] {
-  const live = getCachedLiveProducts();
-  return live.length ? live : SHOP_PRODUCTS;
+  return getCachedLiveProducts();
 }
 
 function shopProductsForLayer(meta: (typeof LAYER_META)[number], profile?: UserProfile | null): Product[] {
@@ -594,7 +593,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
     }
     if (selectedBrowsePhoto) {
       if (selectedBrowsePhoto.source === 'shop' && selectedBrowsePhoto.productId) {
-        const product = SHOP_PRODUCTS.find((item) => item.id === selectedBrowsePhoto.productId);
+        const product = tryOnCataloguePool().find((item) => item.id === selectedBrowsePhoto.productId);
         if (product) return describeShopProduct(product, profile);
       }
       return describeTryOnGarment({
@@ -611,11 +610,11 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       });
     }
     if (shopBasePick?.productId) {
-      const product = SHOP_PRODUCTS.find((item) => item.id === shopBasePick.productId);
+      const product = tryOnCataloguePool().find((item) => item.id === shopBasePick.productId);
       if (product) return describeShopProduct(product, profile);
     }
     if (preloadedGarment) {
-      const product = SHOP_PRODUCTS.find((item) => item.id === preloadedGarment.productId);
+      const product = tryOnCataloguePool().find((item) => item.id === preloadedGarment.productId);
       if (product) return describeShopProduct(product, profile);
       return describeTryOnGarment({
         name: preloadedGarment.productName,
@@ -816,7 +815,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   const layerCopies = useMemo(() => {
     return orderedLayers.map((layer) => {
       if (layer.productId) {
-        const product = SHOP_PRODUCTS.find((item) => item.id === layer.productId);
+        const product = tryOnCataloguePool().find((item) => item.id === layer.productId);
         if (product) return { layer, copy: describeShopProduct(product, profile) };
       }
       const wardrobe = accountGarments.find((item) => item.mediaId === layer.mediaId || item.wardrobeItemId === layer.wardrobeItemId);
@@ -1165,15 +1164,16 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       || preloadedGarment?.productId
       || null;
     if (productId) {
-      const match = SHOP_PRODUCTS.find((item) => item.id === productId);
+      const match = tryOnCataloguePool().find((item) => item.id === productId);
       if (match) return match;
     }
     const label = (activeViewJob?.label || shopBasePick?.name || preloadedGarment?.productName || selectedGarment?.name || '')
       .trim()
       .toLowerCase();
     if (!label) return null;
-    return SHOP_PRODUCTS.find((item) => item.name.toLowerCase() === label)
-      || SHOP_PRODUCTS.find((item) => label.includes(item.name.toLowerCase()) || item.name.toLowerCase().includes(label))
+    const pool = tryOnCataloguePool();
+    return pool.find((item) => item.name.toLowerCase() === label)
+      || pool.find((item) => label.includes(item.name.toLowerCase()) || item.name.toLowerCase().includes(label))
       || null;
   }, [activeViewJob?.label, preloadedGarment, selectedBrowsePhoto?.productId, selectedGarment?.name, shopBasePick]);
 

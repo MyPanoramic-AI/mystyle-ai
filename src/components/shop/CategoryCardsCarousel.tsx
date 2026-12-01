@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { ProductCategory } from '../../types/shop';
-import { SHOP_CATEGORIES, SHOP_PRODUCTS } from '../../data/shopData';
+import { SHOP_CATEGORIES } from '../../data/shopData';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Sparkles } from 'lucide-react';
 

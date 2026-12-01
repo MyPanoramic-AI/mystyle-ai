@@ -5,7 +5,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Camera, Gem, ShoppingBag } from 'lucide-react';
-import { SHOP_PRODUCTS } from '../../data/shopData';
 import type { PreloadedGarment, Product, ProductCategory } from '../../types/shop';
 import { ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
 import { ImageWithFallback } from '../common/ImageWithFallback';
@@ -46,10 +45,7 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
     };
   }, []);
 
-  const accessories = useMemo(() => {
-    if (liveAccessories.length) return liveAccessories;
-    return SHOP_PRODUCTS.filter((product) => ACCESSORY_CATEGORIES.includes(product.category));
-  }, [liveAccessories]);
+  const accessories = liveAccessories;
 
   const visible = useMemo(() => {
     const list = filter === 'All' ? accessories : accessories.filter((item) => item.category === filter);
@@ -108,39 +104,50 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
         })}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        {visible.map((product) => (
-          <button
-            key={product.id}
-            type="button"
-            onClick={() => setSelected(product)}
-            className="text-left group rounded-2xl overflow-hidden border border-[#242326]/10 bg-white hover:border-[#9C6A61]/40 transition-colors"
-          >
-            <div className="aspect-[3/4] bg-[#FAF7F2] overflow-hidden">
-              <ImageWithFallback
-                src={product.imageUrl}
-                alt={product.name}
-                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-              />
-            </div>
-            <div className="p-3 space-y-1">
-              <p className="text-[10px] uppercase tracking-wider text-[#91635a] font-semibold">
-                {product.retailer}
-              </p>
-              <p className="text-xs sm:text-sm font-medium text-[#242326] line-clamp-2">{product.name}</p>
-              <p className="text-xs text-[#5C585E]">{formatZar(product.demoPriceZar)}</p>
-              <div className="flex items-center gap-2 pt-1 text-[10px] text-[#866a40]">
-                <Camera className="w-3 h-3" />
-                <span>Try on</span>
-                <ShoppingBag className="w-3 h-3 ml-1" />
-                <span>Shop</span>
-                <Gem className="w-3 h-3 ml-1" />
-                <span>{product.category === 'Shoes' ? 'Shoes' : 'Finish'}</span>
+      {visible.length === 0 ? (
+        <div className="rounded-2xl border border-[#242326]/10 bg-white p-5 text-sm text-[#5C585E]">
+          No live accessory listings yet. Browse the shop to pull shoes, bags, and jewellery from South African storefronts.
+          <div className="mt-3">
+            <Button variant="secondary" size="sm" onClick={() => onBrowseShop('Jewellery & Accessories')}>
+              Open live shop
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          {visible.map((product) => (
+            <button
+              key={product.id}
+              type="button"
+              onClick={() => setSelected(product)}
+              className="text-left group rounded-2xl overflow-hidden border border-[#242326]/10 bg-white hover:border-[#9C6A61]/40 transition-colors"
+            >
+              <div className="aspect-[3/4] bg-[#FAF7F2] overflow-hidden">
+                <ImageWithFallback
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                />
               </div>
-            </div>
-          </button>
-        ))}
-      </div>
+              <div className="p-3 space-y-1">
+                <p className="text-[10px] uppercase tracking-wider text-[#91635a] font-semibold">
+                  {product.retailer}
+                </p>
+                <p className="text-xs sm:text-sm font-medium text-[#242326] line-clamp-2">{product.name}</p>
+                <p className="text-xs text-[#5C585E]">{formatZar(product.demoPriceZar)}</p>
+                <div className="flex items-center gap-2 pt-1 text-[10px] text-[#866a40]">
+                  <Camera className="w-3 h-3" />
+                  <span>Try on</span>
+                  <ShoppingBag className="w-3 h-3 ml-1" />
+                  <span>Shop</span>
+                  <Gem className="w-3 h-3 ml-1" />
+                  <span>{product.category === 'Shoes' ? 'Shoes' : 'Finish'}</span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
 
       {toast && (
         <p className="mt-3 text-xs text-[#5C585E]">{toast}</p>

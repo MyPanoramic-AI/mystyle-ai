@@ -14,7 +14,6 @@ import {
 import { UserProfile, NavigationTab } from '../../types';
 import { ShopPreloadedContext } from '../pages/ShopPlaceholder';
 import {
-  SHOP_PRODUCTS,
   SA_RETAILERS,
   POPULAR_SEARCH_PRESETS,
   filterAndSortProducts,
@@ -136,13 +135,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         if (liveId) {
           void getShopProduct(liveId.retailerId, liveId.externalId)
             .then((product) => setSelectedProduct(product))
-            .catch(() => {
-              const focused = SHOP_PRODUCTS.find((product) => product.id === preloadedContext.focusProductId);
-              if (focused) setSelectedProduct(focused);
-            });
-        } else {
-          const focused = SHOP_PRODUCTS.find((product) => product.id === preloadedContext.focusProductId);
-          if (focused) setSelectedProduct(focused);
+            .catch(() => undefined);
         }
       }
     }
@@ -180,8 +173,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             succeeded: result.retailersSucceeded.length,
             failed: result.retailersFailed.length,
           });
-          const noLive = result.products.length === 0;
-          setUsedDemoFallback(noLive);
+          setUsedDemoFallback(result.products.length === 0);
         })
         .catch((error) => {
           if (cancelled) return;
@@ -215,11 +207,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   }, [filters]);
 
   const displayedProducts = useMemo(() => {
-    if (!usedDemoFallback && liveProducts.length > 0) {
-      return filterAndSortProducts(liveProducts, filters, sortOption, profile, '');
-    }
-    return filterAndSortProducts(SHOP_PRODUCTS, filters, sortOption, profile, searchQuery);
-  }, [filters, sortOption, profile, searchQuery, liveProducts, usedDemoFallback]);
+    return filterAndSortProducts(liveProducts, filters, sortOption, profile, '');
+  }, [filters, sortOption, profile, liveProducts]);
 
   const handleResetFilters = () => {
     setFilters(DEFAULT_FILTERS);
@@ -257,7 +246,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         </button>
 
         <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#866a40] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#B49361]/25 self-start max-w-full">
-          {usedDemoFallback ? 'SA Smart Retail · Offline demo' : 'SA Smart Retail · Live search'}
+          SA Smart Retail · Live search
         </span>
       </div>
 
@@ -279,7 +268,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         </h1>
         <p className="text-xs sm:text-sm text-[#5C585E] max-w-xl">
           {usedDemoFallback
-            ? 'Live retailer search returned no verified listings right now. Showing the offline demonstration catalogue until a storefront responds.'
+            ? 'No verified live listings right now. Try another search or retailer — demo catalogue pieces are no longer shown.'
             : 'Searching South African storefronts for verified prices and product links. Confirm checkout on the retailer site.'}
         </p>
         {liveLoading && (
@@ -577,7 +566,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               <span>South African Demonstration Retail Notice</span>
             </div>
             <p className="leading-relaxed">
-              All store names (Woolworths, Superbalist, Zara, Bash, H&M, Cotton On, Mr Price, Takealot), product listings, and prices shown are illustrative demonstration mockups. They are not live stock or verified retailer offers.
+              Listings come from live South African storefront search when retailers respond. Confirm price and stock on the retailer site before buying.
             </p>
           </div>
         </div>

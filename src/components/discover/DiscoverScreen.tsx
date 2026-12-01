@@ -18,7 +18,6 @@ import {
   searchFashionLooks,
 } from '../../data/discoverData';
 import { OutfitCard } from './OutfitCard';
-import { CollectionCard } from './CollectionCard';
 import { OutfitDetailView } from './OutfitDetailView';
 import { SavedLooksView } from './SavedLooksView';
 import { savedLooksService } from '../../services/savedLooksService';
@@ -151,15 +150,15 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold tracking-wider uppercase text-[#9C6A61]">
-                Editorial Lookbook
+                Your looks
               </span>
-              <span className="text-xs text-[#5C585E]">· South African Curation</span>
+              <span className="text-xs text-[#5C585E]">· Wardrobe & stylist</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#242326] tracking-tight mt-1">
               Discover Your Next Look
             </h1>
             <p className="text-sm text-[#5C585E] max-w-xl mt-1 leading-relaxed">
-              Find inspiration, explore your style and discover looks you'll love.
+              Sample model outfits are gone. Save looks from your wardrobe and stylist, or shop live SA retailers.
             </p>
           </div>
         ) : null}
@@ -241,71 +240,41 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             </div>
           )}
 
-          {/* 3. Featured Fashion Collections Carousel (Shown when no search/collection filter is active) */}
-          {!searchQuery && !selectedCollectionId && selectedCategory === 'All Styles' && (
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#9C6A61] block mb-0.5">
-                    Curated Themes
-                  </span>
-                  <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
-                    Featured Fashion Collections
-                  </h2>
-                </div>
-                <span className="text-xs text-[#5C585E]">
-                  {FASHION_COLLECTIONS.length} Collections
-                </span>
+          {!searchQuery && !selectedCollectionId && selectedCategory === 'All Styles' && curatedLooks.length === 0 && FASHION_COLLECTIONS.length === 0 && (
+            <section className="rounded-3xl border border-[#242326]/10 bg-white p-6 sm:p-8 text-left space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9C6A61]">
+                <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
+                <span>Real pieces only</span>
               </div>
-
-              {/* Horizontal scroll container on mobile, multi-column on desktop */}
-              <div className="flex items-stretch gap-4 overflow-x-auto pb-3 pt-1 scrollbar-none">
-                {FASHION_COLLECTIONS.map((col) => {
-                  const count = FASHION_LOOKS.filter((l) => l.collectionIds.includes(col.id)).length;
-                  return (
-                    <CollectionCard
-                      key={col.id}
-                      collection={col}
-                      lookCount={count}
-                      isSelected={selectedCollectionId === col.id}
-                      onExplore={(c) => {
-                        setSelectedCollectionId(c.id);
-                        showToast(`Filtered gallery by "${c.title}"`);
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* 4. "Curated For You" Section (Personalized by Style Profile) */}
-          {!searchQuery && !selectedCollectionId && selectedCategory === 'All Styles' && (
-            <section className="space-y-4 pt-2">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9C6A61] mb-0.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
-                    <span>Curated For You</span>
-                  </div>
-                  <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
-                    Matched to Your Style DNA
-                  </h2>
-                </div>
-                <p className="text-xs text-[#5C585E] hidden sm:block">
-                  Tailored for {profile.personal.firstName || 'You'} · {profile.styles.slice(0, 2).join(' & ') || 'Classic Elegance'}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
-                {curatedLooks.map((look) => (
-                  <OutfitCard
-                    key={`curated-${look.id}`}
-                    look={look}
-                    onSelectLook={(l) => setSelectedLook(l)}
-                    onToast={showToast}
-                  />
-                ))}
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
+                No sample outfits here
+              </h2>
+              <p className="text-sm text-[#5C585E] max-w-2xl leading-relaxed">
+                Demonstration lookbooks have been removed. Open Saved Looks for outfits you kept,
+                ask the stylist to build from your wardrobe, or shop live South African retailers.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('saved')}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#242326] text-white cursor-pointer"
+                >
+                  Open saved looks
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('stylist')}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF7F2] text-[#242326] border border-[#242326]/10 cursor-pointer"
+                >
+                  Ask stylist
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('shop')}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF7F2] text-[#242326] border border-[#242326]/10 cursor-pointer"
+                >
+                  Shop live retailers
+                </button>
               </div>
             </section>
           )}
@@ -353,17 +322,17 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-serif text-lg font-semibold text-[#242326]">
-                    No outfits found
+                    No sample outfits
                   </h3>
                   <p className="text-xs text-[#5C585E] leading-relaxed">
-                    We couldn't find any looks matching your current search or category filter.
+                    Demonstration lookbooks are removed. Use Saved Looks, your wardrobe, the stylist, or live shop search instead.
                   </p>
                 </div>
                 <button
-                  onClick={handleClearFilters}
+                  onClick={() => setActiveTab('saved')}
                   className="px-4 py-2 rounded-xl bg-[#242326] text-white text-xs font-semibold shadow-xs hover:bg-black transition-colors cursor-pointer"
                 >
-                  View All Outfits
+                  Open saved looks
                 </button>
               </div>
             )}

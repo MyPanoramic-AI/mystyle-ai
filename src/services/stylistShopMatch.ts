@@ -8,7 +8,7 @@ import type { UserProfile } from '../types';
 import type { OutfitPieceItem, StylistOutfitRecommendation } from '../types/stylist';
 import type { Product } from '../types/shop';
 import type { WardrobeItem } from '../types/wardrobe';
-import { SHOP_PRODUCTS, rankProductsForProfile } from '../data/shopData';
+import { rankProductsForProfile } from '../data/shopData';
 import type { ShopPreloadedContext } from '../components/pages/ShopPlaceholder';
 import { ensureLiveCatalogueSearch, getCachedLiveProducts } from './liveCatalogueCache';
 
@@ -92,9 +92,7 @@ function scoreProductForPiece(product: Product, piece: OutfitPieceItem, preferre
 }
 
 function cataloguePool(): Product[] {
-  const live = getCachedLiveProducts();
-  if (live.length) return live;
-  return SHOP_PRODUCTS;
+  return getCachedLiveProducts();
 }
 
 export function matchShopProductForPiece(

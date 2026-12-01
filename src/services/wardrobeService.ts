@@ -191,9 +191,13 @@ export function deletePlannedEvent(eventId: string): PlannedEvent[] {
 
 // --- GAPS & CAPSULES ---
 export function getWardrobeGaps(): WardrobeGap[] {
-  return DEMO_WARDROBE_GAPS;
+  // Demo gap catalogue removed — only real wardrobe-derived gaps should appear.
+  void DEMO_WARDROBE_GAPS;
+  return [];
 }
 
 export function getCapsuleCollections(): CapsuleCollection[] {
-  return DEMO_CAPSULES;
+  // Demo capsule catalogues removed from the product UI.
+  void DEMO_CAPSULES;
+  return [];
 }

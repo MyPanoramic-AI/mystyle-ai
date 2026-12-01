@@ -20,10 +20,7 @@ export interface SavedProductItem {
 
 const STORAGE_KEY = 'mystyle_saved_products_v1';
 
-const DEFAULT_SAVED_PRODUCTS: SavedProductItem[] = [
-  { productId: 'prod-cream-sculptural-blazer', savedAt: 'Yesterday', demonstration: true },
-  { productId: 'prod-forest-silk-slip-dress', savedAt: '2 days ago', demonstration: true },
-];
+const DEFAULT_SAVED_PRODUCTS: SavedProductItem[] = [];
 
 class SavedProductsService {
   private listeners: Set<() => void> = new Set();

@@ -584,16 +584,21 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
         {/* TAB 5: Wardrobe Gaps & Smart Shopping */}
         {activeTab === 'gaps' && (
           <div className="space-y-4">
-            <p className="text-xs text-[#5C585E]">These gap suggestions are a demonstration. They are not calculated from your saved wardrobe.</p>
-          <WardrobeGapsView
-            gaps={gaps}
-            onShopGap={handleShopGap}
-            onAskStylist={(gap) =>
-              onAskStylist(
-                `Tell me more about why a "${gap.title}" is recommended for my wardrobe. How does it unlock ${gap.outfitPotentialCount} new outfits?`
-              )
-            }
-          />
+          {gaps.length === 0 ? (
+            <div className="rounded-2xl border border-[#242326]/10 bg-white p-5 text-sm text-[#5C585E]">
+              Gap suggestions will appear from your real wardrobe analysis. Demonstration shopping gaps have been removed.
+            </div>
+          ) : (
+            <WardrobeGapsView
+              gaps={gaps}
+              onShopGap={handleShopGap}
+              onAskStylist={(gap) =>
+                onAskStylist(
+                  `Tell me more about why a "${gap.title}" is recommended for my wardrobe. How does it unlock ${gap.outfitPotentialCount} new outfits?`
+                )
+              }
+            />
+          )}
           </div>
         )}
 

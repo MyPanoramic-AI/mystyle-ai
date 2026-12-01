@@ -6,7 +6,6 @@
 import React, { useState, useEffect } from 'react';
 import { Product, PreloadedGarment } from '../../types/shop';
 import { savedProductsService } from '../../services/savedProductsService';
-import { SHOP_PRODUCTS } from '../../data/shopData';
 import { getShopProduct, parseLiveProductId } from '../../services/shopSearchApi';
 import { ProductCard } from './ProductCard';
 import { Button } from '../common/Button';
@@ -45,16 +44,12 @@ export const SavedProductsView: React.FC<SavedProductsViewProps> = ({
       const products: Product[] = [];
       for (const id of savedIds) {
         const live = parseLiveProductId(id);
-        if (live) {
-          try {
-            products.push(await getShopProduct(live.retailerId, live.externalId));
-            continue;
-          } catch {
-            // fall through to demo match
-          }
+        if (!live) continue;
+        try {
+          products.push(await getShopProduct(live.retailerId, live.externalId));
+        } catch {
+          // skip unavailable live listings
         }
-        const demo = SHOP_PRODUCTS.find((product) => product.id === id);
-        if (demo) products.push(demo);
       }
       if (!cancelled) {
         setHydrated(products);
