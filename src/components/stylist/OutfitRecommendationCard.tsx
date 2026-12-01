@@ -221,7 +221,14 @@ export const OutfitRecommendationCard: React.FC<OutfitRecommendationCardProps> =
               data-testid="stylist-shop-now"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{(outfit.ownedPieceCount ?? 0) > 0 ? 'Shop gaps' : 'Shop'}</span>
+              <span>
+                {(outfit.ownedPieceCount ?? 0) > 0
+                  && (outfit.ownedPieceCount ?? 0) < outfit.pieces.length
+                  ? 'Shop missing pieces'
+                  : (outfit.ownedPieceCount ?? 0) >= outfit.pieces.length
+                    ? 'Browse alternatives'
+                    : 'Shop outfit'}
+              </span>
             </button>
           )}
 

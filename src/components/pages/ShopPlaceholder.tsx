@@ -8,12 +8,28 @@ import { NavigationTab } from '../../types';
 import { Button } from '../common/Button';
 import { ShoppingBag, ArrowLeft, Tag, Search, ArrowUpDown, ExternalLink } from 'lucide-react';
 
+export interface ShopPreloadedPiece {
+  name: string;
+  /** True when this piece is already in the customer's wardrobe. */
+  owned: boolean;
+  category?: string;
+  productId?: string;
+  imageUrl?: string;
+  retailer?: string;
+  /** Short search seed for this piece alone (gap pieces only). */
+  searchQuery?: string;
+}
+
 export interface ShopPreloadedContext {
   outfitTitle: string;
   category: string;
   pieces: string[];
+  /** Structured outfit breakdown — owned vs shoppable gaps. */
+  outfitPieces?: ShopPreloadedPiece[];
   /** Short catalogue-friendly search seed (never a wardrobe-owned label). */
   searchQuery?: string;
+  /** Alternate searches for remaining gap pieces in the outfit. */
+  gapSearchQueries?: string[];
   /** When set, Shop opens this catalogue product for purchase. */
   focusProductId?: string;
   /** Prefer listings from these saved favourite retailers when set. */

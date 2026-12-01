@@ -10,9 +10,25 @@ import { Sparkles, X, ShoppingBag } from 'lucide-react';
 interface ShopTheLookBannerProps {
   context: ShopPreloadedContext;
   onClear: () => void;
+  /** Switch search to another gap piece, or shop an alternative for an owned piece. */
+  onShopPiece?: (pieceName: string, searchQuery: string, owned: boolean) => void;
 }
 
-export const ShopTheLookBanner: React.FC<ShopTheLookBannerProps> = ({ context, onClear }) => {
+export const ShopTheLookBanner: React.FC<ShopTheLookBannerProps> = ({
+  context,
+  onClear,
+  onShopPiece,
+}) => {
+  const structured = context.outfitPieces?.length
+    ? context.outfitPieces
+    : context.pieces.map((label) => {
+      const owned = /in your wardrobe|already owned/i.test(label);
+      const name = label.replace(/\s*·\s*.*$/, '').trim() || label;
+      return { name, owned, searchQuery: owned ? name : label };
+    });
+  const gapCount = structured.filter((piece) => !piece.owned).length;
+  const ownedCount = structured.filter((piece) => piece.owned).length;
+
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#FAF7F2] to-[#F2EAE1] border border-[#B49361]/35 p-4 sm:p-5 shadow-xs">
       <div className="flex items-start justify-between gap-3">
@@ -21,10 +37,10 @@ export const ShopTheLookBanner: React.FC<ShopTheLookBannerProps> = ({ context, o
             <ShoppingBag className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] uppercase font-bold tracking-wider text-[#91635a] flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
-                Shop The Look Mode
+                Shop The Look
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/80 border border-[#242326]/10 text-[#242326] font-medium">
                 {context.category}
@@ -34,9 +50,11 @@ export const ShopTheLookBanner: React.FC<ShopTheLookBannerProps> = ({ context, o
               Shopping for: {context.outfitTitle}
             </h3>
             <p className="text-xs text-[#5C585E] mt-0.5">
-              {context.lookImageUrl || context.completeWith?.imageUrl
-                ? 'Your generated look is attached below. Browse matching catalogue pieces to finish or buy the gaps.'
-                : 'Browse demonstration catalogue pieces inspired by this look. Prices and stock are not live retailer data.'}
+              {gapCount > 0
+                ? `Shopping ${gapCount} missing piece${gapCount === 1 ? '' : 's'}${ownedCount ? ` · ${ownedCount} already owned` : ''}. Owned pieces stay out of the buy list unless you tap Want another.`
+                : ownedCount > 0
+                  ? 'You already own every piece in this look. Tap Want another on any piece to browse alternatives.'
+                  : 'Browse live retailer listings for this look.'}
             </p>
           </div>
         </div>
@@ -67,25 +85,59 @@ export const ShopTheLookBanner: React.FC<ShopTheLookBannerProps> = ({ context, o
               {context.completeWith?.name || context.outfitTitle}
             </p>
             <p className="text-[11px] text-[#5C585E] mt-0.5">
-              {context.pieces?.length
-                ? `${context.pieces.length} outfit piece${context.pieces.length === 1 ? '' : 's'} included`
-                : 'Shop matching pieces for this look'}
+              Full outfit: {structured.length} piece{structured.length === 1 ? '' : 's'}
             </p>
           </div>
         </div>
       )}
 
-      {context.pieces && context.pieces.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-[#242326]/8">
-          <span className="text-[11px] text-[#5C585E] font-medium mr-1 shrink-0">Look Pieces:</span>
-          {context.pieces.map((piece, i) => (
-            <span
-              key={i}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-[#242326]/10 text-[#242326] font-medium shadow-2xs max-w-full truncate"
-            >
-              {piece}
-            </span>
-          ))}
+      {structured.length > 0 && (
+        <div className="mt-3 pt-3 border-t border-[#242326]/8 space-y-2">
+          <span className="text-[11px] text-[#5C585E] font-medium">Outfit pieces</span>
+          <div className="flex flex-col gap-1.5">
+            {structured.map((piece, i) => {
+              const search = piece.searchQuery || piece.name;
+              return (
+                <div
+                  key={`${piece.name}-${i}`}
+                  className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 ${
+                    piece.owned
+                      ? 'bg-[#F3F7F2] border-emerald-800/15'
+                      : 'bg-white border-[#242326]/10'
+                  }`}
+                >
+                  {piece.imageUrl ? (
+                    <img
+                      src={piece.imageUrl}
+                      alt=""
+                      className="w-8 h-10 rounded-md object-cover border border-[#242326]/10 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-8 h-10 rounded-md bg-[#F6F2EC] border border-[#242326]/8 shrink-0" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-medium text-[#242326] truncate">{piece.name}</p>
+                    <p className="text-[10px] text-[#5C585E]">
+                      {piece.owned
+                        ? 'Already owned'
+                        : piece.retailer && piece.retailer !== 'Style suggestion'
+                          ? `Shop · ${piece.retailer}`
+                          : 'Shop this gap'}
+                    </p>
+                  </div>
+                  {onShopPiece ? (
+                    <button
+                      type="button"
+                      onClick={() => onShopPiece(piece.name, search, piece.owned)}
+                      className="shrink-0 text-[10px] font-semibold px-2 py-1 rounded-lg border border-[#242326]/12 text-[#91635a] hover:bg-[#FAF7F2] cursor-pointer"
+                    >
+                      {piece.owned ? 'Want another' : 'Shop this'}
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

@@ -104,10 +104,16 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   useEffect(() => {
     if (preloadedContext) {
       setActiveTab('browse');
-      const ownedOnlyLabels = preloadedContext.pieces.length > 0
-        && preloadedContext.pieces.every((piece) => /in your wardrobe/i.test(piece));
+      const structured = preloadedContext.outfitPieces ?? [];
+      const ownedOnly = structured.length > 0
+        ? structured.every((piece) => piece.owned)
+        : preloadedContext.pieces.length > 0
+          && preloadedContext.pieces.every((piece) => /in your wardrobe|already owned/i.test(piece));
       const seed = (preloadedContext.searchQuery || '').trim();
-      setSearchQuery(/in your wardrobe/i.test(seed) ? '' : seed);
+      // Never seed wardrobe-owned labels into live search — Shop is for gaps / alternatives only.
+      setSearchQuery(
+        ownedOnly || /in your wardrobe|already owned/i.test(seed) ? '' : seed,
+      );
       if (preloadedContext.category) {
         const catMatch = [
           'Dresses',
@@ -122,7 +128,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           c.toLowerCase() === preloadedContext.category.toLowerCase()
           || preloadedContext.category.toLowerCase().includes(c.toLowerCase())
         );
-        if (catMatch && !ownedOnlyLabels) {
+        if (catMatch && !ownedOnly) {
           setFilters((prev) => ({ ...prev, category: catMatch as ProductCategory, retailers: [] }));
         } else {
           setFilters((prev) => ({ ...prev, category: 'All', retailers: [] }));
@@ -130,8 +136,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       } else {
         setFilters((prev) => ({ ...prev, retailers: [] }));
       }
-      if (preloadedContext.focusProductId) {
-        const liveId = parseLiveProductId(preloadedContext.focusProductId);
+      // Only auto-open a product when it is a shoppable gap listing.
+      const focusId = structured.some((piece) => !piece.owned && piece.productId === preloadedContext.focusProductId)
+        || !structured.length
+        ? preloadedContext.focusProductId
+        : undefined;
+      if (focusId) {
+        const liveId = parseLiveProductId(focusId);
         if (liveId) {
           void getShopProduct(liveId.retailerId, liveId.externalId)
             .then((product) => setSelectedProduct(product))
@@ -140,6 +151,20 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       }
     }
   }, [preloadedContext]);
+
+  const handleShopOutfitPiece = (pieceName: string, pieceSearch: string, owned: boolean) => {
+    const q = pieceSearch.trim() || pieceName.trim();
+    if (!q) return;
+    setActiveTab('browse');
+    setSearchQuery(q);
+    setFilters((prev) => ({ ...prev, category: 'All' }));
+    showToast(
+      owned
+        ? `Browsing alternatives for “${pieceName}” — you already own this piece.`
+        : `Shopping “${pieceName}” for this look.`,
+    );
+    window.scrollTo({ top: 280, behavior: 'smooth' });
+  };
 
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -334,6 +359,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             if (onClearPreloadedContext) onClearPreloadedContext();
             handleResetFilters();
           }}
+          onShopPiece={handleShopOutfitPiece}
         />
       )}
 

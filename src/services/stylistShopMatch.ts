@@ -318,6 +318,22 @@ export function shopSearchQueryFromOutfit(outfit: StylistOutfitRecommendation): 
   return '';
 }
 
+function pieceSearchQuery(piece: OutfitPieceItem): string {
+  const clean = displayPieceName(piece.name)
+    .replace(/\b(your wardrobe|style suggestion|demonstration|from wardrobe)\b/gi, ' ')
+    .trim();
+  const keywords: string[] = [];
+  for (const token of tokens(clean)) {
+    if (!keywords.includes(token) && keywords.length < 5) keywords.push(token);
+  }
+  if (piece.category === 'shoes') {
+    for (const token of tokens(clean)) {
+      if (FOOTWEAR_TYPE_TOKENS.includes(token) && !keywords.includes(token)) keywords.unshift(token);
+    }
+  }
+  return keywords.slice(0, 5).join(' ') || clean.slice(0, 80);
+}
+
 export function shopContextFromOutfit(
   outfit: StylistOutfitRecommendation,
   profile?: UserProfile | null,
@@ -330,37 +346,54 @@ export function shopContextFromOutfit(
   },
 ): ShopPreloadedContext {
   const enriched = enrichOutfitWithShopMatches(outfit, profile, wardrobeItems);
-  const focus = enriched.pieces.find((piece) => piece.productId && !piece.owned);
   const preferred = profile?.shopping?.favoriteRetailers?.filter(Boolean) ?? [];
   const gapPieces = enriched.pieces.filter((piece) => !piece.owned);
+  const ownedPieces = enriched.pieces.filter((piece) => piece.owned);
+  const focus = gapPieces.find((piece) => piece.productId) || gapPieces[0];
   const primaryGap = gapPieces[0];
   const category = opts?.categoryOverride
     || (primaryGap
       ? SHOP_CATEGORY_BY_PIECE[primaryGap.category]
-      : (enriched.pieces[0] ? SHOP_CATEGORY_BY_PIECE[enriched.pieces[0].category] : 'All'));
+      : 'All');
   const lookImageUrl = opts?.lookImageUrl?.trim() || undefined;
-  // Always list the full outfit so Shop the Look shows what was just styled/generated.
-  const pieceLabels = enriched.pieces.map((piece) => {
-    if (piece.owned) return `${piece.name} · In your wardrobe`;
-    const label = piece.retailer && piece.retailer !== 'Style suggestion'
-      ? `${piece.name} · ${piece.retailer}`
-      : piece.name;
-    return label;
-  });
+  const outfitPieces = enriched.pieces.map((piece) => ({
+    name: displayPieceName(piece.name),
+    owned: Boolean(piece.owned),
+    category: piece.category,
+    productId: piece.owned ? undefined : piece.productId,
+    imageUrl: piece.imageUrl,
+    retailer: piece.owned ? 'Your wardrobe' : piece.retailer,
+    searchQuery: piece.owned ? undefined : pieceSearchQuery(piece),
+  }));
+  // Full outfit listed for context; owned rows are labelled, not shopped.
+  const pieceLabels = outfitPieces.map((piece) => (
+    piece.owned
+      ? `${piece.name} · Already owned · want another?`
+      : (piece.retailer && piece.retailer !== 'Style suggestion'
+        ? `${piece.name} · Shop · ${piece.retailer}`
+        : `${piece.name} · Shop`)
+  ));
+  const gapQueries = gapPieces
+    .map((piece) => pieceSearchQuery(piece))
+    .filter(Boolean);
+  const searchQuery = opts?.searchQueryOverride
+    || gapQueries[0]
+    || shopSearchQueryFromOutfit(enriched);
   return {
     outfitTitle: enriched.title,
     category,
     pieces: pieceLabels,
-    searchQuery: opts?.searchQueryOverride ?? shopSearchQueryFromOutfit(enriched),
+    outfitPieces,
+    searchQuery,
+    gapSearchQueries: gapQueries.slice(1),
     focusProductId: focus?.productId,
-    // Prefer retailers in ranking only — hard-filtering them empties the shoe/accessory grids.
     preferredRetailers: preferred.length ? preferred : undefined,
     lookImageUrl,
     completeWith: lookImageUrl
       ? {
           name: enriched.title,
           imageUrl: lookImageUrl,
-          category: primaryGap?.category || enriched.pieces[0]?.category || 'dress',
+          category: primaryGap?.category || ownedPieces[0]?.category || 'dress',
         }
       : undefined,
   };
