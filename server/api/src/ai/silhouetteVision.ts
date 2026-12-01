@@ -116,10 +116,6 @@ export async function estimateSilhouetteFromPhotos(options: {
   const now = options.now();
   const fetchImpl = options.fetchImpl ?? fetch;
 
-  if (!config.allowLive || config.provider !== 'openai' || !config.apiKey || !config.model) {
-    throw new ApiError('silhouette_vision_disabled', 'Photograph silhouette analysis is not enabled on this server.', 503);
-  }
-
   requireExternalPhotoConsentForVision(db, userId);
 
   const slots = readProfilePhotoSlots(db, userId);
@@ -134,6 +130,10 @@ export async function estimateSilhouetteFromPhotos(options: {
       'Upload a full-body front photograph before scanning your styling silhouette from photos.',
       400,
     );
+  }
+
+  if (!config.allowLive || config.provider !== 'openai' || !config.apiKey || !config.model) {
+    throw new ApiError('silhouette_vision_disabled', 'Photograph silhouette analysis is not enabled on this server.', 503);
   }
 
   const visionCost = estimateVisionUsd(config);
