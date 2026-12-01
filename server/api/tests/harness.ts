@@ -24,6 +24,7 @@ export async function startApi(
     tryOnConfig?: import('../src/tryon/tryonConfig.js').TryOnConfig;
     tryOnFetch?: typeof fetch;
     pushConfig?: import('../src/push/pushConfig.js').PushConfig;
+    shopFetch?: typeof fetch;
   } = {},
 ): Promise<RunningApi> {
   const dir = mkdtempSync(path.join(tmpdir(), 'mystyle-api-'));
@@ -49,6 +50,7 @@ export async function startApi(
     tryOnConfig: extras.tryOnConfig,
     tryOnFetch: extras.tryOnFetch,
     pushConfig: extras.pushConfig,
+    shopFetch: extras.shopFetch,
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', () => resolve()));

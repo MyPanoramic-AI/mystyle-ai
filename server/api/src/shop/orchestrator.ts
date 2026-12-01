@@ -165,14 +165,19 @@ export function createShopOrchestrator(
   };
 }
 
-export function favouriteRetailerIdsFromProfile(profile: Record<string, unknown> | null): string[] {
+export function favouriteRetailerIdsFromProfile(profile: Record<string, unknown> | null | undefined): string[] {
   if (!profile) return [];
+  const candidates: unknown[] = [];
+  if (Array.isArray(profile.favouriteRetailers)) candidates.push(...profile.favouriteRetailers);
+  if (Array.isArray(profile.favoriteRetailers)) candidates.push(...profile.favoriteRetailers);
   const shopping = profile.shopping;
-  if (!shopping || typeof shopping !== 'object') return [];
-  const fav = (shopping as { favoriteRetailers?: unknown; favouriteRetailers?: unknown }).favoriteRetailers
-    ?? (shopping as { favouriteRetailers?: unknown }).favouriteRetailers;
-  if (!Array.isArray(fav)) return [];
-  return resolveRetailerIds(fav.map(String));
+  if (shopping && typeof shopping === 'object') {
+    const nested = shopping as { favoriteRetailers?: unknown; favouriteRetailers?: unknown };
+    const fav = nested.favoriteRetailers ?? nested.favouriteRetailers;
+    if (Array.isArray(fav)) candidates.push(...fav);
+  }
+  if (!candidates.length) return [];
+  return resolveRetailerIds(candidates.map(String));
 }
 
 export type { LiveConnector };

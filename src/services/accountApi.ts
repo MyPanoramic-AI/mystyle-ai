@@ -577,6 +577,13 @@ export interface WardrobeCapsulePiece {
   sizeLabel: string | null;
   owned: boolean;
   wardrobeItemId: string | null;
+  purchaseUrl?: string | null;
+  retailerId?: string | null;
+  retailerName?: string | null;
+  priceZar?: number | null;
+  productId?: string | null;
+  shopAvailable?: boolean;
+  listingTitle?: string | null;
 }
 
 export interface WardrobeCapsuleResponse {
@@ -584,6 +591,8 @@ export interface WardrobeCapsuleResponse {
   title?: string;
   rules?: string[];
   palette?: { name: string; hex: string }[];
+  retailersQueried?: string[];
+  shopNote?: string | null;
   pieces: WardrobeCapsulePiece[];
 }
 

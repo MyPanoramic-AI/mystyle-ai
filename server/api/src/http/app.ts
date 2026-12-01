@@ -108,6 +108,7 @@ import {
 import { acknowledgePendingPush, listPendingPushForUser } from '../push/pending.js';
 import { dispatchScheduledPushTips, sendTestPushToUser } from '../push/dispatch.js';
 import { createShopOrchestrator, favouriteRetailerIdsFromProfile } from '../shop/orchestrator.js';
+import { hydrateCapsuleFromSelectedStores } from '../shop/capsuleHydrate.js';
 import { mapSourceToUiProduct, mergeOffersByTitle } from '../shop/mapProduct.js';
 import { SA_RETAILER_REGISTRY } from '../shop/retailers.js';
 
@@ -157,6 +158,7 @@ function securityHeaders(res: Response, page: boolean): void {
 }
 
 export function createApp(deps: AppDeps): express.Express {
+  const shop = createShopOrchestrator(deps.db, deps.shopFetch ?? deps.aiFetch ?? fetch);
   const app = express();
   app.disable('x-powered-by');
   if (deps.config.trustProxy) app.set('trust proxy', 1);
@@ -650,11 +652,12 @@ export function createApp(deps: AppDeps): express.Express {
     ensureStarterWardrobeBasics(deps.db, user.userId, profile, deps.now());
     res.json({ items: listWardrobe(deps.db, user.userId) });
   }));
-  app.get('/api/wardrobe/capsule', route((req, res) => {
+  app.get('/api/wardrobe/capsule', route(async (req, res) => {
     const user = requireUser(req);
     let sizes: { tops?: unknown; bottoms?: unknown; dress?: unknown; shoe?: unknown } = {};
+    let profile: Record<string, unknown> | null = null;
     try {
-      const profile = getProfile(deps.db, user.userId);
+      profile = getProfile(deps.db, user.userId) as Record<string, unknown>;
       if (profile.sizes && typeof profile.sizes === 'object') {
         sizes = profile.sizes as { tops?: unknown; bottoms?: unknown; dress?: unknown; shoe?: unknown };
       }
@@ -672,16 +675,16 @@ export function createApp(deps: AppDeps): express.Express {
         .filter((item) => item.id && item.name)
         .map((item) => [item.name as string, item.id as string]),
     );
+    const retailers = favouriteRetailerIdsFromProfile(profile);
+    const hydrated = await hydrateCapsuleFromSelectedStores(shop, pieces, retailers, ownedByName);
     res.json({
       style: null,
       title: 'Neutral Capsule Wardrobe',
       rules: CAPSULE_RULES,
       palette: CAPSULE_PALETTE,
-      pieces: pieces.map((piece) => ({
-        ...piece,
-        owned: ownedByName.has(piece.name),
-        wardrobeItemId: ownedByName.get(piece.name) ?? null,
-      })),
+      retailersQueried: hydrated.retailersQueried,
+      shopNote: hydrated.shopNote,
+      pieces: hydrated.pieces,
     });
   }));
   app.post('/api/wardrobe', route((req, res) => {
@@ -726,8 +729,6 @@ export function createApp(deps: AppDeps): express.Express {
     deleteSavedProduct(deps.db, requireUser(req).userId, String(req.params.id));
     res.json({ ok: true });
   }));
-
-  const shop = createShopOrchestrator(deps.db, deps.shopFetch ?? deps.aiFetch ?? fetch);
 
   app.get('/api/shop/retailers', route((_req, res) => {
     res.json({

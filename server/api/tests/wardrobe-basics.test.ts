@@ -74,18 +74,17 @@ test('completing a profile leaves the wardrobe empty for the customer to fill', 
 
     const capsule = await fetch(`${api.base}/api/wardrobe/capsule`, { headers: { cookie: created.cookie } });
     const capsuleBody = await capsule.json() as {
-      style: string;
+      style: string | null;
       pieces: { name: string; owned: boolean; wardrobeItemId: string | null; sizeLabel: string | null; category: string }[];
+      shopNote?: string | null;
+      retailersQueried?: string[];
     };
     assert.equal(capsule.status, 200);
     assert.equal(capsuleBody.style, null);
-    assert.ok(capsuleBody.pieces.length >= 24);
-    assert.ok(capsuleBody.pieces.every((piece) => piece.owned === false));
-    assert.ok(capsuleBody.pieces.some((piece) => piece.name === 'White Button-Down Shirt'));
-    assert.ok(capsuleBody.pieces.some((piece) => piece.name === 'Beige Trench Coat'));
-    assert.ok(capsuleBody.pieces.some((piece) => piece.name === 'Black Ankle Boots'));
-    assert.equal(capsuleBody.pieces.find((piece) => piece.name === 'Black Ankle Boots')?.sizeLabel, '6');
-    assert.equal(capsuleBody.pieces.find((piece) => piece.name === 'White Button-Down Shirt')?.sizeLabel, 'M');
+    // Without favourite retailers, the capsule stays empty so we never show unpurchasable stubs.
+    assert.equal(capsuleBody.pieces.length, 0);
+    assert.deepEqual(capsuleBody.retailersQueried, []);
+    assert.ok(capsuleBody.shopNote);
   } finally {
     await api.close();
   }
