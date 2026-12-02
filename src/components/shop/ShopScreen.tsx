@@ -41,6 +41,7 @@ import {
   ArrowLeft,
   Check,
   Info,
+  Loader2,
 } from 'lucide-react';
 
 interface ShopScreenProps {
@@ -99,7 +100,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   // Toast message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
-  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveLoading, setLiveLoading] = useState(true);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [usedDemoFallback, setUsedDemoFallback] = useState(false);
   const [liveMeta, setLiveMeta] = useState<{ succeeded: number; failed: number } | null>(null);
@@ -215,9 +216,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       else if (clothingGender !== 'non-binary') q = `women's ${q}`;
     }
     let cancelled = false;
+    // Show loading immediately — do not flash "No Matching Products" during the debounce.
+    setLiveLoading(true);
+    setLiveError(null);
     const timer = window.setTimeout(() => {
-      setLiveLoading(true);
-      setLiveError(null);
       void searchShopProducts({
         q,
         retailers: effectiveRetailers,
@@ -586,7 +588,21 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           )}
 
           {/* Products Grid */}
-          {displayedProducts.length > 0 ? (
+          {liveLoading ? (
+            <div className="text-center py-16 px-4 bg-white rounded-3xl border border-[#242326]/10 space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-[#FAF7F2] text-[#9C6A61] flex items-center justify-center mx-auto">
+                <Loader2 className="w-7 h-7 animate-spin" />
+              </div>
+              <div className="max-w-md mx-auto">
+                <h3 className="font-serif text-lg font-semibold text-[#242326]">
+                  Loading live listings
+                </h3>
+                <p className="text-xs sm:text-sm text-[#5C585E] mt-1.5 leading-relaxed">
+                  Searching South African storefronts for pieces that match your style…
+                </p>
+              </div>
+            </div>
+          ) : displayedProducts.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {displayedProducts.map((product) => (
                 <ProductCard
