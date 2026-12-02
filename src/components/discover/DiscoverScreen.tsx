@@ -322,17 +322,17 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-serif text-lg font-semibold text-[#242326]">
-                    No saved looks yet
+                    No outfits match these filters
                   </h3>
                   <p className="text-xs text-[#5C585E] leading-relaxed">
-                    Use Saved Looks, your wardrobe, the stylist, or live shop search to get started.
+                    Try another category, clear search, or reset filters to browse the full inspiration gallery.
                   </p>
                 </div>
                 <button
-                  onClick={() => setActiveTab('saved')}
+                  onClick={handleClearFilters}
                   className="px-4 py-2 rounded-xl bg-[#242326] text-white text-xs font-semibold shadow-xs hover:bg-black transition-colors cursor-pointer"
                 >
-                  Open saved looks
+                  Reset filters
                 </button>
               </div>
             )}
