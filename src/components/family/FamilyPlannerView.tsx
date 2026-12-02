@@ -279,22 +279,23 @@ export const FamilyPlannerView: React.FC<FamilyPlannerViewProps> = ({
               <div
                 key={config.type}
                 onClick={() => handleOccasionChange(config.type)}
-                className={`relative rounded-2xl overflow-hidden border p-3 text-left transition-all cursor-pointer flex flex-col justify-end min-h-[110px] group ${
+                className={`relative rounded-2xl overflow-hidden border p-3 text-left transition-all cursor-pointer flex flex-col justify-end min-h-[110px] group bg-[#242326] ${
                   isSelected
                     ? 'border-[#9C6A61] ring-2 ring-[#9C6A61]/30 shadow-sm'
-                    : 'border-[#242326]/10 hover:border-[#242326]/30 bg-[#FAF7F2]'
+                    : 'border-[#242326]/10 hover:border-[#9C6A61]/50'
                 }`}
               >
                 <img
                   src={config.imageUrl}
                   alt={config.title}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-30"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/90 via-[#242326]/40 to-transparent" />
+                {/* Dark scrim only at the bottom so labels stay readable without washing the photo out */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/85 via-[#242326]/35 to-[#242326]/10" />
 
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-serif text-xs sm:text-sm font-semibold text-white leading-tight">
+                  <div className="flex items-center justify-between gap-1">
+                    <h3 className="font-serif text-xs sm:text-sm font-semibold text-white leading-tight drop-shadow-sm">
                       {config.title}
                     </h3>
                     {isSelected && (
@@ -303,7 +304,7 @@ export const FamilyPlannerView: React.FC<FamilyPlannerViewProps> = ({
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-white/80 mt-1 block">
+                  <span className="text-[10px] text-white/90 mt-1 block drop-shadow-sm">
                     {config.defaultFormality}
                   </span>
                 </div>
