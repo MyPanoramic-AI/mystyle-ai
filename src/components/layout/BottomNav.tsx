@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { NavigationTab } from '../../types';
 import { Home, Sparkles, Camera, ShoppingBag, User, Shirt, Layers } from 'lucide-react';
 
@@ -28,38 +28,13 @@ const NAV_ITEMS: Array<{
 ];
 
 export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onNavigate }) => {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const activeRef = useRef<HTMLButtonElement>(null);
-
-  // Keep the active tab visible when it changes (including from content swipe).
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    const active = activeRef.current;
-    if (!scroller || !active) return;
-
-    const scrollerRect = scroller.getBoundingClientRect();
-    const activeRect = active.getBoundingClientRect();
-    const pad = 16;
-    if (activeRect.left < scrollerRect.left + pad) {
-      scroller.scrollBy({ left: activeRect.left - scrollerRect.left - pad, behavior: 'smooth' });
-      return;
-    }
-    if (activeRect.right > scrollerRect.right - pad) {
-      scroller.scrollBy({ left: activeRect.right - scrollerRect.right + pad, behavior: 'smooth' });
-    }
-  }, [currentTab]);
-
   return (
     <nav
       className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#242326]/15 pb-safe shadow-[0_-6px_28px_rgba(36,35,38,0.1)]"
       aria-label="Mobile Navigation"
       data-nav-swipe-ignore="true"
     >
-      <div
-        ref={scrollerRef}
-        className="flex items-stretch h-[4.5rem] max-w-lg mx-auto overflow-x-auto overscroll-x-contain touch-pan-x no-scrollbar scroll-smooth snap-x snap-mandatory px-1"
-        style={{ WebkitOverflowScrolling: 'touch' }}
-      >
+      <div className="flex items-stretch h-[4.5rem] w-full max-w-lg mx-auto px-0.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -67,11 +42,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onNavigate }) 
           return (
             <button
               key={item.id}
-              ref={isActive ? activeRef : undefined}
               type="button"
               data-howto-target={item.id}
               onClick={() => onNavigate(item.id)}
-              className="flex flex-col items-center justify-center shrink-0 snap-center min-h-[52px] w-[4.65rem] sm:w-[5.1rem] px-1 py-1.5 transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61]/40 rounded-lg"
+              className="flex flex-1 flex-col items-center justify-center min-w-0 min-h-[52px] px-0.5 py-1.5 transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61]/40 rounded-lg"
               aria-label={item.label}
               aria-current={isActive ? 'page' : undefined}
               title={item.label}

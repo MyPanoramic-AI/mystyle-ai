@@ -359,12 +359,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="What are you looking for?"
-            className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white border border-[#242326]/12 text-sm text-[#242326] placeholder-[#5C585E]/70 focus:outline-hidden focus:border-[#9C6A61] focus:ring-1 focus:ring-[#9C6A61] transition-all shadow-2xs"
+            className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-white border border-[#242326]/12 text-base sm:text-sm text-[#242326] placeholder-[#5C585E]/70 focus:outline-hidden focus:border-[#9C6A61] focus:ring-1 focus:ring-[#9C6A61] transition-all shadow-2xs"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#5C585E] hover:text-[#242326] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#5C585E] hover:text-[#242326] cursor-pointer"
+              aria-label="Clear search"
             >
               <X className="w-4 h-4" />
             </button>

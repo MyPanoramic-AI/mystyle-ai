@@ -99,28 +99,28 @@ export const CapsuleScreen: React.FC<CapsuleScreenProps> = ({
   );
 
   return (
-    <div className="min-h-0 bg-[#FBF8F5] pb-4">
+    <div className="min-h-0 bg-[#FBF8F5] pb-4 -mx-3 sm:-mx-6 lg:-mx-8">
       <div className="bg-white border-b border-[#242326]/8 sticky z-30 top-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:top-[calc(4rem+env(safe-area-inset-top,0px))]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3">
           <button
             onClick={onBack}
-            className="p-2 -ml-2 rounded-xl text-[#5C585E] hover:text-[#242326] hover:bg-[#F6F2EC] transition-colors cursor-pointer"
+            className="p-2.5 -ml-1 min-h-11 min-w-11 rounded-xl text-[#5C585E] hover:text-[#242326] hover:bg-[#F6F2EC] transition-colors cursor-pointer flex items-center justify-center shrink-0"
             aria-label="Back"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-mono tracking-widest text-[#B49361] uppercase font-semibold">
               Mix-and-match foundations
             </p>
-            <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#242326]">
+            <h1 className="font-serif text-lg sm:text-2xl font-bold text-[#242326] leading-tight line-clamp-2">
               {title}
             </h1>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-6 space-y-8">
         <div className="max-w-2xl space-y-3">
           <p className="text-sm text-[#5C585E]">
             Neutrals tailored to your clothing gender and body shape, chosen so they layer into dozens of outfits. Every piece here is available to buy at one of your selected stores. Tick off what you already own.

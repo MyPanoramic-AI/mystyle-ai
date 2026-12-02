@@ -92,12 +92,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Favourite Button (interactive) */}
           <button
             onClick={handleToggleSave}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all pointer-events-auto shadow-xs cursor-pointer ${
+            className={`w-11 h-11 -mr-1 -mt-1 rounded-full flex items-center justify-center transition-all pointer-events-auto shadow-xs cursor-pointer ${
               isSaved
                 ? 'bg-[#9C6A61] text-white'
                 : 'bg-white/90 text-[#242326] hover:bg-white hover:text-[#91635a]'
             }`}
             title={isSaved ? 'Remove from saved' : 'Save product'}
+            aria-label={isSaved ? 'Remove from saved' : 'Save product'}
           >
             <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
           </button>
@@ -109,7 +110,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={handleTryClick}
             aria-label={`Try It On ${product.name}`}
-            className="w-full py-2 px-3 rounded-xl bg-[#242326]/90 hover:bg-[#242326] text-white text-xs font-medium flex items-center justify-center gap-1.5 shadow-lg backdrop-blur-xs transition-colors cursor-pointer"
+            className="w-full min-h-10 py-2 px-3 rounded-xl bg-[#242326]/90 hover:bg-[#242326] text-white text-xs font-medium flex items-center justify-center gap-1.5 shadow-lg backdrop-blur-xs transition-colors cursor-pointer"
           >
             <Shirt className="w-3.5 h-3.5 text-[#E5CDBE]" />
             <span>Try It On</span>
@@ -121,12 +122,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
           {/* Retailer & listing quality label */}
-          <div className="flex items-center justify-between gap-1 mb-1">
-            <span className="text-[11px] font-medium text-[#5C585E] truncate">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
+            <span className="text-[11px] font-medium text-[#5C585E] truncate min-w-0">
               {product.retailer}
             </span>
             <span className="text-[9px] font-semibold text-[#866a40] uppercase tracking-wider shrink-0 bg-[#FAF7F2] px-1.5 py-0.5 rounded">
-              Catalogue Listing
+              <span className="sm:hidden">Listing</span>
+              <span className="hidden sm:inline">Catalogue Listing</span>
             </span>
           </div>
 

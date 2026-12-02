@@ -332,16 +332,16 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
   });
 
   return (
-    <div className="min-h-0 bg-[#FBF8F5] pb-4">
+    <div className="min-h-0 bg-[#FBF8F5] pb-4 -mx-3 sm:-mx-6 lg:-mx-8">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed top-20 right-4 z-50 bg-[#242326] text-white text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <Check className="w-3.5 h-3.5 text-[#B49361]" />
-          <span>{toastMessage}</span>
+        <div className="fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] right-3 left-3 sm:left-auto sm:right-4 z-50 bg-[#242326] text-white text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2 max-w-sm sm:ml-auto">
+          <Check className="w-3.5 h-3.5 text-[#B49361] shrink-0" />
+          <span className="min-w-0">{toastMessage}</span>
         </div>
       )}
 
-      {/* Sticky Header */}
+      {/* Sticky Header — full-bleed within AppShell padding */}
       <div className="bg-white border-b border-[#242326]/8 sticky z-30 top-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:top-[calc(4rem+env(safe-area-inset-top,0px))]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
@@ -353,25 +353,26 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-[10px] font-mono tracking-widest text-[#B49361] uppercase font-semibold">
                   Personal Archive
                 </span>
                 <span className="text-[10px] bg-[#E5CDBE]/40 text-[#9C6A61] px-2 py-0.5 rounded-md font-medium shrink-0">
-                  {items.length} Pieces Owned
+                  {items.length} Pieces
                 </span>
               </div>
-              <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#242326] truncate">
-                Digital Wardrobe & Outfit Planner
+              <h1 className="font-serif text-lg sm:text-2xl font-bold text-[#242326] leading-tight">
+                <span className="sm:hidden">Digital Wardrobe</span>
+                <span className="hidden sm:inline">Digital Wardrobe & Outfit Planner</span>
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setIsAddItemOpen(true)}
               aria-label="Add Clothing Piece"
-              className="px-3.5 py-2 bg-[#9C6A61] hover:bg-[#8A5B53] text-white text-xs font-medium rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+              className="min-h-11 px-3.5 py-2 bg-[#9C6A61] hover:bg-[#8A5B53] text-white text-xs font-medium rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Add Clothing Piece</span>
@@ -381,7 +382,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="w-full max-w-6xl mx-auto min-w-0 px-4 sm:px-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 pt-1">
+        <div className="w-full max-w-6xl mx-auto min-w-0 px-3 sm:px-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 pt-1 overscroll-x-contain touch-pan-x">
           {[
             { id: 'pieces', label: `Wardrobe (${items.length})` },
             { id: 'studio', label: 'Outfit Studio' },
@@ -395,7 +396,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2 text-xs font-medium rounded-xl whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2.5 min-h-10 text-xs font-medium rounded-xl whitespace-nowrap transition-all cursor-pointer ${
                   isActive
                     ? 'bg-[#242326] text-white shadow-xs'
                     : 'bg-[#F6F2EC] text-[#5C585E] hover:text-[#242326] hover:bg-[#E5CDBE]/40'
@@ -409,7 +410,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
       </div>
 
       {/* Main Viewport */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-6">
         {loading && <p className="text-xs text-[#5C585E] mb-4">Loading your wardrobe.</p>}
         {screenError && <p className="text-xs text-[#9C6A61] mb-4">{screenError}</p>}
         {accountStore && <p className="text-[11px] text-[#5C585E] mb-4">Saved to your account. Browser-only wardrobe items stay in this browser and are not imported.</p>}
@@ -426,7 +427,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search brand, category, colour..."
-                  className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F6F2EC] border border-transparent rounded-xl focus:bg-white focus:border-[#9C6A61] focus:outline-none transition-all"
+                  className="w-full pl-9 pr-3.5 py-2.5 text-base sm:text-xs bg-[#F6F2EC] border border-transparent rounded-xl focus:bg-white focus:border-[#9C6A61] focus:outline-none transition-all"
                 />
               </div>
 

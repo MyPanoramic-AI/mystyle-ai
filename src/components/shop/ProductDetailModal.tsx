@@ -150,7 +150,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {/* Save Heart Button */}
                 <button
                   onClick={handleToggleSave}
-                  className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium ${
+                  className={`min-h-11 min-w-11 px-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-medium shrink-0 ${
                     isSaved
                       ? 'bg-[#FAF7F2] border-[#9C6A61] text-[#91635a]'
                       : 'border-[#242326]/12 text-[#5C585E] hover:text-[#242326]'

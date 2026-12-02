@@ -270,7 +270,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
             type="button"
             onClick={handleToggleVoice}
             disabled={!isSupported || isGenerating}
-            className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
               isListening
                 ? 'bg-[#9C6A61] text-white'
                 : 'text-[#5C585E] hover:bg-[#F6F2EC] hover:text-[#242326]'
@@ -290,7 +290,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
               onKeyDown={handleKeyDown}
               placeholder={`Message ${stylistName}…`}
               rows={1}
-              className="w-full bg-transparent text-[#242326] placeholder-[#5C585E]/65 px-1.5 py-1.5 text-[13px] sm:text-sm outline-none resize-none max-h-28 min-h-[32px]"
+              className="w-full bg-transparent text-[#242326] placeholder-[#5C585E]/65 px-1.5 py-2 text-base sm:text-sm outline-none resize-none max-h-28 min-h-[40px]"
             />
           </div>
 
@@ -298,7 +298,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
           <button
             type="submit"
             disabled={(!inputText.trim() && !attachment) || isGenerating}
-            className="w-8 h-8 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] disabled:opacity-35 disabled:hover:bg-[#9C6A61] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] disabled:opacity-35 disabled:hover:bg-[#9C6A61] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Send message"
           >
             <Send className="w-3.5 h-3.5" />

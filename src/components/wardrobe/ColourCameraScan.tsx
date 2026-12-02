@@ -136,9 +136,9 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
   const confirming = Boolean(pendingHex);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs">
       <div
-        className="relative w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl border border-[#242326]/10"
+        className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[#242326]/10 pb-[env(safe-area-inset-bottom,0px)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#242326]/8 bg-[#F6F2EC]/70">
@@ -153,7 +153,7 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-black/5 text-[#5C585E] cursor-pointer"
+            className="min-h-11 min-w-11 rounded-full hover:bg-black/5 text-[#5C585E] cursor-pointer flex items-center justify-center shrink-0"
             aria-label="Close colour scanner"
           >
             <X className="w-5 h-5" />

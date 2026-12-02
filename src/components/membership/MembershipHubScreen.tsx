@@ -418,12 +418,12 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
         </button>
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none border-b border-[#242326]/8">
+      <div className="flex items-center gap-2 overflow-x-auto overscroll-x-contain touch-pan-x pb-3 scrollbar-none border-b border-[#242326]/8 -mx-1 px-1">
         {navTabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2.5 rounded-2xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2.5 min-h-11 rounded-2xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
               activeTab === tab.id
                 ? 'bg-[#242326] text-white shadow-xs font-semibold'
                 : 'bg-white/70 hover:bg-white text-[#5C585E] hover:text-[#242326] border border-[#242326]/6 hover:border-[#242326]/12'

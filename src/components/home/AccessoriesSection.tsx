@@ -141,7 +141,7 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
                   <p className="text-xs text-[#5C585E]">{formatZar(product.demoPriceZar)}</p>
                 </div>
               </button>
-              <div className="px-3 pb-3 pt-1 grid grid-cols-3 gap-1.5 mt-auto">
+              <div className="px-2 sm:px-3 pb-3 pt-1 grid grid-cols-3 gap-1 sm:gap-1.5 mt-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -155,7 +155,7 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
                     });
                     setToast(`Sent “${product.name}” to try-on.`);
                   }}
-                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-h-10 px-1.5 py-2 rounded-xl bg-[#242326] text-white text-[11px] sm:text-xs font-semibold hover:bg-[#3a383c] transition-colors cursor-pointer"
+                  className="inline-flex flex-col items-center justify-center gap-0.5 min-h-11 px-1 py-1.5 rounded-xl bg-[#242326] text-white text-[10px] sm:text-xs font-semibold hover:bg-[#3a383c] transition-colors cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5 shrink-0" />
                   <span>Try on</span>
@@ -169,7 +169,7 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
                     }
                     setSelected(product);
                   }}
-                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-h-10 px-1.5 py-2 rounded-xl bg-white border border-[#242326]/15 text-[#242326] text-[11px] sm:text-xs font-semibold hover:border-[#9C6A61]/50 hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                  className="inline-flex flex-col items-center justify-center gap-0.5 min-h-11 px-1 py-1.5 rounded-xl bg-white border border-[#242326]/15 text-[#242326] text-[10px] sm:text-xs font-semibold hover:border-[#9C6A61]/50 hover:bg-[#FAF7F2] transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#9C6A61]" />
                   <span>Shop</span>
@@ -177,7 +177,7 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onBrowseShop(product.category)}
-                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-h-10 px-1.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#242326]/10 text-[#242326] text-[11px] sm:text-xs font-semibold hover:border-[#9C6A61]/40 transition-colors cursor-pointer"
+                  className="inline-flex flex-col items-center justify-center gap-0.5 min-h-11 px-1 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#242326]/10 text-[#242326] text-[10px] sm:text-xs font-semibold hover:border-[#9C6A61]/40 transition-colors cursor-pointer"
                 >
                   <Gem className="w-3.5 h-3.5 shrink-0 text-[#866a40]" />
                   <span>{product.category === 'Shoes' ? 'Shoes' : 'Finish'}</span>

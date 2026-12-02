@@ -97,7 +97,7 @@ export const OccasionCarousel: React.FC<OccasionCarouselProps> = ({ onSelectOcca
             <button
               key={occasion.id}
               onClick={() => onSelectOccasion(occasion)}
-              className="group relative flex-none w-[210px] sm:w-[240px] snap-start rounded-2xl overflow-hidden bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] border border-[#242326]/10 text-left cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61] p-4 min-h-[148px] flex flex-col justify-between"
+              className="group relative flex-none w-[min(210px,78vw)] sm:w-[240px] snap-start rounded-2xl overflow-hidden bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] border border-[#242326]/10 text-left cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61] p-4 min-h-[148px] flex flex-col justify-between"
             >
               <div className="flex items-start justify-between">
                 <span className="w-10 h-10 rounded-full bg-white border border-[#242326]/8 shadow-2xs flex items-center justify-center text-[#9C6A61]">

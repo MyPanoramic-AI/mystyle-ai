@@ -48,6 +48,15 @@
   img, video, canvas, svg {
     max-width: 100%;
   }
+
+  /* Prevent iOS Safari zoom-on-focus for form controls under 16px */
+  @media (max-width: 1023px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
 }
 
 /* Custom scrollbar hiding for horizontal carousels */

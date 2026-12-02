@@ -1244,7 +1244,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-11 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
@@ -1254,13 +1254,13 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
         </span>
       </div>
 
-      <div className="rounded-3xl bg-white border border-[#242326]/10 p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#E5CDBE] text-[#9C6A61] flex items-center justify-center shrink-0">
-            <Camera className="w-6 h-6" />
+      <div className="rounded-3xl bg-white border border-[#242326]/10 p-4 sm:p-8 shadow-sm space-y-5 sm:space-y-6">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E5CDBE] text-[#9C6A61] flex items-center justify-center shrink-0">
+            <Camera className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
+          <div className="min-w-0">
+            <h1 className="font-serif text-xl sm:text-3xl font-semibold text-[#242326]">
               Virtual Fitting Room
             </h1>
             <p className="text-xs sm:text-sm text-[#5C585E] mt-1">
@@ -1418,7 +1418,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
                 </div>
 
                 {browsePhotos.length > 0 ? (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                     {browsePhotos.map((photo) => {
                       const selected = selectedBrowseId === photo.id;
                       return (

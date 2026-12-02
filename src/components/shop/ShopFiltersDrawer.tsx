@@ -394,17 +394,17 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
         </div>
 
         {/* Drawer Footer */}
-        <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-[#242326]/8 bg-[#FAF7F2]/50 flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-[#242326]/8 bg-[#FAF7F2]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <span className="text-xs text-[#5C585E]">
             <strong className="text-[#242326] font-semibold">{matchingCount}</strong>{' '}
             {matchingCount === 1 ? 'item matches' : 'items match'}
           </span>
 
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" size="md" onClick={onClose}>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Button variant="secondary" size="md" onClick={onClose} className="flex-1 sm:flex-none">
               Cancel
             </Button>
-            <Button variant="primary" size="md" onClick={onClose}>
+            <Button variant="primary" size="md" onClick={onClose} className="flex-1 sm:flex-none">
               Show {matchingCount} Results
             </Button>
           </div>

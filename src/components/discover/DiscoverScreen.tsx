@@ -197,7 +197,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer self-start"
+            className="inline-flex items-center gap-1.5 min-h-11 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer self-start"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
@@ -354,7 +354,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 Loading live listings…
               </div>
             ) : loadError ? (
-              <div className="rounded-3xl bg-white border border-[#242326]/10 p-8 text-center max-w-md mx-auto space-y-3">
+              <div className="rounded-3xl bg-white border border-[#242326]/10 p-5 sm:p-8 text-center max-w-md mx-auto space-y-3">
                 <Sparkles className="w-5 h-5 text-[#B49361] mx-auto" />
                 <h3 className="font-serif text-lg font-semibold text-[#242326]">Couldn’t load listings</h3>
                 <p className="text-xs text-[#5C585E] leading-relaxed">{loadError}</p>
@@ -379,7 +379,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="rounded-3xl bg-white border border-[#242326]/10 p-8 sm:p-12 text-center max-w-md mx-auto space-y-4">
+              <div className="rounded-3xl bg-white border border-[#242326]/10 p-5 sm:p-12 text-center max-w-md mx-auto space-y-4">
                 <div className="w-12 h-12 rounded-full bg-[#FAF7F2] text-[#5C585E] flex items-center justify-center mx-auto">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
@@ -427,7 +427,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
       />
 
       {toastMessage && (
-        <div className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#242326] text-white text-xs font-medium shadow-xl border border-white/10 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-8 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1.5rem)] px-4 py-2.5 rounded-full bg-[#242326] text-white text-xs font-medium shadow-xl border border-white/10 animate-in fade-in zoom-in-95 duration-150">
           {toastMessage}
         </div>
       )}
