@@ -8,7 +8,6 @@ import {
   SubscriptionPlanId,
   BillingCycle,
   UserMembership,
-  SubscriptionPlan,
 } from '../../types/membership';
 import { SUBSCRIPTION_PLANS } from '../../data/membershipData';
 import { cataloguePlanToServerCode, serverCodeToCataloguePlan } from '../../services/membershipPlanMap';
@@ -21,6 +20,9 @@ import {
   CheckCircle2,
   ArrowRight,
   Info,
+  X,
+  Gem,
+  Compass,
 } from 'lucide-react';
 
 interface ExplorePlansViewProps {
@@ -29,6 +31,12 @@ interface ExplorePlansViewProps {
   accountPlanName?: string | null;
   publishedPlans?: { planCode: string; displayName: string; indicativeMonthlyZar: number | null }[];
   onSelectPlan: (planId: SubscriptionPlanId, billingCycle: BillingCycle) => void;
+}
+
+function PlanIcon({ planId }: { planId: SubscriptionPlanId }) {
+  if (planId === 'atelier') return <Gem className="w-5 h-5" />;
+  if (planId === 'signature') return <Crown className="w-5 h-5" />;
+  return <Compass className="w-5 h-5" />;
 }
 
 export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
@@ -64,7 +72,6 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header & Value Proposition */}
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5CDBE]/40 text-[#9C6A61] text-xs font-semibold uppercase tracking-wider">
           <Crown className="w-3.5 h-3.5" />
@@ -75,19 +82,14 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
         </h2>
         <p className="text-xs sm:text-sm text-[#5C585E] leading-relaxed">
           {accountMode
-            ? `Current membership: ${accountPlanName ?? 'Loading…'}. Selecting a package activates that provisional entitlement on your account. Live card billing is not connected.`
-            : 'From casual daily wardrobe organization to high-definition 4K Fitting Room renders and coordinated household styling, choose the tier that harmonizes with your lifestyle.'}
+            ? `You’re on ${accountPlanName ?? '…'}. Pick a package to preview that entitlement on your account — live card billing is not connected.`
+            : 'Compare wardrobe limits, AI credits, Fitting Room quality, and family tools. Every figure below is in South African Rand.'}
         </p>
-        {accountMode && publishedPlans.length > 0 && (
-          <p className="text-[11px] text-[#5C585E]">
-            Server definitions: {publishedPlans.map((plan) => `${plan.displayName} R${plan.indicativeMonthlyZar ?? 0}`).join(' · ')}
-          </p>
-        )}
 
-        {/* Billing Switcher (Monthly / Yearly) */}
         <div className="pt-3 flex items-center justify-center">
           <div className="inline-flex items-center p-1 rounded-2xl bg-[#F6F2EC] border border-[#242326]/8 shadow-inner">
             <button
+              type="button"
               onClick={() => setBillingCycle('monthly')}
               className={`px-4 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                 billingCycle === 'monthly'
@@ -95,9 +97,10 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
                   : 'text-[#5C585E] hover:text-[#242326]'
               }`}
             >
-              Monthly Billing
+              Monthly
             </button>
             <button
+              type="button"
               onClick={() => setBillingCycle('yearly')}
               className={`px-4 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 billingCycle === 'yearly'
@@ -105,16 +108,19 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
                   : 'text-[#5C585E] hover:text-[#242326]'
               }`}
             >
-              <span>Annual Billing</span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#B49361] text-[#242326]">
-                Preview
+              <span>Yearly</span>
+              <span
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                  billingCycle === 'yearly' ? 'bg-[#B49361] text-[#242326]' : 'bg-[#E5CDBE]/60 text-[#866a40]'
+                }`}
+              >
+                Save ~2 months
               </span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Success Notification Alert */}
       {successMessage && (
         <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-xs font-medium text-emerald-800 flex items-center gap-2.5 animate-fadeIn max-w-xl mx-auto shadow-xs">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -122,8 +128,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
         </div>
       )}
 
-      {/* 3 Tier Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {SUBSCRIPTION_PLANS.map((plan) => {
           const isCurrent = accountMode
             ? accountCataloguePlan === plan.id
@@ -132,24 +137,33 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
           const isFree = plan.id === 'free';
           const annualTotal = plan.yearlyPriceZar;
           const monthlyEquivalent = Math.round(plan.yearlyPriceZar / 12);
+          const yearlySavings = plan.monthlyPriceZar * 12 - plan.yearlyPriceZar;
           const headlinePrice =
             billingCycle === 'yearly' ? annualTotal : plan.monthlyPriceZar;
           const headlineUnit = billingCycle === 'yearly' ? '/ year' : '/ month';
+          const included = plan.features.filter((feature) => feature.included);
+          const excluded = plan.features.filter((feature) => !feature.included);
+          const highlights = included.filter((feature) => feature.highlight);
 
           return (
-            <div
+            <article
               key={plan.id}
-              className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all ${
+              className={`relative flex flex-col rounded-3xl overflow-hidden transition-all ${
                 plan.isPopular
                   ? 'bg-white border-2 border-[#9C6A61] shadow-md ring-4 ring-[#9C6A61]/10'
-                  : 'bg-white border border-[#242326]/10 shadow-xs hover:border-[#242326]/25'
+                  : 'bg-white border border-[#242326]/10 shadow-xs hover:border-[#242326]/20 hover:shadow-sm'
               }`}
             >
-              {/* Top Badges */}
+              <div
+                className="h-1.5 w-full"
+                style={{ backgroundColor: plan.accentColor }}
+                aria-hidden="true"
+              />
+
               {plan.badge && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                <div className="absolute top-4 right-4 z-10">
                   <span
-                    className="px-3.5 py-1 rounded-full text-[11px] font-bold text-white shadow-xs uppercase tracking-wider"
+                    className="px-2.5 py-1 rounded-full text-[10px] font-bold text-white shadow-xs uppercase tracking-wider"
                     style={{ backgroundColor: plan.accentColor }}
                   >
                     {plan.badge}
@@ -157,142 +171,209 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
                 </div>
               )}
 
-              <div>
-                {/* Plan Header */}
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <h3 className="font-serif text-xl font-semibold text-[#242326]">
+              <div className="flex flex-col flex-1 p-5 sm:p-6">
+                <div className="mb-5 space-y-3">
+                  <div
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center border"
+                    style={{
+                      backgroundColor: `${plan.accentColor}18`,
+                      color: plan.accentColor,
+                      borderColor: `${plan.accentColor}33`,
+                    }}
+                  >
+                    <PlanIcon planId={plan.id} />
+                  </div>
+
+                  <div className="pr-16">
+                    <h3 className="font-serif text-2xl font-semibold text-[#242326] leading-tight">
                       {plan.name}
                     </h3>
-                    <span className="text-xs font-medium text-[#9C6A61] flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      {plan.monthlyCredits} credits/mo
-                    </span>
-                  </div>
-                  {accountMode && (
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B49361] mb-1">
-                      Activates {cataloguePlanToServerCode(plan.id)} entitlement
+                    <p className="text-xs text-[#5C585E] leading-relaxed mt-1.5">
+                      {plan.tagline}
                     </p>
-                  )}
-                  <p className="text-xs text-[#5C585E] leading-relaxed min-h-[36px]">
-                    {plan.tagline}
-                  </p>
-                </div>
+                  </div>
 
-                {/* Price Display */}
-                <div className="py-4 border-y border-[#242326]/8 mb-5">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-serif text-3xl font-bold text-[#242326]">
-                      {isFree ? 'Free' : `R${headlinePrice}`}
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#242326]/8 text-[11px] font-semibold text-[#866a40]">
+                      <Sparkles className="w-3 h-3" />
+                      {plan.monthlyCredits} AI credits / month
                     </span>
-                    {!isFree && (
-                      <span className="text-xs font-medium text-[#5C585E]">{headlineUnit}</span>
+                    {accountMode && (
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F6F2EC] border border-[#242326]/8 text-[11px] font-medium text-[#5C585E]">
+                        {cataloguePlanToServerCode(plan.id) === 'FREE'
+                          ? 'Free entitlement'
+                          : cataloguePlanToServerCode(plan.id) === 'PERSONAL'
+                            ? 'Personal entitlement'
+                            : 'Family entitlement'}
+                      </span>
                     )}
                   </div>
-                  {!isFree && (
-                    <span className="text-[11px] text-[#5C585E] mt-0.5 block">
-                      {billingCycle === 'yearly'
-                        ? `Billed once a year · about R${monthlyEquivalent}/month (~2 months free)`
-                        : 'Billed monthly, cancel anytime'}
+                </div>
+
+                <div className="rounded-2xl bg-[#F6F2EC]/70 border border-[#242326]/8 px-4 py-4 mb-5">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-serif text-3xl sm:text-4xl font-bold text-[#242326] tracking-tight">
+                      {isFree ? 'Free' : `R${headlinePrice.toLocaleString('en-ZA')}`}
                     </span>
+                    {!isFree && (
+                      <span className="text-xs font-semibold text-[#5C585E]">{headlineUnit}</span>
+                    )}
+                  </div>
+                  {!isFree && billingCycle === 'yearly' && (
+                    <p className="text-[11px] text-[#5C585E] mt-1.5 leading-relaxed">
+                      Billed once a year · about{' '}
+                      <span className="font-semibold text-[#242326]">R{monthlyEquivalent}/month</span>
+                      {yearlySavings > 0 && (
+                        <>
+                          {' '}
+                          · save{' '}
+                          <span className="font-semibold text-[#866a40]">
+                            R{yearlySavings.toLocaleString('en-ZA')}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                  )}
+                  {!isFree && billingCycle === 'monthly' && (
+                    <p className="text-[11px] text-[#5C585E] mt-1.5">
+                      Billed monthly · cancel anytime
+                      {plan.yearlyPriceZar > 0 && (
+                        <>
+                          {' '}
+                          · or{' '}
+                          <span className="font-semibold text-[#242326]">
+                            R{plan.yearlyPriceZar.toLocaleString('en-ZA')}/year
+                          </span>
+                        </>
+                      )}
+                    </p>
                   )}
                   {isFree && (
-                    <span className="text-[11px] text-[#5C585E] mt-0.5 block">
-                      Forever free, no credit card required
-                    </span>
+                    <p className="text-[11px] text-[#5C585E] mt-1.5">
+                      Forever free · no card required
+                    </p>
                   )}
                 </div>
 
-                {/* Features List */}
-                <div className="space-y-2.5 mb-6">
-                  <span className="text-[11px] font-semibold text-[#242326] uppercase tracking-wider block mb-2">
-                    Key Capabilities:
-                  </span>
-                  {plan.features.map((feat, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-start gap-2.5 text-xs leading-snug ${
-                        feat.included
-                          ? 'text-[#242326]'
-                          : 'text-[#5C585E]/50 line-through'
+                {highlights.length > 0 && (
+                  <div className="mb-4 space-y-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9C6A61]">
+                      Signature highlights
+                    </p>
+                    <div className="space-y-2">
+                      {highlights.map((feature) => (
+                        <div
+                          key={feature.text}
+                          className="rounded-xl border border-[#B49361]/30 bg-[#FAF7F2] px-3 py-2.5 flex items-start gap-2.5"
+                        >
+                          <Zap className="w-3.5 h-3.5 text-[#B49361] shrink-0 mt-0.5" />
+                          <p className="text-xs font-medium text-[#242326] leading-snug">{feature.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-4 mb-6 flex-1">
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
+                      What you get · {included.length} included
+                    </p>
+                    <ul className="space-y-2">
+                      {included.map((feature) => (
+                        <li key={feature.text} className="flex items-start gap-2.5 text-xs leading-snug text-[#242326]">
+                          <span
+                            className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                            style={{ backgroundColor: `${plan.accentColor}22`, color: plan.accentColor }}
+                          >
+                            <Check className="w-3 h-3 stroke-[2.5]" />
+                          </span>
+                          <span className={feature.highlight ? 'font-semibold' : ''}>{feature.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {excluded.length > 0 && (
+                    <div className="space-y-2 pt-1 border-t border-[#242326]/8">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5C585E]">
+                        Not on this plan
+                      </p>
+                      <ul className="space-y-1.5">
+                        {excluded.map((feature) => (
+                          <li
+                            key={feature.text}
+                            className="flex items-start gap-2.5 text-xs leading-snug text-[#5C585E]/70"
+                          >
+                            <span className="w-4 h-4 rounded-full border border-dashed border-[#5C585E]/35 flex items-center justify-center shrink-0 mt-0.5">
+                              <X className="w-2.5 h-2.5" />
+                            </span>
+                            <span>{feature.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-1 mt-auto">
+                  {isCurrent ? (
+                    <div className="w-full py-3 px-4 rounded-xl bg-[#F6F2EC] text-[#242326] text-xs font-semibold text-center border border-[#242326]/10 flex items-center justify-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span>Your current plan</span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleChoose(plan.id)}
+                      className={`w-full py-3 px-4 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs ${
+                        plan.isPopular
+                          ? 'bg-[#9C6A61] hover:bg-[#85564e] text-white'
+                          : plan.id === 'atelier'
+                            ? 'bg-[#242326] hover:bg-[#38363a] text-white'
+                            : 'bg-[#F6F2EC] hover:bg-[#E5CDBE]/50 text-[#242326] border border-[#242326]/15'
                       }`}
                     >
-                      {feat.included ? (
-                        <div
-                          className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-                          style={{ backgroundColor: `${plan.accentColor}20`, color: plan.accentColor }}
-                        >
-                          <Check className="w-3 h-3 stroke-[2.5]" />
-                        </div>
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border border-dashed border-[#5C585E]/30 shrink-0 mt-0.5" />
-                      )}
-                      <span className={feat.highlight ? 'font-semibold text-[#242326]' : ''}>
-                        {feat.text}
+                      <span>
+                        {isCurrentTierDifferentCycle
+                          ? `Switch to ${billingCycle === 'monthly' ? 'monthly' : 'yearly'} billing`
+                          : plan.id === 'free'
+                            ? 'Move to Discovery'
+                            : `Choose ${plan.name}`}
                       </span>
-                    </div>
-                  ))}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
-
-              {/* Action Button */}
-              <div className="pt-2">
-                {isCurrent ? (
-                  <div className="w-full py-2.5 px-4 rounded-xl bg-[#F6F2EC] text-[#242326] text-xs font-semibold text-center border border-[#242326]/10 flex items-center justify-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Your Current Tier</span>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleChoose(plan.id)}
-                    className={`w-full py-3 px-4 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs ${
-                      plan.isPopular
-                        ? 'bg-[#9C6A61] hover:bg-[#85564e] text-white'
-                        : plan.id === 'atelier'
-                        ? 'bg-[#242326] hover:bg-[#38363a] text-white'
-                        : 'bg-[#F6F2EC] hover:bg-[#E5CDBE]/40 text-[#242326] border border-[#242326]/15'
-                    }`}
-                  >
-                    <span>
-                      {isCurrentTierDifferentCycle
-                        ? `Switch to ${billingCycle === 'monthly' ? 'Monthly' : 'Annual'}`
-                        : plan.id === 'free'
-                        ? 'Downgrade to Free'
-                        : `View ${plan.name}`}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
+            </article>
           );
         })}
       </div>
 
-      {/* Feature Guarantee & FAQ strip */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 text-xs text-[#5C585E]">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs text-[#5C585E]">
         <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
           <span className="font-semibold text-[#242326] flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#B49361]" />
-            Cancel Anytime
+            Cancel anytime
           </span>
-          <p>This is a preview control. Nothing is billed, and the plan can be changed again in this browser.</p>
+          <p>Preview controls only for now. Nothing is billed, and you can change the plan again anytime.</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
           <span className="font-semibold text-[#242326] flex items-center gap-1.5">
             <Zap className="w-4 h-4 text-[#9C6A61]" />
-            Credit Rollover
+            Credits explained
           </span>
-          <p>Credit figures stay in this browser. They are not a paid balance, and unused amounts are not a real rollover.</p>
+          <p>Monthly credits power try-ons and image styling. Paid ledger behaviour stays provisional until billing is live.</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
           <span className="font-semibold text-[#242326] flex items-center gap-1.5">
             <Info className="w-4 h-4 text-[#242326]" />
-            Local Currency
+            Prices in rand
           </span>
-          <p>Plan figures are preview amounts in rand. They are not a VAT invoice and no payment is processed.</p>
+          <p>All amounts are indicative ZAR figures for preview — not a VAT invoice and not a live charge.</p>
         </div>
       </div>
     </div>
