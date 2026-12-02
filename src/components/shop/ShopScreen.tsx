@@ -218,7 +218,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       })
         .then((result) => {
           if (cancelled) return;
-          setLiveProducts(result.products);
+          const withPhotos = result.products.filter((product) => Boolean(product.imageUrl?.trim()));
+          setLiveProducts(withPhotos.length ? withPhotos : result.products);
           setLiveMeta({
             succeeded: result.retailersSucceeded.length,
             failed: result.retailersFailed.length,
