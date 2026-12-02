@@ -9,7 +9,6 @@ import { PersonalisedGreeting } from '../home/PersonalisedGreeting';
 import { EditorialHero } from '../home/EditorialHero';
 import { OccasionCarousel } from '../home/OccasionCarousel';
 import { ShoppingPreview } from '../home/ShoppingPreview';
-import { StyleProfileSummary } from '../home/StyleProfileSummary';
 import { VirtualTryOnCard } from '../home/VirtualTryOnCard';
 import { BeautySection } from '../home/BeautySection';
 import { StylistInvitation } from '../home/StylistInvitation';
@@ -25,7 +24,6 @@ interface HomeScreenProps {
   onNavigate: (tab: NavigationTab) => void;
   onSelectOccasion: (occasion: OccasionShortcut) => void;
   onAskStylist: (initialPrompt?: string) => void;
-  onStartOnboarding: () => void;
   onDiscoverStyles?: () => void;
   onOpenFamily?: () => void;
   onOpenWardrobe?: (tab?: 'pieces' | 'studio' | 'outfits' | 'planner' | 'gaps') => void;
@@ -42,7 +40,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigate,
   onSelectOccasion,
   onAskStylist,
-  onStartOnboarding,
   onDiscoverStyles,
   onOpenFamily,
   onOpenWardrobe,
@@ -107,13 +104,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           onBrowseShop={onShopAccessories}
         />
       ) : null}
-
-      {/* 6. Style Profile Summary ("Your Style DNA") */}
-      <StyleProfileSummary
-        profile={profile}
-        onEditProfile={() => onNavigate('profile')}
-        onStartOnboarding={onStartOnboarding}
-      />
 
       {/* 7. Virtual Try-On Feature Preview */}
       <VirtualTryOnCard

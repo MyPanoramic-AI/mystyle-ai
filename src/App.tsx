@@ -801,7 +801,6 @@ export default function App({ account }: { account: ReadyAccount }) {
           onNavigate={handleNavigate}
           onSelectOccasion={handleSelectOccasion}
           onAskStylist={handleAskStylist}
-          onStartOnboarding={() => setIsOnboardingActive(true)}
           onDiscoverStyles={() => handleOpenDiscover()}
           onOpenFamily={() => handleOpenFamily('planner')}
           onOpenWardrobe={handleOpenWardrobe}
