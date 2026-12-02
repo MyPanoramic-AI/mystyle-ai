@@ -26,15 +26,15 @@ import {
 } from 'lucide-react';
 
 const STYLE_QUERIES: Array<{ id: string; label: string; q: string; category?: ProductCategory | null }> = [
-  { id: 'all', label: 'For you', q: 'women dresses tops trousers jackets shoes' },
-  { id: 'elegant', label: 'Elegant', q: 'women elegant dress blazer midi' },
-  { id: 'casual', label: 'Casual', q: 'women casual jeans knit top sneakers' },
-  { id: 'professional', label: 'Work', q: 'women work blazer trousers shirt office' },
-  { id: 'minimal', label: 'Minimal', q: 'women minimal cream linen trousers shirt' },
-  { id: 'evening', label: 'Evening', q: 'women evening dress heels clutch' },
-  { id: 'dresses', label: 'Dresses', q: 'women dress', category: 'Dresses' },
-  { id: 'tops', label: 'Tops', q: 'women blouse top shirt', category: 'Tops & Blouses' },
-  { id: 'shoes', label: 'Shoes', q: 'women shoes heels sneakers', category: 'Shoes' },
+  { id: 'all', label: 'For you', q: "women's dresses tops trousers jackets shoes" },
+  { id: 'elegant', label: 'Elegant', q: "women's elegant dress blazer midi" },
+  { id: 'casual', label: 'Casual', q: "women's casual jeans knit top sneakers" },
+  { id: 'professional', label: 'Work', q: "women's work blazer trousers shirt office" },
+  { id: 'minimal', label: 'Minimal', q: "women's minimal cream linen trousers shirt" },
+  { id: 'evening', label: 'Evening', q: "women's evening dress heels clutch" },
+  { id: 'dresses', label: 'Dresses', q: "women's dress", category: 'Dresses' },
+  { id: 'tops', label: 'Tops', q: "women's blouse top shirt", category: 'Tops & Blouses' },
+  { id: 'shoes', label: 'Shoes', q: "women's shoes heels sneakers", category: 'Shoes' },
 ];
 
 const DEFAULT_DISCOVER_QUERY = STYLE_QUERIES[0]!.q;
@@ -83,7 +83,8 @@ function buildProfileQuery(profile: UserProfile): string {
     .filter(Boolean)
     .slice(0, 1);
   // Keep this short — long profile label dumps ("Casual & Comfortable…") return zero retailer hits.
-  const bits = ['women', ...styleBits, ...colourBits, 'dress', 'top'].filter(Boolean);
+  // Always include "women's" so shop search can hard-filter menswear for female shoppers.
+  const bits = ["women's", ...styleBits, ...colourBits, 'dress', 'top'].filter(Boolean);
   return bits.join(' ') || DEFAULT_DISCOVER_QUERY;
 }
 

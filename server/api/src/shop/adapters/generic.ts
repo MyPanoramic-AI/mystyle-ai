@@ -8,6 +8,7 @@ import {
   productFromJsonLd,
   zarToCents,
 } from '../parse.js';
+import { inferAudienceFromMerchandising } from '../productAudience.js';
 import type { LiveConnector, SourceProduct } from '../types.js';
 
 /**
@@ -104,17 +105,38 @@ function mapSuggestJson(
       zarToCents(row.price ?? row.price_min ?? row.priceMin) ??
       (typeof row.price === 'string' && /^\d+$/.test(row.price) ? Number(row.price) : null); // Shopify often returns cents as string
     const externalId = String(row.id ?? row.product_id ?? row.handle ?? purchaseUrl ?? title);
+    const productType = row.product_type != null
+      ? String(row.product_type)
+      : row.type != null
+        ? String(row.type)
+        : null;
+    const tags = row.tags as string | string[] | null | undefined;
+    const audience = inferAudienceFromMerchandising({
+      tags,
+      productType,
+      title,
+      url: purchaseUrl,
+    });
+    const tagNote = Array.isArray(tags)
+      ? tags.map(String).join(', ')
+      : typeof tags === 'string'
+        ? tags
+        : '';
     out.push(
       buildSourceProduct({
         externalId,
         retailerId: retailer.id,
         retailerName: retailer.name,
         title,
-        description: row.body ? String(row.body).replace(/<[^>]+>/g, '').slice(0, 500) : null,
+        description: row.body
+          ? String(row.body).replace(/<[^>]+>/g, '').slice(0, 500)
+          : tagNote
+            ? `Tags: ${tagNote.slice(0, 400)}`
+            : null,
         brand: row.vendor ? String(row.vendor) : retailer.name,
-        category: row.product_type ? String(row.product_type) : null,
+        category: productType,
         subcategory: null,
-        audience: null,
+        audience,
         colour: null,
         currency: 'ZAR',
         priceCents,

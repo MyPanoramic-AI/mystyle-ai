@@ -37,10 +37,13 @@ import {
   CAPSULE_RULES,
   buildEverydayCapsule,
   ensureStarterWardrobeBasics,
+  resolveCapsuleDepartment,
   resolveEffectiveClothingGender,
   shopAudienceQueryToken,
+  type CapsuleDepartment,
   type ClothingGenderId,
 } from '../domain/wardrobeBasics.js';
+import { departmentFromSearchQuery } from '../shop/productAudience.js';
 import type { SilhouetteId } from '../domain/silhouette.js';
 import { createBeautyLook, deleteBeautyLook, getBeautyLook, getBeautyPreferences, linkBeautyOutfit, listBeautyLooks, saveBeautyPreferences, unlinkBeautyOutfit, updateBeautyLook } from '../domain/beauty.js';
 import { assertPurpose, cleanupExpiredMedia, deleteOwnedMedia, readOwnedMedia, saveMedia } from '../media/store.js';
@@ -802,18 +805,39 @@ export function createApp(deps: AppDeps): express.Express {
     const page = Math.max(1, Number(req.query.page) || 1);
     const pageSize = Math.min(48, Math.max(1, Number(req.query.pageSize) || 24));
     let retailers: string[] = [];
+    let department: CapsuleDepartment | null = null;
     if (typeof req.query.retailers === 'string' && req.query.retailers.trim()) {
       retailers = req.query.retailers.split(',').map((part) => part.trim()).filter(Boolean);
     }
     const session = current(req);
-    if (!retailers.length && session) {
+    if (session) {
       try {
         const profile = getProfile(deps.db, session.userId) as Record<string, unknown>;
-        retailers = favouriteRetailerIdsFromProfile(profile);
+        if (!retailers.length) {
+          retailers = favouriteRetailerIdsFromProfile(profile);
+        }
+        const storedClothingGender = typeof profile.clothingGender === 'string'
+          ? profile.clothingGender as ClothingGenderId
+          : null;
+        const dressPreference = typeof profile.dressPreference === 'string' ? profile.dressPreference : null;
+        const preferredShoeStyles = Array.isArray(profile.preferredShoeStyles)
+          ? profile.preferredShoeStyles.filter((item): item is string => typeof item === 'string')
+          : [];
+        const clothingGender = resolveEffectiveClothingGender({
+          clothingGender: storedClothingGender,
+          dressPreference,
+          preferredShoeStyles,
+        });
+        const fromProfile = resolveCapsuleDepartment(clothingGender);
+        department = fromProfile === 'unisex' ? null : fromProfile;
       } catch {
-        retailers = [];
+        // Anonymous / missing profile — fall through to query-based department.
       }
     }
+    // Discover/Shop queries that already say "women" must never return menswear,
+    // even when clothingGender is still prefer-not-to-say.
+    const fromQuery = departmentFromSearchQuery(q);
+    if (fromQuery) department = fromQuery;
     if (!q) {
       res.json({
         products: [],
@@ -823,10 +847,11 @@ export function createApp(deps: AppDeps): express.Express {
         retailersFailed: [],
         usedDemoFallback: false,
         query: q,
+        department,
       });
       return;
     }
-    const result = await shop.search({ q, retailers, category, page, pageSize });
+    const result = await shop.search({ q, retailers, category, page, pageSize, department });
     const mapped = mergeOffersByTitle(result.products.map(mapSourceToUiProduct));
     res.json({
       ...result,
@@ -834,6 +859,7 @@ export function createApp(deps: AppDeps): express.Express {
       query: q,
       page,
       pageSize,
+      department,
     });
   }));
 

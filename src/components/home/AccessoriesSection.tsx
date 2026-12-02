@@ -35,7 +35,7 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    void ensureLiveCatalogueSearch({ q: 'women shoes bags jewellery accessories', category: null }).then((products) => {
+    void ensureLiveCatalogueSearch({ q: "women's shoes bags jewellery accessories", category: null }).then((products) => {
       if (cancelled) return;
       const filtered = products.filter((product) => ACCESSORY_CATEGORIES.includes(product.category));
       setLiveAccessories(filtered);

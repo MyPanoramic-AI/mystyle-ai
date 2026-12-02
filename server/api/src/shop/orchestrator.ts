@@ -1,4 +1,5 @@
 import type { Sql } from '../db.js';
+import type { CapsuleDepartment } from '../domain/capsulePersonalise.js';
 import { connectorMap } from './adapters/index.js';
 import {
   listConnectorHealth,
@@ -11,6 +12,7 @@ import {
 } from './cache.js';
 import { mapLimit } from './http.js';
 import { dedupeProducts } from './parse.js';
+import { audienceMatchScore, productAllowedForDepartment } from './productAudience.js';
 import { resolveRetailerIds, SA_RETAILER_IDS, SA_RETAILER_REGISTRY, retailerById } from './retailers.js';
 import type {
   ConnectorHealthRow,
@@ -22,6 +24,23 @@ import type {
 
 const PARALLELISM = Number(process.env.SHOP_SEARCH_PARALLELISM || 5);
 const PER_RETAILER_LIMIT = Number(process.env.SHOP_PER_RETAILER_LIMIT || 8);
+
+function genderSearchQuery(q: string, department: CapsuleDepartment | null | undefined): string {
+  if (!department || department === 'unisex') return q;
+  if (/\b(women'?s?|men'?s?|ladies|menswear|womenswear)\b/i.test(q)) return q;
+  const token = department === 'men' ? "men's" : "women's";
+  return `${token} ${q}`;
+}
+
+function applyDepartmentFilter(
+  products: SourceProduct[],
+  department: CapsuleDepartment | null | undefined,
+): SourceProduct[] {
+  if (!department || department === 'unisex') return products;
+  return products
+    .filter((product) => productAllowedForDepartment(product, department))
+    .sort((a, b) => audienceMatchScore(b, department) - audienceMatchScore(a, department));
+}
 
 export interface ShopOrchestrator {
   search(params: ShopSearchParams): Promise<ShopSearchResult>;
@@ -39,17 +58,20 @@ export function createShopOrchestrator(
   return {
     async search(params) {
       const q = params.q.trim();
+      const department =
+        params.department === 'women' || params.department === 'men' ? params.department : null;
       const retailerIds =
         params.retailers.length > 0
           ? resolveRetailerIds(params.retailers)
           : [...SA_RETAILER_IDS];
       const page = Math.max(1, params.page || 1);
       const pageSize = Math.min(48, Math.max(1, params.pageSize || 24));
-      const cacheKey = searchCacheKey(q, retailerIds, params.category, page);
+      const cacheKey = searchCacheKey(q, retailerIds, params.category, page, department);
       const cached = readSearchCache(db, cacheKey);
       if (cached) {
+        const products = applyDepartmentFilter(cached.products, department).slice(0, pageSize);
         return {
-          products: cached.products,
+          products,
           fromCache: true,
           retailersQueried: retailerIds,
           retailersSucceeded: (cached.meta.retailersSucceeded as string[]) || [],
@@ -69,6 +91,7 @@ export function createShopOrchestrator(
         };
       }
 
+      const searchQ = genderSearchQuery(q, department);
       const disabled = new Set(
         (process.env.SHOP_DISABLED_RETAILERS || '')
           .split(',')
@@ -83,7 +106,7 @@ export function createShopOrchestrator(
           return { id, ok: false as const, reason: 'Unknown connector', products: [] as SourceProduct[] };
         }
         try {
-          const products = await connector.search(q, {
+          const products = await connector.search(searchQ, {
             category: params.category,
             limit: PER_RETAILER_LIMIT,
           });
@@ -104,6 +127,7 @@ export function createShopOrchestrator(
 
       // Prefer items with purchase URL + image; keep price-less as confirmation-needed.
       products = products.filter((p) => Boolean(p.purchaseUrl));
+      products = applyDepartmentFilter(products, department);
 
       const start = (page - 1) * pageSize;
       const pageProducts = products.slice(start, start + pageSize);
@@ -115,6 +139,7 @@ export function createShopOrchestrator(
           retailersSucceeded,
           retailersFailed,
           totalBeforePage: products.length,
+          department,
         });
       }
 

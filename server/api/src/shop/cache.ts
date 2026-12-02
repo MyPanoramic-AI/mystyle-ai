@@ -4,12 +4,19 @@ import type { ConnectorHealthRow, ConnectorMode, SourceProduct } from './types.j
 
 const DEFAULT_TTL_MS = Number(process.env.SHOP_CACHE_TTL_MS || 30 * 60 * 1000);
 
-export function searchCacheKey(q: string, retailers: string[], category: string | null, page: number): string {
+export function searchCacheKey(
+  q: string,
+  retailers: string[],
+  category: string | null,
+  page: number,
+  department: string | null = null,
+): string {
   const normalised = JSON.stringify({
     q: q.trim().toLowerCase(),
     retailers: [...retailers].sort(),
     category: category ?? '',
     page,
+    department: department ?? '',
   });
   return createHash('sha256').update(normalised).digest('hex');
 }

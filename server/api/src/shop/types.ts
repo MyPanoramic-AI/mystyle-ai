@@ -71,6 +71,8 @@ export interface ShopSearchParams {
   category: string | null;
   page: number;
   pageSize: number;
+  /** When set, drop clear opposite-department listings (women never see menswear). */
+  department?: 'women' | 'men' | 'unisex' | null;
 }
 
 export interface ShopSearchResult {

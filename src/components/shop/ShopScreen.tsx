@@ -204,7 +204,16 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     : (favouriteRetailers as SouthAfricanRetailer[]);
 
   useEffect(() => {
-    const q = searchQuery.trim() || (filters.category !== 'All' ? filters.category : 'women clothing');
+    const clothingGender = profile?.personal?.clothingGender;
+    const raw =
+      searchQuery.trim()
+      || (filters.category !== 'All' ? filters.category : '');
+    // Keep female shoppers in womenswear even for free-text searches without "women" in the query.
+    let q = raw || (clothingGender === 'men' ? "men's clothing" : "women's clothing");
+    if (!/\b(women'?s?|men'?s?|ladies|menswear|womenswear)\b/i.test(q)) {
+      if (clothingGender === 'men') q = `men's ${q}`;
+      else if (clothingGender !== 'non-binary') q = `women's ${q}`;
+    }
     let cancelled = false;
     const timer = window.setTimeout(() => {
       setLiveLoading(true);
@@ -240,7 +249,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [searchQuery, filters.category, effectiveRetailers.join('|')]);
+  }, [searchQuery, filters.category, effectiveRetailers.join('|'), profile?.personal?.clothingGender]);
 
   // Active filter count
   const activeFilterCount = useMemo(() => {
