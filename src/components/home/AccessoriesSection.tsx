@@ -116,35 +116,74 @@ export const AccessoriesSection: React.FC<AccessoriesSectionProps> = ({
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {visible.map((product) => (
-            <button
+            <article
               key={product.id}
-              type="button"
-              onClick={() => setSelected(product)}
-              className="text-left group rounded-2xl overflow-hidden border border-[#242326]/10 bg-white hover:border-[#9C6A61]/40 transition-colors"
+              className="group flex flex-col rounded-2xl overflow-hidden border border-[#242326]/10 bg-white hover:border-[#9C6A61]/40 transition-colors"
             >
-              <div className="aspect-[3/4] bg-[#FAF7F2] overflow-hidden">
-                <ImageWithFallback
-                  src={product.imageUrl}
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                />
-              </div>
-              <div className="p-3 space-y-1">
-                <p className="text-[10px] uppercase tracking-wider text-[#91635a] font-semibold">
-                  {product.retailer}
-                </p>
-                <p className="text-xs sm:text-sm font-medium text-[#242326] line-clamp-2">{product.name}</p>
-                <p className="text-xs text-[#5C585E]">{formatZar(product.demoPriceZar)}</p>
-                <div className="flex items-center gap-2 pt-1 text-[10px] text-[#866a40]">
-                  <Camera className="w-3 h-3" />
-                  <span>Try on</span>
-                  <ShoppingBag className="w-3 h-3 ml-1" />
-                  <span>Shop</span>
-                  <Gem className="w-3 h-3 ml-1" />
-                  <span>{product.category === 'Shoes' ? 'Shoes' : 'Finish'}</span>
+              <button
+                type="button"
+                onClick={() => setSelected(product)}
+                className="text-left cursor-pointer"
+                aria-label={`View ${product.name}`}
+              >
+                <div className="aspect-[3/4] bg-[#FAF7F2] overflow-hidden">
+                  <ImageWithFallback
+                    src={product.imageUrl}
+                    alt={product.name}
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  />
                 </div>
+                <div className="p-3 pb-2 space-y-1">
+                  <p className="text-[10px] uppercase tracking-wider text-[#91635a] font-semibold">
+                    {product.retailer}
+                  </p>
+                  <p className="text-xs sm:text-sm font-medium text-[#242326] line-clamp-2">{product.name}</p>
+                  <p className="text-xs text-[#5C585E]">{formatZar(product.demoPriceZar)}</p>
+                </div>
+              </button>
+              <div className="px-3 pb-3 pt-1 grid grid-cols-3 gap-1.5 mt-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTryItem({
+                      productId: product.id,
+                      productName: product.name,
+                      imageUrl: product.imageUrl,
+                      category: product.category,
+                      retailer: product.retailer,
+                      priceZar: product.demoPriceZar,
+                    });
+                    setToast(`Sent “${product.name}” to try-on.`);
+                  }}
+                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-h-10 px-1.5 py-2 rounded-xl bg-[#242326] text-white text-[11px] sm:text-xs font-semibold hover:bg-[#3a383c] transition-colors cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5 shrink-0" />
+                  <span>Try on</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (product.purchaseUrl) {
+                      window.open(product.purchaseUrl, '_blank', 'noopener,noreferrer');
+                      return;
+                    }
+                    setSelected(product);
+                  }}
+                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-h-10 px-1.5 py-2 rounded-xl bg-white border border-[#242326]/15 text-[#242326] text-[11px] sm:text-xs font-semibold hover:border-[#9C6A61]/50 hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#9C6A61]" />
+                  <span>Shop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onBrowseShop(product.category)}
+                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-h-10 px-1.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#242326]/10 text-[#242326] text-[11px] sm:text-xs font-semibold hover:border-[#9C6A61]/40 transition-colors cursor-pointer"
+                >
+                  <Gem className="w-3.5 h-3.5 shrink-0 text-[#866a40]" />
+                  <span>{product.category === 'Shoes' ? 'Shoes' : 'Finish'}</span>
+                </button>
               </div>
-            </button>
+            </article>
           ))}
         </div>
       )}
