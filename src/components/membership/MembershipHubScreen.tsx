@@ -366,20 +366,25 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
     details: 'Server test credit ledger entry',
   }));
 
+  const showAccountSummary =
+    usesAccount
+    && (activeTab === 'membership' || activeTab === 'plans' || activeTab === 'credits' || activeTab === 'credit-history');
+  const compactAccountSummary = activeTab === 'plans';
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+    <div className="w-full max-w-6xl mx-auto space-y-8 sm:space-y-10 animate-fadeIn pb-16">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div className="flex items-start gap-3.5">
           <button
             onClick={onBack}
-            className="w-10 h-10 rounded-2xl bg-white border border-[#242326]/10 hover:bg-[#F6F2EC] text-[#242326] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+            className="w-11 h-11 rounded-2xl bg-white border border-[#242326]/10 hover:bg-[#F6F2EC] text-[#242326] flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0 mt-0.5"
             title="Return to My Profile"
             aria-label="Return to My Profile"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9C6A61]">
                 Account & Membership Hub
               </span>
@@ -388,7 +393,7 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
                 {navTabs.find((t) => t.id === activeTab)?.label}
               </span>
             </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#242326] tracking-tight">
               {activeTab === 'membership' && 'My Membership'}
               {activeTab === 'plans' && 'Explore Subscription Plans'}
               {activeTab === 'credits' && 'AI Image & Styling Credits'}
@@ -402,7 +407,7 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
 
         <button
           onClick={() => setActiveTab('credits')}
-          className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-white border border-[#B49361]/30 hover:border-[#B49361] text-xs font-semibold text-[#242326] flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+          className="self-start sm:self-auto px-4 py-2 rounded-full bg-white border border-[#B49361]/30 hover:border-[#B49361] text-xs font-semibold text-[#242326] flex items-center gap-2 shadow-xs transition-all cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
           <span>
@@ -413,15 +418,15 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none border-b border-[#242326]/8">
+      <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none border-b border-[#242326]/8">
         {navTabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3.5 py-2 rounded-2xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2.5 rounded-2xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === tab.id
                 ? 'bg-[#242326] text-white shadow-xs font-semibold'
-                : 'bg-white/60 hover:bg-white text-[#5C585E] hover:text-[#242326] border border-transparent hover:border-[#242326]/8'
+                : 'bg-white/70 hover:bg-white text-[#5C585E] hover:text-[#242326] border border-[#242326]/6 hover:border-[#242326]/12'
             }`}
           >
             {tab.icon}
@@ -430,7 +435,44 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
         ))}
       </div>
 
-      {usesAccount && (activeTab === 'membership' || activeTab === 'plans' || activeTab === 'credits' || activeTab === 'credit-history') && (
+      {showAccountSummary && compactAccountSummary && accountPlan !== null && !accountError && (
+        <section
+          aria-label="Current membership"
+          className="rounded-2xl border border-[#242326]/10 bg-white px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#242326] text-[#E5CDBE] flex items-center justify-center shrink-0">
+              <Crown className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9C6A61]">
+                Current plan
+              </p>
+              <p className="text-sm font-semibold text-[#242326] truncate">
+                {accountPlan}
+                {accountStatus ? (
+                  <span className="ml-2 text-[11px] font-medium text-[#5C585E] capitalize">· {accountStatus}</span>
+                ) : null}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-[#5C585E]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#242326]/8 font-semibold text-[#242326]">
+              <Sparkles className="w-3 h-3 text-[#B49361]" />
+              {testCredits ?? 0} credits
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('membership')}
+              className="font-semibold text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
+            >
+              View details
+            </button>
+          </div>
+        </section>
+      )}
+
+      {showAccountSummary && !compactAccountSummary && (
         <section
           aria-label="Current membership"
           className="rounded-3xl border border-[#242326]/10 bg-gradient-to-br from-white via-white to-[#FAF7F2] overflow-hidden shadow-xs"
@@ -658,7 +700,7 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
         <p role="status" className="text-xs text-[#5C585E]">{previewNotice}</p>
       )}
 
-      <div className="pt-2">
+      <div className="pt-1 sm:pt-2">
         {activeTab === 'membership' && (
           <MyMembershipView
             membership={membership}

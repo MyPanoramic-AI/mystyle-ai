@@ -71,27 +71,27 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="text-center max-w-2xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5CDBE]/40 text-[#9C6A61] text-xs font-semibold uppercase tracking-wider">
+    <div className="space-y-8 sm:space-y-10">
+      <div className="text-center max-w-3xl mx-auto space-y-3">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5CDBE]/40 text-[#9C6A61] text-xs font-semibold uppercase tracking-wider">
           <Crown className="w-3.5 h-3.5" />
           <span>{accountMode ? 'Provisional plans · not billed' : 'Transparent Membership Tiers'}</span>
         </div>
-        <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
+        <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#242326] tracking-tight">
           {accountMode ? 'Choose Your Account Plan' : 'Invest in Effortless Personal Elegance'}
         </h2>
-        <p className="text-xs sm:text-sm text-[#5C585E] leading-relaxed">
+        <p className="text-sm text-[#5C585E] leading-relaxed max-w-2xl mx-auto">
           {accountMode
             ? `You’re on ${accountPlanName ?? '…'}. Pick a package to preview that entitlement on your account — live card billing is not connected.`
             : 'Compare wardrobe limits, AI credits, Fitting Room quality, and family tools. Every figure below is in South African Rand.'}
         </p>
 
-        <div className="pt-3 flex items-center justify-center">
-          <div className="inline-flex items-center p-1 rounded-2xl bg-[#F6F2EC] border border-[#242326]/8 shadow-inner">
+        <div className="pt-4 flex items-center justify-center">
+          <div className="inline-flex items-center p-1.5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/8 shadow-inner">
             <button
               type="button"
               onClick={() => setBillingCycle('monthly')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+              className={`px-5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                 billingCycle === 'monthly'
                   ? 'bg-white text-[#242326] shadow-xs font-semibold'
                   : 'text-[#5C585E] hover:text-[#242326]'
@@ -102,7 +102,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
             <button
               type="button"
               onClick={() => setBillingCycle('yearly')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-5 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 billingCycle === 'yearly'
                   ? 'bg-[#242326] text-white shadow-xs font-semibold'
                   : 'text-[#5C585E] hover:text-[#242326]'
@@ -128,7 +128,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-7 items-stretch">
         {SUBSCRIPTION_PLANS.map((plan) => {
           const isCurrent = accountMode
             ? accountCataloguePlan === plan.id
@@ -171,8 +171,8 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
                 </div>
               )}
 
-              <div className="flex flex-col flex-1 p-5 sm:p-6">
-                <div className="mb-5 space-y-3">
+              <div className="flex flex-col flex-1 p-6 sm:p-7">
+                <div className="mb-6 space-y-3.5">
                   <div
                     className="w-11 h-11 rounded-2xl flex items-center justify-center border"
                     style={{
@@ -210,7 +210,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-[#F6F2EC]/70 border border-[#242326]/8 px-4 py-4 mb-5">
+                <div className="rounded-2xl bg-[#F6F2EC]/70 border border-[#242326]/8 px-4 py-5 mb-6">
                   <div className="flex items-baseline gap-1.5">
                     <span className="font-serif text-3xl sm:text-4xl font-bold text-[#242326] tracking-tight">
                       {isFree ? 'Free' : `R${headlinePrice.toLocaleString('en-ZA')}`}
@@ -351,29 +351,29 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs text-[#5C585E]">
-        <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 text-xs text-[#5C585E]">
+        <div className="p-5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1.5">
           <span className="font-semibold text-[#242326] flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#B49361]" />
             Cancel anytime
           </span>
-          <p>Preview controls only for now. Nothing is billed, and you can change the plan again anytime.</p>
+          <p className="leading-relaxed">Preview controls only for now. Nothing is billed, and you can change the plan again anytime.</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
+        <div className="p-5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1.5">
           <span className="font-semibold text-[#242326] flex items-center gap-1.5">
             <Zap className="w-4 h-4 text-[#9C6A61]" />
             Credits explained
           </span>
-          <p>Monthly credits power try-ons and image styling. Paid ledger behaviour stays provisional until billing is live.</p>
+          <p className="leading-relaxed">Monthly credits power try-ons and image styling. Paid ledger behaviour stays provisional until billing is live.</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1">
+        <div className="p-5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/6 space-y-1.5">
           <span className="font-semibold text-[#242326] flex items-center gap-1.5">
             <Info className="w-4 h-4 text-[#242326]" />
             Prices in rand
           </span>
-          <p>All amounts are indicative ZAR figures for preview — not a VAT invoice and not a live charge.</p>
+          <p className="leading-relaxed">All amounts are indicative ZAR figures for preview — not a VAT invoice and not a live charge.</p>
         </div>
       </div>
     </div>
