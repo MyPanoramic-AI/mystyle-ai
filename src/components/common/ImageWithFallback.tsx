@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { displayableImageUrl } from '../../utils/stockImages';
 
@@ -30,10 +30,18 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   const src = displayableImageUrl(typeof rawSrc === 'string' ? rawSrc : '');
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     setHasError(false);
     setIsLoaded(false);
+    // Cached images often fire onLoad before React attaches the handler, or the
+    // effect above clears isLoaded after a prior onLoad — sync from the DOM.
+    const img = imgRef.current;
+    if (img?.complete) {
+      if (img.naturalWidth > 0) setIsLoaded(true);
+      else setHasError(true);
+    }
   }, [src]);
 
   if (hasError || !src) {
@@ -65,17 +73,18 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
         <div className="absolute inset-0 bg-[#E5CDBE]/25 animate-pulse transition-opacity duration-300" />
       )}
       <img
+        ref={imgRef}
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
-        onLoad={() => setIsLoaded(true)}
-        onError={() => setHasError(true)}
         className={`w-full h-full ${fitClass} transition-opacity duration-300 ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         } ${imageClassName}`}
         {...props}
+        onLoad={() => setIsLoaded(true)}
+        onError={() => setHasError(true)}
       />
     </div>
   );
