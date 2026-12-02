@@ -412,7 +412,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
         {loading && <p className="text-xs text-[#5C585E] mb-4">Loading your wardrobe.</p>}
         {screenError && <p className="text-xs text-[#9C6A61] mb-4">{screenError}</p>}
-        {accountStore && <p className="text-[11px] text-[#5C585E] mb-4">Saved to your account. Sample wardrobe samples stay in this browser and are not imported.</p>}
+        {accountStore && <p className="text-[11px] text-[#5C585E] mb-4">Saved to your account. Browser-only wardrobe items stay in this browser and are not imported.</p>}
         {/* TAB 1: Wardrobe Pieces */}
         {activeTab === 'pieces' && (
           <div className="space-y-6">
@@ -586,7 +586,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
           <div className="space-y-4">
           {gaps.length === 0 ? (
             <div className="rounded-2xl border border-[#242326]/10 bg-white p-5 text-sm text-[#5C585E]">
-              Gap suggestions will appear from your real wardrobe analysis. Sample shopping gaps have been removed.
+              Gap suggestions will appear from your real wardrobe analysis.
             </div>
           ) : (
             <WardrobeGapsView

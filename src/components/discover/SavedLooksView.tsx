@@ -63,7 +63,7 @@ export const SavedLooksView: React.FC<SavedLooksViewProps> = ({
             Your style collection starts here.
           </h3>
           <p className="text-xs sm:text-sm text-[#5C585E] leading-relaxed max-w-xs mx-auto">
-            Save looks from your wardrobe studio or stylist. Sample lookbooks are no longer included.
+            Save looks from your wardrobe studio or stylist. Looks you save appear here.
           </p>
         </div>
 

@@ -91,7 +91,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `mystyle-ai-browser-demo-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `mystyle-ai-browser-export-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -245,7 +245,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             { purpose: 'private_photo_storage', label: 'Private photograph storage', detail: 'Stores adult styling photographs privately for this account. Does not authorise FASHN, OpenAI, Gemini, or any external image AI.' },
             { purpose: 'ai_personalisation', label: 'Optional AI personalisation', detail: 'Allows the stylist to use saved style lists when personalisation is on. It does not start live model calls by itself.' },
             { purpose: 'marketing', label: 'Optional marketing communications', detail: 'Separate from styling. Defaults off.' },
-            { purpose: 'browser_profile_import', label: 'Optional import of previous browser profile data', detail: 'Does not import guest family or child profiles.' },
+            { purpose: 'browser_profile_import', label: 'Optional import of previous browser profile data', detail: 'Does not import browser-only family or child profiles.' },
           ].map((item) => {
             const focused = focusPurpose === item.purpose;
             return (
@@ -481,7 +481,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
           </div>
           <button onClick={handleDownload} className="px-4 py-2.5 rounded-xl bg-[#242326] hover:bg-[#38363a] text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
             <Download className="w-3.5 h-3.5 text-[#B49361]" />
-            <span>Download local demo data</span>
+            <span>Download browser-only data</span>
           </button>
         </div>
       </div>
@@ -501,7 +501,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
         <div className="pt-2 flex justify-end">
           <button onClick={() => setShowResetModal(true)} className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer shadow-xs">
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Clear local demo data</span>
+            <span>Clear browser-only data</span>
           </button>
         </div>
       </div>
@@ -518,7 +518,7 @@ export const PrivacyDataView: React.FC<PrivacyDataViewProps> = ({
             </p>
             <div className="pt-3 flex justify-end gap-3">
               <button onClick={() => setShowResetModal(false)} className="px-4 py-2 text-xs font-medium text-[#5C585E] hover:text-[#242326] cursor-pointer">Cancel</button>
-              <button onClick={handleConfirmReset} className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs">Yes, clear local demo data</button>
+              <button onClick={handleConfirmReset} className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs">Yes, clear browser-only data</button>
             </div>
           </div>
         </div>

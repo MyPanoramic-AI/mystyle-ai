@@ -146,7 +146,7 @@ export function listingSharePayload(piece: {
     piece.retailer ? `Shop: ${piece.retailer}` : '',
     piece.category ? `Category: ${piece.category}` : '',
     typeof piece.priceZar === 'number' && piece.priceZar > 0
-      ? `Demo estimate: R${piece.priceZar.toLocaleString()}`
+      ? `Estimate: R${piece.priceZar.toLocaleString()}`
       : '',
   ].filter(Boolean);
   return {

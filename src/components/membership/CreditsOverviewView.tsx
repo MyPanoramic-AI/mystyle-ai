@@ -228,9 +228,9 @@ export const CreditsOverviewView: React.FC<CreditsOverviewViewProps> = ({
 
               <div>
                 <div className="py-2 border-t border-[#242326]/8 mb-3 flex items-center justify-between">
-                  <span className="text-xs text-[#5C585E]">Sample price</span>
+                  <span className="text-xs text-[#5C585E]">Pack price</span>
                   <span className="font-serif text-base font-bold text-[#242326]">
-                    Demo R{pack.priceZar}
+                    R{pack.priceZar}
                   </span>
                 </div>
 

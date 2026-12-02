@@ -54,7 +54,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                   Price Comparison Engine
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">
-                  {product.isLiveOffer ? 'Live offers' : 'Preview'}
+                  {product.isLiveOffer ? 'Live offers' : 'Catalogue'}
                 </span>
               </div>
               <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#242326] mt-0.5">
@@ -63,7 +63,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
               <p className="text-xs text-[#5C585E]">
                 {product.isLiveOffer
                   ? 'Comparing verified storefront offers. Confirm final price on each retailer site.'
-                  : 'Comparing simulated retail pricing across South African fashion stockists.'}
+                  : 'Comparing catalogue prices across South African fashion stockists. Confirm final price on each retailer site.'}
               </p>
             </div>
           </div>
@@ -83,8 +83,8 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
             <div className="p-3.5 rounded-2xl bg-[#F6F2EC] border border-[#242326]/10 flex items-start gap-2.5 text-xs text-[#5C585E]">
               <Info className="w-4 h-4 text-[#866a40] shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-[#242326]">Offline local data:</span>{' '}
-                Live storefront search did not return matching offers, so these are illustrative catalogue rows only.
+                <span className="font-semibold text-[#242326]">Catalogue prices:</span>{' '}
+                Live storefront search did not return matching offers, so these are catalogue prices only. Confirm on the retailer site.
               </div>
             </div>
           )}
@@ -118,7 +118,7 @@ export const PriceComparisonModal: React.FC<PriceComparisonModalProps> = ({
                         {isBestPrice && (
                           <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#B49361]/20 text-[#8b6f43] flex items-center gap-1">
                             <Sparkles className="w-2.5 h-2.5" />
-                            {product.isLiveOffer ? 'Lowest total' : 'Lowest Demo Total'}
+                            {product.isLiveOffer ? 'Lowest total' : 'Lowest listed total'}
                           </span>
                         )}
 

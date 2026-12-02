@@ -489,7 +489,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                   </option>
                   <option value="price-low-high">Price: Low to High</option>
                   <option value="price-high-low">Price: High to Low</option>
-                  <option value="biggest-saving">Biggest Demo Saving</option>
+                  <option value="biggest-saving">Biggest Saving</option>
                   <option value="newest">Newest in Collection</option>
                 </select>
               </div>
@@ -557,7 +557,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
               {filters.onlyDemoSale && (
                 <span className="text-[11px] px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#9C6A61]/30 text-[#91635a] font-semibold flex items-center gap-1">
-                  Demo Sale
+                  On sale
                   <button
                     onClick={() => setFilters((p) => ({ ...p, onlyDemoSale: false }))}
                     className="hover:text-[#7d5048]"

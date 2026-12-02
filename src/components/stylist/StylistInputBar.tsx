@@ -289,7 +289,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
                 {/* Preset sample items */}
                 <div className="pt-1 border-t border-[#242326]/5">
                   <span className="text-[10px] text-[#5C585E] block mb-1.5 font-medium">
-                    Or test with a sample piece:
+                    Or pick a catalogue piece:
                   </span>
                   <div className="space-y-1">
                     {SAMPLE_GARMENTS.map((garment, idx) => (

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Discover no longer ships sample outfits.
+ * Discover shows real saved looks only.
  * Saved looks and stylist/wardrobe-driven flows supply real pieces instead.
  */
 
@@ -20,10 +20,10 @@ export const STYLE_CATEGORIES: FashionCategoryType[] = [
   'Evening Wear',
 ];
 
-/** Demo fashion collections removed — Discover shows real saved looks only. */
+/** Fashion collections removed — Discover shows real saved looks only. */
 export const FASHION_COLLECTIONS: FashionCollection[] = [];
 
-/** Demo fashion looks removed — no sample model outfits in the product UI. */
+/** Fashion looks removed — no stock model outfits in the product UI. */
 export const FASHION_LOOKS: FashionLook[] = [];
 
 export function getLooksByCollection(collectionId: string): FashionLook[] {

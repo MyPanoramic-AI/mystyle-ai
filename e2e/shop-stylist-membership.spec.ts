@@ -26,7 +26,7 @@ test('the stylist keeps consent explicit and does not invent a verified product'
   expect(external).toEqual([]);
 });
 
-test('shop filters, product details, and saved products stay labelled as samples', async ({ page }) => {
+test('shop filters, product details, and saved products stay labelled as catalogue listings', async ({ page }) => {
   await register(page, `qa-shop-detail-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Shop' }).first().click();
@@ -37,12 +37,12 @@ test('shop filters, product details, and saved products stay labelled as samples
   const after = await page.getByText(/items match|item matches/).textContent();
   expect(after).not.toEqual(before);
   await page.getByRole('button', { name: /Show \d+ Results/ }).click();
-  await expect(page.getByText('Demo Listing').first()).toBeVisible();
+  await expect(page.getByText('Catalogue Listing').first()).toBeVisible();
   await page.getByText('View Details').first().click();
-  await expect(page.getByText(/Demo price: R/)).toBeVisible();
+  await expect(page.getByText(/Listed price: R/)).toBeVisible();
   await expect(page.getByText(/in stock|checked stock|verified retailer offer/i)).toHaveCount(0);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText(/Saved sample reference for/i)).toBeVisible();
+  await expect(page.getByText(/Saved listing reference for/i)).toBeVisible();
   await page.getByRole('button', { name: 'Close product details' }).click();
   await page.getByRole('button', { name: /Saved Wishlist/ }).click();
   await expect(page.getByText('Your Saved Products')).toBeVisible();
@@ -55,7 +55,7 @@ test('try-on screen explains preview fits and stays offline from FASHN', async (
   await skipToApp(page);
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible();
-  await expect(page.getByText(/Local preview mode|Virtual Try-On is currently unavailable|Select clothing/i).first()).toBeVisible();
+  await expect(page.getByText(/Practice mode|Virtual Try-On is currently unavailable|Select clothing/i).first()).toBeVisible();
   await expect(page.getByText(/completed transformation|fitting result ready/i)).toHaveCount(0);
   expect(external).toEqual([]);
 });

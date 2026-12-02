@@ -86,7 +86,7 @@ export async function playVoicePreviewBlob(
     source.start(0);
   } catch (error) {
     stop();
-    opts?.onError?.(error instanceof Error ? error.message : 'Could not play that voice sample.');
+    opts?.onError?.(error instanceof Error ? error.message : 'Could not play that voice clip.');
     throw error;
   }
 }
@@ -114,7 +114,7 @@ async function playWithHtmlAudio(
   };
   audio.onerror = () => {
     stop();
-    opts?.onError?.('Could not play that voice sample.');
+    opts?.onError?.('Could not play that voice clip.');
   };
   active = { stop };
   try {

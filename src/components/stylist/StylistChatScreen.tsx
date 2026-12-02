@@ -74,8 +74,8 @@ function waitLineFor(stylistName: string, index: number, demo: boolean): string 
   if (demo) {
     const demoLines = [
       `${stylistName} is preparing a on-device reply…`,
-      'Putting together a sample suggestion…',
-      'Almost ready with a demo look…',
+      'Putting together a suggestion…',
+      'Almost ready with your look…',
     ];
     return demoLines[index % demoLines.length]!;
   }
@@ -1149,7 +1149,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
                     <button type="button" className="mt-2 font-semibold text-[#9C6A61]" onClick={() => {
                       setLocalDemo(true);
                       setServiceLabel('On-device replies on this device');
-                      setServiceNotice('You are using the on-device preview. It is not a live model, and it can show sample shop cards.');
+                      setServiceNotice('You are using the on-device preview. It is not a live model, and it can show catalogue shop cards.');
                     }}>
                       Use the on-device preview
                     </button>

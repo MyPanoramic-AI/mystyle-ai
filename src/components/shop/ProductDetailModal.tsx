@@ -65,7 +65,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       if (onToast) {
         onToast(
           nowSaved
-            ? `Saved sample reference for "${product.name}"`
+            ? `Saved listing reference for "${product.name}"`
             : `Removed "${product.name}" from saved items`,
         );
       }
@@ -175,7 +175,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#B49361]/25 flex items-baseline justify-between flex-wrap gap-2">
                 <div>
                   <div className="text-xl sm:text-2xl font-bold text-[#242326]">
-                    {isLive ? 'From' : 'Demo price:'} R{product.demoPriceZar}
+                    {isLive ? 'From' : 'Listed price:'} R{product.demoPriceZar}
                   </div>
                   {product.demoOriginalPriceZar && (
                     <div className="flex items-center gap-2 mt-0.5">
@@ -183,7 +183,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         R{product.demoOriginalPriceZar}
                       </span>
                       <span className="text-xs font-semibold text-[#91635a]">
-                        Save {product.demoDiscountPercent}%{isLive ? '' : ' (Demo Saving)'}
+                        Save {product.demoDiscountPercent}%{isLive ? '' : ' (on sale)'}
                       </span>
                     </div>
                   )}
@@ -212,14 +212,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-2 gap-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
-                    {isLive ? 'Available sizes' : 'Sample sizes'}
+                    {isLive ? 'Available sizes' : 'Catalogue sizes'}
                   </label>
                   <span className="text-[10px] text-[#5C585E] text-right">
                     {sizeAutoPicked
                       ? `Your size · ${selectedSize}`
                       : isLive
                         ? 'Confirm on site'
-                        : 'Simulated In-Stock'}
+                        : 'Confirm availability'}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -343,7 +343,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </h3>
               <p className="text-xs text-[#5C585E] mt-2 leading-relaxed">
                 You selected <span className="font-semibold text-[#242326]">{product.name}</span> from {product.retailer}
-                {product.demoPriceZar ? ` (demo R${product.demoPriceZar.toLocaleString('en-ZA')})` : ''}.
+                {product.demoPriceZar ? ` (listed R${product.demoPriceZar.toLocaleString('en-ZA')})` : ''}.
                 Live checkout opens at the retailer once store integrations are connected.
               </p>
               <p className="text-xs text-[#5C585E] mt-1.5 leading-relaxed">

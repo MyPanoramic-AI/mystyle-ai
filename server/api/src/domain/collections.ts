@@ -375,7 +375,7 @@ function savedProductView(row: Record<string, unknown>): Record<string, unknown>
     demonstration: preview,
     sourceKind: preview ? 'sample_catalogue' : 'retailer_reference',
     label: preview
-      ? 'Sample catalogue reference. Not a verified live retailer offer.'
+      ? 'Catalogue reference. Not a verified live retailer offer.'
       : 'Saved product reference. Availability and price are not confirmed live.',
   };
 }

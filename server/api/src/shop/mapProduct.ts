@@ -17,8 +17,8 @@ export interface UiProductOffer {
   deliveryFeeZar: number;
   estimatedTotalZar: number;
   availableSizes: string[];
-  status: 'Lowest Demo Price' | 'Exact Match' | 'Similar Alternative' | 'Standard';
-  dataQualityState: 'Verified Offer' | 'Price Needs Confirmation' | 'Similar Item' | 'Demo Listing' | 'Unavailable';
+  status: 'Lowest Price' | 'Exact Match' | 'Similar Alternative' | 'Standard';
+  dataQualityState: 'Verified Offer' | 'Price Needs Confirmation' | 'Similar Item' | 'Catalogue Listing' | 'Unavailable';
   inStock: boolean;
   deliveryEstimate: string;
   note?: string;

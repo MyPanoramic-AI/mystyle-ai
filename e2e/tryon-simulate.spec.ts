@@ -20,7 +20,7 @@ async function uploadFullBody(page: import('@playwright/test').Page): Promise<st
   return body.mediaId;
 }
 
-test('local development demo runs a labelled mock without calling FASHN', async ({ page }) => {
+test('practice mode runs a labelled mock without calling FASHN', async ({ page }) => {
   const hosts = watchExternal(page);
   const email = `tryon-e2e-${Date.now()}@example.com`;
   await register(page, email);
@@ -29,7 +29,7 @@ test('local development demo runs a labelled mock without calling FASHN', async 
 
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible();
-  await expect(page.getByText(/Local preview mode/i)).toBeVisible();
+  await expect(page.getByText(/Practice mode/i)).toBeVisible();
 
   const fileInput = page.locator('input[type="file"][accept*="image"]');
   await fileInput.setInputFiles({
@@ -65,7 +65,7 @@ test('local development demo runs a labelled mock without calling FASHN', async 
   await page.reload();
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await page.getByRole('button', { name: 'My Fittings' }).click();
-  await expect(page.getByText(/Local demo/i).first()).toBeVisible();
+  await expect(page.getByText(/Practice mode/i).first()).toBeVisible();
   await page.locator('ul li button').first().click();
   await expect(page.getByTestId('tryon-result-image')).toBeVisible();
   await expect(page.getByTestId('tryon-result-image')).toHaveAttribute('data-result-media-id', resultMediaId!);
@@ -82,7 +82,7 @@ test('shop confirm shows inputs only and never treats garment preview as result'
   await page.getByRole('button', { name: 'Shop' }).first().click();
   await page.getByRole('button', { name: /Try It On/i }).first().click({ force: true });
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Shop garment preselected|Sample catalogue/i).first()).toBeVisible();
+  await expect(page.getByText(/Shop garment preselected|Catalogue listing/i).first()).toBeVisible();
   await page.getByRole('button', { name: '2 · Photograph' }).click();
   await expect(page.getByText(/Full-body photograph ready|Using saved account photograph/i)).toBeVisible();
   await page.getByRole('button', { name: '3 · Confirm' }).click();
@@ -106,7 +106,7 @@ test('shop try it on preselects garment and loads saved photograph', async ({ pa
   await page.getByRole('button', { name: 'Shop' }).first().click();
   await page.getByRole('button', { name: /Try It On/i }).first().click({ force: true });
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Shop garment preselected|Sample catalogue/i).first()).toBeVisible();
+  await expect(page.getByText(/Shop garment preselected|Catalogue listing/i).first()).toBeVisible();
   await page.getByRole('button', { name: '2 · Photograph' }).click();
   await expect(page.getByText(/Full-body photograph ready|Using saved account photograph/i)).toBeVisible();
 });
@@ -151,12 +151,12 @@ test('fittings list and delete stay account-private', async ({ page, browser }) 
   });
   await page.getByRole('button', { name: 'Continue to photograph' }).click();
   await page.getByRole('button', { name: 'Continue to confirm' }).click();
-  await page.getByRole('button', { name: 'Run Local Development Demo' }).click();
-  await expect(page.getByText(/preview|sample|guest|local preview/i).first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Run Practice Try-On' }).click();
+  await expect(page.getByText(/preview|browser-only|practice/i).first()).toBeVisible({ timeout: 15_000 });
 
   await page.getByRole('button', { name: 'View previous results' }).click();
   await expect(page.getByRole('heading', { name: 'My Virtual Fittings' })).toBeVisible();
-  await expect(page.getByText(/Local demo/i).first()).toBeVisible();
+  await expect(page.getByText(/Practice mode/i).first()).toBeVisible();
 
   const fittings = await page.request.get('/api/tryon/fittings');
   expect(fittings.ok()).toBeTruthy();

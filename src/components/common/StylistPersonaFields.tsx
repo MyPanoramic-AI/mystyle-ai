@@ -22,7 +22,7 @@ interface StylistPersonaFieldsProps {
   value: StylistPersona;
   onChange: (next: StylistPersona) => void;
   compact?: boolean;
-  /** When false, listen previews stay disabled (signed-out / demo). */
+  /** When false, listen previews stay disabled (signed-out / browser-only). */
   allowVoicePreview?: boolean;
 }
 
@@ -73,7 +73,7 @@ export const StylistPersonaFields: React.FC<StylistPersonaFieldsProps> = ({
         voice: voiceId,
         onEnded: () => setPreviewing((current) => (current === voiceId ? null : current)),
         onError: (message) => {
-          setPreviewError(message || 'Could not play that voice sample.');
+          setPreviewError(message || 'Could not play that voice clip.');
           setPreviewing(null);
         },
       });
@@ -82,8 +82,8 @@ export const StylistPersonaFields: React.FC<StylistPersonaFieldsProps> = ({
         error instanceof AccountApiError
           ? error.message
           : error instanceof Error && /NotAllowedError|not allowed/i.test(error.name + error.message)
-            ? 'Your browser blocked the sample. Tap Listen again to play it.'
-            : 'Could not play that voice sample.',
+            ? 'Your browser blocked the clip. Tap Listen again to play it.'
+            : 'Could not play that voice clip.',
       );
       setPreviewing(null);
     }
@@ -173,10 +173,10 @@ export const StylistPersonaFields: React.FC<StylistPersonaFieldsProps> = ({
           </label>
           <p className="text-[11px] text-[#5C585E] mb-2 leading-relaxed">
             {value.gender === 'woman'
-              ? 'Women’s voices for this stylist. Tap Listen to hear a sample.'
+              ? 'Women’s voices for this stylist. Tap Listen to hear a short preview.'
               : value.gender === 'man'
-                ? 'Men’s voices for this stylist. Tap Listen to hear a sample.'
-                : 'All voices are available for this presentation. Tap Listen to hear a sample.'}
+                ? 'Men’s voices for this stylist. Tap Listen to hear a short preview.'
+                : 'All voices are available for this presentation. Tap Listen to hear a short preview.'}
           </p>
           <div className="space-y-2">
             {audioVoiceOptions.map((option) => {

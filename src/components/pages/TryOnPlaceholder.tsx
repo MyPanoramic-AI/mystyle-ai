@@ -292,7 +292,7 @@ function garmentUrlForServer(url: string): string | null {
         return `${parsed.pathname}${parsed.search}`;
       }
     }
-    // Absolute remote (e.g. Unsplash wardrobe demos) — server allowlist fetches these.
+    // Absolute remote (e.g. Unsplash wardrobe images) — server allowlist fetches these.
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
     if (trimmed.startsWith('/')) return trimmed;
     return null;
@@ -407,7 +407,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
   const [browseCategory, setBrowseCategory] = useState<BrowseCategory>(
     categoryFromText(preloadedGarment?.category) || 'tops',
   );
-  const [shopNote, setShopNote] = useState('Searching live SA storefronts when available; demo catalogue is offline fallback only.');
+  const [shopNote, setShopNote] = useState('Searching live SA storefronts when available; catalogue listings are an offline fallback only.');
   const [catalogueTick, setCatalogueTick] = useState(0);
   const [garmentFile, setGarmentFile] = useState<File | null>(null);
   const [garmentPreview, setGarmentPreview] = useState<string | undefined>(preloadedGarment?.imageUrl);
@@ -1224,10 +1224,10 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
     : orderedLayers.length > 0
       ? (generationMode === 'live'
         ? `Generate layered look (${1 + orderedLayers.length})`
-        : `Demo layered look (${1 + orderedLayers.length})`)
+        : `Practice layered look (${1 + orderedLayers.length})`)
       : generationMode === 'live'
         ? 'Generate Fitting'
-        : 'Run Local Development Demo';
+        : 'Run Practice Try-On';
 
   const goToStep = (next: Step) => {
     if (next === 'result' && !hasCompletedResult && job?.status !== 'failed') {
@@ -1250,7 +1250,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
           <span>Back to Home</span>
         </button>
         <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#B49361]">
-          Virtual Fitting Room · {generationMode === 'live' ? 'Live ready' : generationMode === 'local_mock' ? 'Local demo only' : 'Unavailable'}
+          Virtual Fitting Room · {generationMode === 'live' ? 'Live ready' : generationMode === 'local_mock' ? 'Practice mode only' : 'Unavailable'}
         </span>
       </div>
 
@@ -1327,8 +1327,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
 
         {generationMode === 'local_mock' && (
           <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#B49361]/40 text-xs text-[#5C585E]">
-            <span className="font-semibold text-[#9C6A61]">Local preview mode.</span>{' '}
-            This environment can run a labelled local demo that does not call FASHN and is not a real fitting.
+            <span className="font-semibold text-[#9C6A61]">Practice mode.</span>{' '}
+            This environment can run a labelled practice try-on that does not call FASHN and is not a real fitting.
           </div>
         )}
 
@@ -1345,7 +1345,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
                 </span>
                 <h4 className="font-serif text-base font-semibold text-[#242326] mt-0.5">{preloadedGarment.productName}</h4>
                 <p className="text-xs text-[#5C585E] mt-0.5">
-                  Sample catalogue · {preloadedGarment.retailer}. Not a verified retailer offer.
+                  Catalogue listing · {preloadedGarment.retailer}. Not a verified retailer offer.
                 </p>
               </div>
             </div>
@@ -1878,7 +1878,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
             </div>
             {activeViewJob.demonstration && (
               <p className="text-xs p-3 rounded-xl bg-[#F6F2EC] border border-[#242326]/8 text-[#5C585E]" data-testid="tryon-mock-banner">
-                Preview output — not a real virtual try-on. The image below is a local mock, not a FASHN provider result.
+                Preview output — not a real virtual try-on. The image below is a practice result, not a FASHN provider result.
               </p>
             )}
 

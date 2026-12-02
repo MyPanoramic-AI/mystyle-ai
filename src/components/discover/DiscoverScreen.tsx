@@ -158,7 +158,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               Discover Your Next Look
             </h1>
             <p className="text-sm text-[#5C585E] max-w-xl mt-1 leading-relaxed">
-              Sample model outfits are gone. Save looks from your wardrobe and stylist, or shop live SA retailers.
+              Save looks from your wardrobe and stylist, or shop live SA retailers.
             </p>
           </div>
         ) : null}
@@ -247,10 +247,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <span>Real pieces only</span>
               </div>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
-                No sample outfits here
+                No saved looks yet
               </h2>
               <p className="text-sm text-[#5C585E] max-w-2xl leading-relaxed">
-                Sample lookbooks have been removed. Open Saved Looks for outfits you kept,
+                Open Saved Looks for outfits you kept,
                 ask the stylist to build from your wardrobe, or shop live South African retailers.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
@@ -322,10 +322,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-serif text-lg font-semibold text-[#242326]">
-                    No sample outfits
+                    No saved looks yet
                   </h3>
                   <p className="text-xs text-[#5C585E] leading-relaxed">
-                    Sample lookbooks are removed. Use Saved Looks, your wardrobe, the stylist, or live shop search instead.
+                    Use Saved Looks, your wardrobe, the stylist, or live shop search to get started.
                   </p>
                 </div>
                 <button

@@ -238,7 +238,7 @@ export const BeautyDetailModal: React.FC<BeautyDetailModalProps> = ({
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs font-bold text-[#242326] block">Demo R{prod.priceZar.toLocaleString()}</span>
+                        <span className="text-xs font-bold text-[#242326] block">R{prod.priceZar.toLocaleString()}</span>
                         {onAddToBag && (
                           <button
                             onClick={() => onAddToBag(prod)}

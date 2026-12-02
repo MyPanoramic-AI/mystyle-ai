@@ -66,14 +66,14 @@ test('onboarding can be walked and then skipped without importing guest family n
   await expect(page.getByText('David')).toHaveCount(0);
 });
 
-test('shop and try-on stay labelled as samples', async ({ page }) => {
+test('shop and try-on stay labelled as catalogue listings', async ({ page }) => {
   await register(page, `qa-shop-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Shop' }).first().click();
   await expect(page.getByText(/South African retail notice|live listings|Search/i).first()).toBeVisible();
   await page.getByRole('button', { name: 'Fitting Room' }).first().click();
   await expect(page.getByRole('heading', { name: 'Virtual Fitting Room' })).toBeVisible();
-  await expect(page.getByText(/Local preview mode|Virtual Try-On is currently unavailable/i).first()).toBeVisible();
+  await expect(page.getByText(/Practice mode|Virtual Try-On is currently unavailable/i).first()).toBeVisible();
   await expect(page.getByText('Neural fitting model simulation')).toHaveCount(0);
 });
 

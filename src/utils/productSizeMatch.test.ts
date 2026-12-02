@@ -17,7 +17,7 @@ function product(partial: Partial<Product> & Pick<Product, 'category' | 'sizes'>
     shortDescription: '',
     longDescription: '',
     stylingSuggestions: [],
-    dataQualityState: 'Demo Listing',
+    dataQualityState: 'Catalogue Listing',
     lastChecked: 'now',
     offers: [],
     ...partial,

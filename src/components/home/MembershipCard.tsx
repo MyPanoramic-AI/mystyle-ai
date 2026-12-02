@@ -62,7 +62,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({ onOpenMembership
             </h2>
 
             <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-              Sample credits and plan labels. Image generation and payments are not active.
+              Credits and plan labels shown here are for this browser. Image generation and payments are not active.
             </p>
 
             {/* Quick Credit Meter */}

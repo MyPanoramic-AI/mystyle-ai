@@ -94,7 +94,7 @@ export default function App({ account }: { account: ReadyAccount }) {
   const [shopPreloadedContext, setShopPreloadedContext] = useState<ShopPreloadedContext | null>(null);
   const [stylistState, setStylistState] = useState<StylistNavigationState>({});
 
-  // Profile and photograph slots (account media ids or demo blob URLs)
+  // Profile and photograph slots (account media ids or local blob URLs)
   const [profile, setProfile] = useState<UserProfile>(account.profile);
   const [photos, setPhotos] = useState<TemporaryPhotos>({});
   const [photoStorageConsent, setPhotoStorageConsent] = useState(false);
@@ -721,8 +721,8 @@ export default function App({ account }: { account: ReadyAccount }) {
       ) : null}
       {account.mode === 'demo' ? (
         <div className="max-w-4xl mx-auto mb-4 rounded-2xl border border-[#B49361]/40 bg-[#E5CDBE]/30 px-4 py-3 text-sm text-[#242326] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <span>Guest profile. This is not a saved customer account.</span>
-          <button type="button" className="text-xs font-semibold uppercase tracking-wider text-[#9C6A61]" onClick={account.leaveDemo}>Leave guest mode</button>
+          <span>Browser-only profile. This is not a saved customer account.</span>
+          <button type="button" className="text-xs font-semibold uppercase tracking-wider text-[#9C6A61]" onClick={account.leaveDemo}>Leave browser-only mode</button>
         </div>
       ) : null}
       <Suspense fallback={<SubpageFallback />}>
@@ -752,7 +752,7 @@ export default function App({ account }: { account: ReadyAccount }) {
           onSendToTryOn={handleSendFamilyToTryOn}
           onSendToShop={handleSendFamilyToShop}
           onAskStylist={handleAskStylistFamily}
-          browserNotice={account.mode === 'account' ? 'Family profiles and event plans are saved with this account. Dependent profiles cannot sign in, and they are not sent to AI or shopping services.' : 'Guest family profiles stay in this browser. They are not part of a saved account.'}
+          browserNotice={account.mode === 'account' ? 'Family profiles and event plans are saved with this account. Dependent profiles cannot sign in, and they are not sent to AI or shopping services.' : 'Browser-only family profiles stay in this browser. They are not part of a saved account.'}
           accountFamily={account.family}
           onBack={() => {
             setActiveSubpage(null);

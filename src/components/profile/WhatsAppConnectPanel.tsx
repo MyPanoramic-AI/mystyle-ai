@@ -173,7 +173,7 @@ export const WhatsAppConnectPanel: React.FC<WhatsAppConnectPanelProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              Send sample “new piece” tip
+              Send a “new piece” tip
             </button>
             <button
               type="button"

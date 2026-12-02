@@ -88,7 +88,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
 
             <p className="mt-2 text-xs sm:text-sm text-[#5C585E] leading-relaxed max-w-2xl">
               Ask the stylist using your wardrobe and live South African storefront search.
-              No sample model outfits — only your clothes and verified retailer listings.
+              Built from your own clothes and verified retailer listings.
             </p>
 
             <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row gap-2.5">

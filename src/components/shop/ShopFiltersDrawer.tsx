@@ -163,9 +163,9 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
-                Preview Retailers
+                Catalogue Retailers
               </label>
-              <span className="text-[10px] text-[#5C585E] italic">Mock stores</span>
+              <span className="text-[10px] text-[#5C585E] italic">Listed stores</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {SA_RETAILERS.map((retailer) => {
@@ -193,7 +193,7 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold uppercase tracking-wider text-[#242326]">
-                Demo Price Range (ZAR)
+                Price Range (ZAR)
               </label>
               <span className="text-xs font-semibold text-[#91635a]">
                 R{filters.minPrice} — R{filters.maxPrice}
@@ -369,16 +369,16 @@ export const ShopFiltersDrawer: React.FC<ShopFiltersDrawerProps> = ({
             </div>
           </div>
 
-          {/* 8. Demo Sale Toggle */}
+          {/* 8. On-sale toggle */}
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#242326]/8">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#866a40]" />
               <div>
                 <span className="text-xs font-semibold text-[#242326]">
-                  Preview Sale Items Only
+                  On sale only
                 </span>
                 <p className="text-[10px] text-[#5C585E]">
-                  Show items with simulated seasonal price reductions
+                  Show items with a price reduction
                 </p>
               </div>
             </div>

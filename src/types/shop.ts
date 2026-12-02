@@ -54,7 +54,7 @@ export type RetailerDataQualityState =
   | 'Verified Offer'
   | 'Price Needs Confirmation'
   | 'Similar Item'
-  | 'Demo Listing'
+  | 'Catalogue Listing'
   | 'Unavailable';
 
 export interface ProductOffer {
@@ -64,7 +64,7 @@ export interface ProductOffer {
   deliveryFeeZar: number;
   estimatedTotalZar: number;
   availableSizes: string[];
-  status: 'Lowest Demo Price' | 'Exact Match' | 'Similar Alternative' | 'Standard';
+  status: 'Lowest Price' | 'Exact Match' | 'Similar Alternative' | 'Standard';
   dataQualityState: RetailerDataQualityState;
   inStock: boolean;
   deliveryEstimate: string;

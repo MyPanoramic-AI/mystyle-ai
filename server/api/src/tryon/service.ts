@@ -332,7 +332,7 @@ async function loadCatalogueGarmentBytes(options: {
   } catch {
     throw new ApiError(
       'invalid_garment_url',
-      'Shop garment images must be catalogue assets or an allowed sample image host.',
+      'Shop garment images must be catalogue assets or an allowed image host.',
       400,
     );
   }
@@ -493,7 +493,7 @@ export function listTryOnGarments(db: Sql, userId: string): {
     preferredSource,
     shop: {
       selection: 'client_preload',
-      note: 'IStyleU Shop sample listings are chosen in Shop and arrive here as a preloaded garment image. They are sample catalogue references, not verified retailer products.',
+      note: 'IStyleU Shop catalogue listings are chosen in Shop and arrive here as a preloaded garment image. They are catalogue references, not verified retailer products.',
     },
   };
 }

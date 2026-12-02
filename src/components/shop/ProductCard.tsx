@@ -40,7 +40,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       if (onToast) {
         onToast(
           nowSaved
-            ? `Saved sample reference for "${product.name}"`
+            ? `Saved listing reference for "${product.name}"`
             : `Removed "${product.name}" from saved`,
         );
       }
@@ -83,7 +83,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
             {product.isDemoSale && product.demoDiscountPercent && (
               <span className="text-[9px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-[#9C6A61] text-white shadow-xs">
-                -{product.demoDiscountPercent}% DEMO
+                -{product.demoDiscountPercent}% OFF
               </span>
             )}
           </div>
@@ -119,13 +119,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Card Information */}
       <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
-          {/* Retailer & Demo Quality Label */}
+          {/* Retailer & listing quality label */}
           <div className="flex items-center justify-between gap-1 mb-1">
             <span className="text-[11px] font-medium text-[#5C585E] truncate">
               {product.retailer}
             </span>
             <span className="text-[9px] font-semibold text-[#866a40] uppercase tracking-wider shrink-0 bg-[#FAF7F2] px-1.5 py-0.5 rounded">
-              Demo Listing
+              Catalogue Listing
             </span>
           </div>
 
@@ -144,7 +144,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="mt-3 pt-2.5 border-t border-[#242326]/6 flex items-baseline justify-between">
           <div>
             <div className="text-xs sm:text-sm font-semibold text-[#242326]">
-              Demo: R{product.demoPriceZar}
+              R{product.demoPriceZar}
             </div>
             {product.demoOriginalPriceZar && (
               <span className="text-[10px] text-[#5C585E] line-through">
