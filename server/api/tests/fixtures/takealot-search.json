@@ -13,10 +13,13 @@
             },
             "buybox_summary": {
               "listing_price": 599.0,
-              "pretty_price": "R 599"
+              "pretty_price": "R 599",
+              "prices": [599]
             },
             "gallery": {
-              "images": [{ "url": "https://cdn.takealot.com/example.jpg" }]
+              "images": [
+                "https://media.takealot.com/covers_images/abc123/s-{size}.file"
+              ]
             }
           }
         }

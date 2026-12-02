@@ -20,9 +20,31 @@ interface TakealotResult {
       listing_price?: number;
       pretty_price?: string;
       exclusive_price?: number;
+      prices?: number[];
     };
-    gallery?: { images?: Array<{ url?: string; size?: string }> };
+    gallery?: {
+      images?: Array<string | { url?: string; size?: string }>;
+    };
   };
+}
+
+/** Takealot gallery URLs use an `s-{size}` token — pick a concrete web size. */
+function normalizeTakealotImageUrl(raw: string): string {
+  return raw.replace(/\{size\}/gi, 'pdpxl').replace(/s-\{size\}/gi, 's-pdpxl');
+}
+
+function extractTakealotImages(
+  gallery: { images?: Array<string | { url?: string }> } | undefined,
+): string[] {
+  const images = gallery?.images ?? [];
+  const out: string[] = [];
+  for (const img of images) {
+    const raw = typeof img === 'string' ? img : img?.url;
+    if (!raw) continue;
+    out.push(normalizeTakealotImageUrl(raw));
+    if (out.length >= 4) break;
+  }
+  return out;
 }
 
 export function createTakealotConnector(fetchImpl: typeof fetch = fetch): LiveConnector {
@@ -51,11 +73,11 @@ export function createTakealotConnector(fetchImpl: typeof fetch = fetch): LiveCo
         if (!core?.title || core.id == null) continue;
         const slug = core.slug || String(core.id);
         const purchaseUrl = absoluteUrl('https://www.takealot.com', `/${slug}/PLID${core.id}`);
-        const images = (row.product_views?.gallery?.images ?? [])
-          .map((img) => img.url)
-          .filter((u): u is string => Boolean(u))
-          .slice(0, 4);
-        const priceRaw = buy?.exclusive_price ?? buy?.listing_price;
+        const images = extractTakealotImages(row.product_views?.gallery);
+        const priceRaw =
+          buy?.exclusive_price
+          ?? buy?.listing_price
+          ?? (Array.isArray(buy?.prices) ? buy.prices[0] : null);
         const priceCents = typeof priceRaw === 'number' ? Math.round(priceRaw * 100) : zarToCents(buy?.pretty_price);
         products.push(
           buildSourceProduct({

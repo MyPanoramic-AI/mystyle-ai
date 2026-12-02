@@ -172,18 +172,20 @@ export function extractEmbeddedProductHints(
 
   const products: SourceProduct[] = [];
   const cardRe =
-    /<a[^>]+href=["']([^"']+)["'][^>]*>[\s\S]{0,400}?((?:R\s?\d[\d\s,.]*)|(?:ZAR\s?\d[\d\s,.]*))[\s\S]{0,200}?/gi;
+    /<a[^>]+href=["']([^"']+)["'][^>]*>[\s\S]{0,800}?((?:R\s?\d[\d\s,.]*)|(?:ZAR\s?\d[\d\s,.]*))[\s\S]{0,400}?/gi;
   let match: RegExpExecArray | null;
   while ((match = cardRe.exec(html)) && products.length < limit) {
     const href = absoluteUrl(opts.baseUrl, match[1]);
     if (!href || !/product|pdp|\/p\/|PLID|\.html/i.test(href)) continue;
     const priceCents = zarToCents(match[2]);
-    const titleMatch = /(?:title|aria-label)=["']([^"']{4,120})["']/i.exec(match[0])
-      || /<img[^>]+alt=["']([^"']{4,120})["']/i.exec(match[0]);
-    const title = titleMatch?.[1]?.trim();
+    const snippet = match[0];
+    const titleMatch = /(?:title|aria-label)=["']([^"']{4,160})["']/i.exec(snippet)
+      || /<img[^>]+alt=["']([^"']{4,160})["']/i.exec(snippet);
+    const title = cleanScrapedTitle(titleMatch?.[1] ?? '');
     if (!title) continue;
-    const imgMatch = /<img[^>]+src=["']([^"']+)["']/i.exec(match[0]);
-    const image = absoluteUrl(opts.baseUrl, imgMatch?.[1] ?? null);
+    const image = absoluteUrl(opts.baseUrl, extractHtmlImageSrc(snippet));
+    // Prefer cards that actually have a listing photo — blank tiles are worse than fewer results.
+    if (!image) continue;
     products.push({
       externalId: hashId(href),
       retailerId: opts.retailerId,
@@ -199,7 +201,7 @@ export function extractEmbeddedProductHints(
       priceCents,
       originalPriceCents: null,
       saleStatus: null,
-      imageUrls: image ? [image] : [],
+      imageUrls: [image],
       purchaseUrl: href,
       availability: null,
       deliveryNote: null,
@@ -211,12 +213,34 @@ export function extractEmbeddedProductHints(
       dataClass: 'live_storefront',
       fieldConfidence: {
         price: priceCents != null ? 'low' : 'none',
-        image: image ? 'low' : 'none',
+        image: 'low',
         url: 'medium',
       },
     });
   }
   return dedupeProducts(products).slice(0, limit);
+}
+
+function cleanScrapedTitle(raw: string): string {
+  return raw
+    .replace(/^go to product:\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractHtmlImageSrc(snippet: string): string | null {
+  const patterns = [
+    /<img[^>]+(?:data-src|data-original|data-lazy|data-image)=["']([^"']+)["']/i,
+    /<img[^>]+srcset=["']([^"'\,\s]+)/i,
+    /<img[^>]+src=["']([^"']+)["']/i,
+  ];
+  for (const pattern of patterns) {
+    const hit = pattern.exec(snippet)?.[1]?.trim();
+    if (!hit || hit.startsWith('data:image/svg')) continue;
+    if (/placeholder|spacer|blank|1x1/i.test(hit)) continue;
+    return hit;
+  }
+  return null;
 }
 
 export function dedupeProducts(products: SourceProduct[]): SourceProduct[] {

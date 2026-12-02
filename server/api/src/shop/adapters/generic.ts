@@ -99,10 +99,7 @@ function mapSuggestJson(
     if (!title) continue;
     const href = String(row.url ?? row.handle ? `/products/${row.handle}` : row.link ?? '');
     const purchaseUrl = absoluteUrl(base, href || null);
-    const image = absoluteUrl(
-      base,
-      String(row.image ?? row.featured_image ?? row.thumbnail ?? row.imageUrl ?? '') || null,
-    );
+    const image = absoluteUrl(base, firstImageCandidate(row));
     const priceCents =
       zarToCents(row.price ?? row.price_min ?? row.priceMin) ??
       (typeof row.price === 'string' && /^\d+$/.test(row.price) ? Number(row.price) : null); // Shopify often returns cents as string
@@ -137,6 +134,29 @@ function mapSuggestJson(
     );
   }
   return out;
+}
+
+function firstImageCandidate(row: Record<string, unknown>): string | null {
+  const direct = row.image ?? row.featured_image ?? row.thumbnail ?? row.imageUrl ?? row.image_url;
+  if (typeof direct === 'string' && direct.trim()) return direct.trim();
+  if (direct && typeof direct === 'object' && 'src' in (direct as object)) {
+    const src = String((direct as { src?: unknown }).src ?? '').trim();
+    if (src) return src;
+  }
+  if (Array.isArray(row.images) && row.images.length) {
+    const first = row.images[0];
+    if (typeof first === 'string' && first.trim()) return first.trim();
+    if (first && typeof first === 'object') {
+      const src = String((first as { src?: unknown; url?: unknown }).src
+        ?? (first as { url?: unknown }).url
+        ?? '').trim();
+      if (src) return src;
+    }
+  }
+  if (Array.isArray(row.featured_image) && typeof row.featured_image[0] === 'string') {
+    return String(row.featured_image[0]);
+  }
+  return null;
 }
 
 function flattenProducts(node: unknown, depth = 0): Array<Record<string, unknown>> {

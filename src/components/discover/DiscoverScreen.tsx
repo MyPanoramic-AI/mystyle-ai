@@ -96,7 +96,9 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     })
       .then((list) => {
         if (cancelled) return;
-        setProducts(list);
+        // Prefer listings that actually have a retailer photo — blank tiles confuse shoppers.
+        const withPhotos = list.filter((product) => Boolean(product.imageUrl?.trim()));
+        setProducts(withPhotos.length ? withPhotos : list);
         setLoading(false);
       })
       .catch(() => {

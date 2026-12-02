@@ -109,6 +109,10 @@ describe('shop live catalogue', () => {
     assert.equal(products[0].retailerId, 'takealot');
     assert.equal(products[0].priceCents, 59900);
     assert.ok(products[0].purchaseUrl?.includes('PLID94928735'));
+    assert.equal(
+      products[0].imageUrls[0],
+      'https://media.takealot.com/covers_images/abc123/s-pdpxl.file',
+    );
   });
 
   it('generic adapter uses HTML fixture when JSON endpoints fail', async () => {
