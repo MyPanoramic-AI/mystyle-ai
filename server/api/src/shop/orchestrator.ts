@@ -108,11 +108,15 @@ export function createShopOrchestrator(
       const start = (page - 1) * pageSize;
       const pageProducts = products.slice(start, start + pageSize);
 
-      writeSearchCache(db, cacheKey, q, retailerIds, params.category, pageProducts, {
-        retailersSucceeded,
-        retailersFailed,
-        totalBeforePage: products.length,
-      });
+      // Never cache empty pages — a bad query or temporary retailer outage must not
+      // stick as "0 listings" for the cache TTL.
+      if (pageProducts.length > 0) {
+        writeSearchCache(db, cacheKey, q, retailerIds, params.category, pageProducts, {
+          retailersSucceeded,
+          retailersFailed,
+          totalBeforePage: products.length,
+        });
+      }
 
       return {
         products: pageProducts,

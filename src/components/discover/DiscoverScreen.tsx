@@ -37,6 +37,19 @@ const STYLE_QUERIES: Array<{ id: string; label: string; q: string; category?: Pr
   { id: 'shoes', label: 'Shoes', q: 'women shoes heels sneakers', category: 'Shoes' },
 ];
 
+const DEFAULT_DISCOVER_QUERY = STYLE_QUERIES[0]!.q;
+
+/** Map onboarding style titles to short retailer-friendly search tokens. */
+const STYLE_SEARCH_TOKENS: Record<string, string> = {
+  'Classic & Elegant': 'elegant',
+  'Casual & Comfortable': 'casual',
+  'Trendy & Bold': 'trendy',
+  'Smart & Professional': 'work',
+  'Modern & Minimal': 'minimal',
+  'Romantic & Feminine': 'feminine',
+  'Sporty & Active': 'sporty',
+};
+
 interface DiscoverScreenProps {
   profile: UserProfile;
   initialCollectionId?: string;
@@ -49,11 +62,33 @@ interface DiscoverScreenProps {
   onBackToHome: () => void;
 }
 
+function styleSearchToken(label: string): string {
+  const mapped = STYLE_SEARCH_TOKENS[label];
+  if (mapped) return mapped;
+  const first = label.split(/[&/]/)[0]?.trim().split(/\s+/)[0];
+  return (first || '').toLowerCase().replace(/[^a-z]/g, '');
+}
+
+function colourSearchToken(label: string): string {
+  const primary = label.split(/[/]/)[0]?.trim() || '';
+  const parts = primary.split(/\s+/).filter(Boolean);
+  const word = parts[parts.length - 1] || parts[0] || '';
+  return word.toLowerCase().replace(/[^a-z]/g, '');
+}
+
 function buildProfileQuery(profile: UserProfile): string {
-  const styles = (profile.styles || []).filter(Boolean).slice(0, 2).join(' ');
-  const colours = (profile.colours?.favoriteColors || []).slice(0, 2).join(' ');
-  const bits = ['women', styles, colours, 'outfit'].filter(Boolean);
-  return bits.join(' ').trim() || 'women fashion clothing';
+  const styleBits = (profile.styles || []).map(styleSearchToken).filter(Boolean).slice(0, 2);
+  const colourBits = (profile.colours?.favoriteColors || [])
+    .map(colourSearchToken)
+    .filter(Boolean)
+    .slice(0, 1);
+  // Keep this short — long profile label dumps ("Casual & Comfortable…") return zero retailer hits.
+  const bits = ['women', ...styleBits, ...colourBits, 'dress', 'top'].filter(Boolean);
+  return bits.join(' ') || DEFAULT_DISCOVER_QUERY;
+}
+
+function withPhotos(products: Product[]): Product[] {
+  return products.filter((product) => Boolean(product.imageUrl?.trim()));
 }
 
 export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
@@ -80,12 +115,17 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
   const activeStyle = STYLE_QUERIES.find((s) => s.id === activeStyleId) || STYLE_QUERIES[0]!;
 
+  const profileQuery = useMemo(
+    () => buildProfileQuery(profile),
+    [profile.styles, profile.colours?.favoriteColors],
+  );
+
   const resolvedQuery = useMemo(() => {
     const typed = searchQuery.trim();
     if (typed) return typed;
-    if (activeStyleId === 'all') return buildProfileQuery(profile);
+    if (activeStyleId === 'all') return profileQuery;
     return activeStyle.q;
-  }, [searchQuery, activeStyleId, activeStyle.q, profile]);
+  }, [searchQuery, activeStyleId, activeStyle.q, profileQuery]);
 
   useEffect(() => {
     // Drop any session cache that still holds pre-fix blank scrapes (e.g. "Go to Product: …").
@@ -106,14 +146,25 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     })
       .then(async (result) => {
         if (cancelled) return;
-        let list = result.products.filter((product) => Boolean(product.imageUrl?.trim()));
+        let list = withPhotos(result.products);
         if (list.length === 0) {
-          // One forced catalogue refresh in case a sibling surface primed a bad cache.
-          list = await ensureLiveCatalogueSearch({
-            q: resolvedQuery,
-            category,
-            forceRefresh: true,
+          list = withPhotos(
+            await ensureLiveCatalogueSearch({
+              q: resolvedQuery,
+              category,
+              forceRefresh: true,
+            }),
+          );
+        }
+        // Profile-tuned queries can still miss; fall back to a broad catalogue search.
+        if (list.length === 0 && resolvedQuery !== DEFAULT_DISCOVER_QUERY) {
+          const fallback = await searchShopProducts({
+            q: DEFAULT_DISCOVER_QUERY,
+            category: null,
+            pageSize: 24,
           });
+          if (cancelled) return;
+          list = withPhotos(fallback.products);
         }
         if (cancelled) return;
         setProducts(list);
