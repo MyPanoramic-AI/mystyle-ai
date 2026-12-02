@@ -91,11 +91,11 @@ export const MyMembershipView: React.FC<MyMembershipViewProps> = ({
               </h2>
               <p className="text-sm text-[#E5CDBE]/80 max-w-xl">
                 {accountMode
-                  ? 'Your current membership comes from the account server. Preview packages do not change this entitlement.'
+                  ? 'Your current membership comes from the account server. Browsing plans does not change this entitlement.'
                   : currentPlan.tagline}
               </p>
               {accountMode && previewPlanCode ? (
-                <p className="text-xs text-[#E5CDBE]/70 mt-2">Preview selected: {previewPlanCode} (not purchased)</p>
+                <p className="text-xs text-[#E5CDBE]/70 mt-2">Viewing plan: {previewPlanCode} (not purchased)</p>
               ) : null}
             </div>
 
@@ -147,7 +147,7 @@ export const MyMembershipView: React.FC<MyMembershipViewProps> = ({
               className="px-5 py-2.5 rounded-xl bg-[#B49361] hover:bg-[#a08152] text-white text-xs font-semibold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5" />
-              <span>{accountMode ? 'Preview Available Plans' : (isFree ? 'Preview Signature' : 'Explore All Tier Options')}</span>
+              <span>{accountMode ? 'View Available Plans' : (isFree ? 'Explore Signature' : 'Explore All Tier Options')}</span>
             </button>
 
             <button

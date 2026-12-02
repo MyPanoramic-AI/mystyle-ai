@@ -55,7 +55,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
     setSuccessMessage(
       accountMode
         ? `Activating ${plan?.name ?? planId} (${serverCode}) on your account. Provisional entitlement only — no card charge.`
-        : `Preview only: ${plan?.name} is shown in this browser. No payment was taken.`,
+        : `For display only: ${plan?.name} is shown in this browser. No payment was taken.`,
     );
     setTimeout(() => {
       setSuccessMessage(null);
@@ -258,7 +258,7 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
                         ? `Switch to ${billingCycle === 'monthly' ? 'Monthly' : 'Annual'}`
                         : plan.id === 'free'
                         ? 'Downgrade to Free'
-                        : `Preview ${plan.name}`}
+                        : `View ${plan.name}`}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>

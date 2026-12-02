@@ -742,7 +742,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
           setStep('result');
           void refreshFittings();
           showStatus(next.demonstration
-            ? 'Local preview complete — not a real FASHN fitting.'
+            ? 'Practice fitting complete — not a live FASHN result.'
             : 'Virtual try-on complete. This is an AI visualisation, not a precise physical fit guarantee.');
         } else if (next.status === 'failed' || next.status === 'cancelled') {
           stopPolling();
@@ -979,7 +979,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
         ? `Generating ${viewLabel} with the same outfit…`
         : orderedLayers.length > 0
           ? `Building a layered look (${totalSteps} pieces)…`
-          : (generationMode === 'live' ? 'Starting virtual try-on…' : 'Starting local preview…'),
+          : (generationMode === 'live' ? 'Starting virtual try-on…' : 'Starting practice fitting…'),
     );
 
     let currentPersonId = startPersonId;
@@ -1073,8 +1073,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       showStatus(
         finalJob.demonstration
           ? (orderedLayers.length > 0
-            ? 'Layered local preview complete — not a real FASHN fitting.'
-            : 'Local preview complete — not a real FASHN fitting.')
+            ? 'Layered practice fitting complete — not a live FASHN result.'
+            : 'Practice fitting complete — not a live FASHN result.')
           : (orderedLayers.length > 0
             ? 'Layered virtual try-on complete. Use Back view to see the rear when you have a back photo.'
             : 'Virtual try-on complete. Use Back view to see the rear when you have a back photo.'),
@@ -1105,7 +1105,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
       if (!finalJob) return;
       showStatus(
         finalJob.demonstration
-          ? 'Full-body back preview view ready — not a real FASHN fitting.'
+          ? 'Full-body back view ready — practice result, not a live FASHN fitting.'
           : 'Full-body back try-on view ready. Toggle Front and Back to compare.',
       );
     } catch (error) {
@@ -1868,17 +1868,17 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B49361]">
-                  {activeViewJob.demonstration ? 'Preview output — not a real virtual try-on' : 'Provider try-on result'}
+                  {activeViewJob.demonstration ? 'Practice result — not a live virtual try-on' : 'Provider try-on result'}
                 </p>
                 <h2 className="font-serif text-lg font-semibold text-[#242326] mt-1">
-                  {activeViewJob.demonstration ? 'Local preview result' : 'Virtual try-on result'}
+                  {activeViewJob.demonstration ? 'Practice result' : 'Virtual try-on result'}
                 </h2>
               </div>
               <span className="text-[11px] text-[#5C585E]">{activeViewJob.label}</span>
             </div>
             {activeViewJob.demonstration && (
               <p className="text-xs p-3 rounded-xl bg-[#F6F2EC] border border-[#242326]/8 text-[#5C585E]" data-testid="tryon-mock-banner">
-                Preview output — not a real virtual try-on. The image below is a practice result, not a FASHN provider result.
+                Practice result — not a live virtual try-on. The image below is an offline fitting, not a FASHN provider result.
               </p>
             )}
 
@@ -1926,8 +1926,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
 
             <ZoomableImageViewer
               src={resultUrl}
-              alt={activeViewJob.demonstration ? 'Preview try-on output' : 'Provider try-on result'}
-              caption={`${activeResultView === 'back' ? 'Full-body back view' : 'Front view'} · ${activeViewJob.demonstration ? 'Preview output — not a real virtual try-on' : 'Virtual try-on result'}`}
+              alt={activeViewJob.demonstration ? 'Practice try-on result' : 'Provider try-on result'}
+              caption={`${activeResultView === 'back' ? 'Full-body back view' : 'Front view'} · ${activeViewJob.demonstration ? 'Practice result — not a live virtual try-on' : 'Virtual try-on result'}`}
               data-testid="tryon-result-image"
               mediaId={activeViewJob.resultMediaId ?? undefined}
               viewLabel={activeResultView}
@@ -2058,7 +2058,7 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[#242326] truncate">
-                          {item.demonstration ? 'Local preview' : 'Provider result'} · {item.category}
+                          {item.demonstration ? 'Practice' : 'Provider result'} · {item.category}
                         </p>
                         <p className="text-[11px] text-[#5C585E]">
                           {new Date(item.finishedAt || item.createdAt).toLocaleString()} · {item.label}

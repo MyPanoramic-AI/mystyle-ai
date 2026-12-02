@@ -15,7 +15,7 @@ test('the stylist keeps consent explicit and does not invent a verified product'
   await page.getByRole('button', { name: 'My Stylist' }).first().click();
   await expect(page.getByText('Personalised styling is off, so saved colours, sizes, and budget stay out of the stylist.')).toBeVisible();
   await expect(page.getByText('In Stock', { exact: true })).toHaveCount(0);
-  await expect(page.getByText(/^Demo est\. R/).first()).toBeVisible();
+  await expect(page.getByText(/^R[\d\s,]+/).first()).toBeVisible();
   await page.getByPlaceholder('Ask Aria...').fill('What should the family wear to dinner?');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByText(/For a wedding|dinner|navy|breathable|professional|outfit/i).first()).toBeVisible();

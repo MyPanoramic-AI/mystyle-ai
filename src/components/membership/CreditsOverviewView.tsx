@@ -49,7 +49,7 @@ export const CreditsOverviewView: React.FC<CreditsOverviewViewProps> = ({
     setSuccessMessage(
       accountMode
         ? 'Top-ups are not available from the browser. Test credits stay on the server ledger.'
-        : `Preview only: added ${pack.credits + pack.bonusCredits} browser credits. No payment was taken.`,
+        : `Browser-only: added ${pack.credits + pack.bonusCredits} browser credits. No payment was taken.`,
     );
     setTimeout(() => {
       setSuccessMessage(null);
@@ -243,7 +243,7 @@ export const CreditsOverviewView: React.FC<CreditsOverviewViewProps> = ({
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Preview top-up</span>
+                  <span>Add credits (no charge)</span>
                 </button>
               </div>
             </div>

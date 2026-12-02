@@ -46,7 +46,7 @@ const APP_FUNCTIONS = [
   {
     icon: Camera,
     title: 'Fitting Room',
-    body: 'Preview garments and full looks against your private photographs before you buy or wear them.',
+    body: 'See how garments and full looks look on your private photographs before you buy or wear them.',
   },
   {
     icon: ShoppingBag,

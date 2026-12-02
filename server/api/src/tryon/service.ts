@@ -178,7 +178,7 @@ function toView(row: JobRow, duplicate = false): TryOnJobView {
     resultKind: row.resultKind === 'demonstration' ? 'preview' : row.resultKind,
     demonstration: row.demonstration === 1,
     label: row.demonstration === 1
-      ? 'Preview output — not a real virtual try-on.'
+      ? 'Practice result — not a live virtual try-on.'
       : 'Provider try-on result',
     errorCode: row.errorCode,
     errorMessage: row.errorMessage,
@@ -407,7 +407,7 @@ export function tryOnAvailability(db: Sql, userId: string, config: TryOnConfig) 
     note: generationMode === 'live'
       ? 'Live FASHN generation is available for this account when consent and credits allow. Images leave this environment.'
       : generationMode === 'local_mock'
-        ? 'Local preview mode only. This does not call FASHN and is not a real virtual try-on.'
+        ? 'Practice mode only. This does not call FASHN and is not a real virtual try-on.'
         : 'Virtual Try-On is currently unavailable. Your photographs have not been sent for AI processing.',
   };
 }

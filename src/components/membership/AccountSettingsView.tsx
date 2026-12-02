@@ -371,7 +371,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
             ) : (
               <div className="space-y-3">
                 <p className="text-[11px] text-[#5C585E]">
-                  Preview only. This does not change a signed-in account password.
+                  Browser-only. This does not change a signed-in account password.
                 </p>
                 <div>
                   <label className="block text-xs font-semibold text-[#242326] mb-1">Current Password</label>

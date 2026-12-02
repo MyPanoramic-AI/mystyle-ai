@@ -53,7 +53,7 @@ test('practice mode runs a labelled mock without calling FASHN', async ({ page }
 
   await expect(page.getByTestId('tryon-result')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('tryon-mock-banner')).toBeVisible();
-  await expect(page.getByText(/Preview output — not a real virtual try-on/i).first()).toBeVisible();
+  await expect(page.getByText(/Practice result — not a live virtual try-on/i).first()).toBeVisible();
   const resultImg = page.getByTestId('tryon-result-image');
   await expect(resultImg).toBeVisible();
   const resultSrc = await resultImg.getAttribute('src');

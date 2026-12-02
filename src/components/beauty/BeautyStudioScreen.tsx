@@ -371,8 +371,8 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
         <p className="mb-4 rounded-2xl border border-[#B49361]/30 bg-[#E5CDBE]/30 px-4 py-3 text-xs text-[#242326]">
           {accountBeauty
-            ? 'These cards are editorial inspiration, not a makeover of you. Preview generation is not yet available. Saved selections stay on this account.'
-            : 'Preview saves stay in this browser. They are not part of a saved account, and these photographs are not a makeover.'}
+            ? 'These cards are editorial inspiration, not a makeover of you. AI makeover visuals are not available yet. Saved selections stay on this account.'
+            : 'Saved looks stay in this browser. They are not part of a saved account, and these photographs are not a makeover.'}
         </p>
         {/* TAB 1: Complete Looks */}
         {activeTab === 'complete-looks' && (
@@ -593,7 +593,7 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
                 Your Saved Beauty Looks ({savedCount})
               </h2>
               <p className="text-xs text-[#5C585E]">
-                {accountBeauty ? 'Selections saved on this account. Preview generation is not yet available.' : 'Curated beauty ensembles saved for your upcoming galas, weddings, and presentations.'}
+                {accountBeauty ? 'Selections saved on this account. AI makeover visuals are not available yet.' : 'Curated beauty ensembles saved for your upcoming galas, weddings, and presentations.'}
               </p>
             </div>
 

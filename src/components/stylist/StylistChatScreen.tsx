@@ -586,7 +586,7 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
       setServiceLabel(availability.label);
       setVoiceEnabled(Boolean(availability.voice?.voiceEnabled));
       if (!availability.acceptingMessages) {
-        setServiceNotice('Live AI is switched off. You can continue with the on-device preview on this device.');
+        setServiceNotice('Live AI is switched off. You can continue with on-device replies on this device.');
         setOfferLocalDemo(true);
         setServerReady(true);
         return;
@@ -1149,9 +1149,9 @@ export const StylistChatScreen: React.FC<StylistChatScreenProps> = ({
                     <button type="button" className="mt-2 font-semibold text-[#9C6A61]" onClick={() => {
                       setLocalDemo(true);
                       setServiceLabel('On-device replies on this device');
-                      setServiceNotice('You are using the on-device preview. It is not a live model, and it can show catalogue shop cards.');
+                      setServiceNotice('You are using on-device replies. This is not a live model, and it can show catalogue shop cards.');
                     }}>
-                      Use the on-device preview
+                      Use on-device replies
                     </button>
                   )}
                 </div>
