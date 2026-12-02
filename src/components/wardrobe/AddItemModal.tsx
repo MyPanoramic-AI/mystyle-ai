@@ -11,7 +11,8 @@ import {
   WardrobeItem,
 } from '../../types/wardrobe';
 import { SOUTH_AFRICAN_RETAILERS } from '../../data/saRetailers';
-import { X, Plus, Upload, Check } from 'lucide-react';
+import { ColourCameraScan } from './ColourCameraScan';
+import { X, Camera, Upload, Check } from 'lucide-react';
 
 const DEFAULT_BRAND = 'Woolworths';
 
@@ -136,7 +137,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   }, [brand]);
   const [sizeLabel, setSizeLabel] = useState(initial?.sizeLabel ?? '');
   const [selectedColours, setSelectedColours] = useState<ColourSwatch[]>(() => parseInitialColours(initial));
-  const [customHex, setCustomHex] = useState('#9C6A61');
+  const [colourScanOpen, setColourScanOpen] = useState(false);
   const [seasons, setSeasons] = useState<WardrobeSeason[]>(initial?.seasons ?? ['all-season']);
   const [occasions, setOccasions] = useState<WardrobeOccasion[]>(initial?.occasions ?? ['work', 'casual']);
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl || '');
@@ -165,14 +166,15 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     });
   };
 
-  const handleAddCustomColour = () => {
-    const hex = customHex.toUpperCase();
-    const label = `Custom ${hex}`;
+  const handleScannedColour = (hex: string) => {
+    const normalised = hex.toUpperCase();
+    const label = `Scanned ${normalised}`;
     setSelectedColours((prev) => {
-      if (prev.some((item) => item.hex.toUpperCase() === hex)) return prev;
+      if (prev.some((item) => item.hex.toUpperCase() === normalised)) return prev;
       if (prev.length >= 6) return prev;
-      return [...prev, { name: label, hex }];
+      return [...prev, { name: label, hex: normalised }];
     });
+    setColourScanOpen(false);
   };
 
   const handleToggleSeason = (season: WardrobeSeason) => {
@@ -452,25 +454,18 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               })}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label className="text-[10px] font-medium text-[#5C585E] uppercase tracking-wide">
-                Custom
-              </label>
-              <input
-                type="color"
-                value={customHex}
-                onChange={(event) => setCustomHex(event.target.value)}
-                className="w-8 h-8 rounded-lg border border-[#242326]/15 cursor-pointer bg-transparent p-0.5"
-                title="Pick a custom colour"
-                aria-label="Custom colour"
-              />
               <button
                 type="button"
-                onClick={handleAddCustomColour}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#F6F2EC] text-[#242326] hover:bg-[#E5CDBE]/50 border border-[#242326]/10 cursor-pointer"
+                onClick={() => setColourScanOpen(true)}
+                disabled={selectedColours.length >= 6}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#242326] text-white hover:bg-[#3a383c] disabled:opacity-50 disabled:cursor-not-allowed border border-[#242326] cursor-pointer"
               >
-                <Plus className="w-3 h-3" />
-                Add custom colour
+                <Camera className="w-3.5 h-3.5" />
+                Scan colour with camera
               </button>
+              <span className="text-[11px] text-[#5C585E]">
+                Point the camera at the garment fabric
+              </span>
             </div>
           </div>
 
@@ -553,6 +548,12 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
           </div>
         </form>
       </div>
+
+      <ColourCameraScan
+        isOpen={colourScanOpen}
+        onClose={() => setColourScanOpen(false)}
+        onCapture={handleScannedColour}
+      />
     </div>
   );
 };
