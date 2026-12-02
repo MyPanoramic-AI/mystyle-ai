@@ -415,7 +415,9 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
                     </p>
                     <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326] leading-tight">
                       {accountPlan}
-                      {accountPlanCode ? (
+                      {accountPlanCode
+                        && accountPlanCode.replace(/[_-]/g, ' ').toLowerCase()
+                          !== accountPlan.trim().toLowerCase() ? (
                         <span className="ml-2 align-middle text-[11px] font-sans font-semibold tracking-wide text-[#5C585E] uppercase">
                           {accountPlanCode}
                         </span>
