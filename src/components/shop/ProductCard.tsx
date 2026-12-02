@@ -71,6 +71,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <ImageWithFallback
           src={product.imageUrl}
           alt={product.name}
+          fallbackTitle={product.name}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
 

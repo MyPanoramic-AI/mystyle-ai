@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { displayableImageUrl } from '../../utils/stockImages';
 
@@ -30,6 +30,11 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   const src = displayableImageUrl(typeof rawSrc === 'string' ? rawSrc : '');
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+    setIsLoaded(false);
+  }, [src]);
 
   if (hasError || !src) {
     return (
