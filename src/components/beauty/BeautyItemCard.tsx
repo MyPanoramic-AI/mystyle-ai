@@ -10,7 +10,6 @@ import {
   MakeupItem,
   NailItem,
 } from '../../types/beauty';
-import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Sparkles, ShoppingBag, Eye, Bookmark } from 'lucide-react';
 
 interface BeautyItemCardProps {
@@ -59,11 +58,18 @@ export const BeautyItemCard: React.FC<BeautyItemCardProps> = ({
         onClick={() => onInspect(item)}
         className="relative aspect-4/5 overflow-hidden bg-[#F6F2EC] cursor-pointer"
       >
-        <ImageWithFallback
-          src={item.imageUrl}
-          alt={item.title}
-          className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500"
-        />
+        <div
+          className="w-full h-full flex items-center justify-center p-6 text-center"
+          style={{
+            background: colorSwatch
+              ? `linear-gradient(145deg, ${colorSwatch} 0%, #F6F2EC 85%)`
+              : 'linear-gradient(145deg, #E5CDBE 0%, #F6F2EC 85%)',
+          }}
+        >
+          <span className="font-serif text-lg font-semibold text-[#242326]/85 leading-snug line-clamp-3">
+            {item.title}
+          </span>
+        </div>
 
         {/* Category tag */}
         <div className="absolute top-3 left-3 bg-[#242326]/80 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] tracking-wider uppercase font-semibold text-white">

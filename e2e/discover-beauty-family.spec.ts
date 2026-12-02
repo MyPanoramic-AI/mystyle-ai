@@ -1,28 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { csrf, register, signOut, skipToApp, watchExternal } from './support';
 
-test('discover inspiration can be saved once and then removed', async ({ page }) => {
+test('discover guides users to their own looks without stock photos', async ({ page }) => {
   await register(page, `qa-discover-${Date.now()}@example.com`);
   await skipToApp(page);
   await page.getByRole('button', { name: 'Discover Styles' }).first().click();
-  await expect(page.getByText(/inspiration/i).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Discover Your Next Look' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your looks live here' })).toBeVisible();
   await expect(page.getByText(/verified retailer|in stock/i)).toHaveCount(0);
-  await page.getByText('Modern Office Muse').first().click();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Saved', exact: true }).click();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await page.getByRole('button', { name: 'Close outfit detail' }).click();
-  await page.getByRole('button', { name: 'Saved Looks' }).click();
-  await expect(page.getByText('Modern Office Muse')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Remove look' }).click();
-  await page.reload();
-  await page.getByRole('button', { name: 'Home' }).first().click();
-  await page.getByRole('button', { name: 'Discover Styles' }).first().click();
-  await page.getByRole('button', { name: 'Saved Looks' }).click();
   await expect(page.getByText('Modern Office Muse')).toHaveCount(0);
-});
+  await expect(page.locator('main img')).toHaveCount(0);
 
+  await page.getByRole('button', { name: /Saved Looks/ }).first().click();
+  await expect(page.getByText('Your style collection starts here.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Discover' }).click();
+
+  await page.getByRole('button', { name: /Wardrobe/ }).filter({ hasText: 'Upload your own pieces' }).click();
+  await expect(page.getByRole('button', { name: 'Add Clothing Piece' })).toBeVisible();
+});
 test('beauty looks can be saved, linked to an owned outfit, and deleted', async ({ page }) => {
   const external = watchExternal(page);
   const email = `qa-beauty-${Date.now()}@example.com`;

@@ -29,15 +29,10 @@ export const FamilyStylingCard: React.FC<FamilyStylingCardProps> = ({ onOpenFami
 
   return (
     <div className="relative rounded-3xl overflow-hidden bg-[#242326] text-white border border-[#242326]/10 shadow-sm">
-      {/* Background Editorial Image */}
-      <div className="absolute inset-0">
-        <img
-          src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=80"
-          alt="Coordinated Family Styling"
-          className="w-full h-full object-cover opacity-25 object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#242326] via-[#242326]/90 to-transparent" />
-      </div>
+      {/* Typography / gradient backdrop only - no photography */}
+      <div className="absolute inset-0 bg-linear-to-br from-[#242326] via-[#2f2b30] to-[#4a3a36]" aria-hidden />
+      <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#B49361]/15 blur-3xl" aria-hidden />
+      <Users className="absolute right-6 bottom-4 w-28 h-28 text-white/5" aria-hidden />
 
       {/* Content */}
       <div className="relative z-10 p-6 sm:p-8 max-w-xl">

@@ -1,9 +1,10 @@
 import { AccountApiError, type AccountApi, type LookRecord, type PlanRecord, type WardrobeRecord } from './accountApi';
 import type { PlannedEvent, WardrobeItem, WardrobeOutfit } from '../types/wardrobe';
+import { displayableImageUrl } from '../utils/stockImages';
 
 function mediaUrl(mediaId: string | null, imageUrl: string | null): string {
   if (mediaId) return `/api/media/${mediaId}`;
-  return imageUrl && !imageUrl.startsWith('data:') && !imageUrl.startsWith('blob:') ? imageUrl : '';
+  return imageUrl && !imageUrl.startsWith('data:') && !imageUrl.startsWith('blob:') ? displayableImageUrl(imageUrl) : '';
 }
 
 /** Drop browser-only / unusable image references before they hit the API. */
@@ -11,6 +12,7 @@ export function sanitizeWardrobeImageUrl(imageUrl: string | null | undefined): s
   const value = (imageUrl || '').trim();
   if (!value) return null;
   if (value.startsWith('blob:') || value.startsWith('data:')) return null;
+  if (displayableImageUrl(value) === '') return null;
   if (value.startsWith('/assets/') || value.startsWith('/images/') || value.startsWith('/api/media/')) return value;
   if (/^https:\/\//i.test(value)) return value.slice(0, 1000);
   // Same-origin relative paths (Vite hashed assets without leading intent)

@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { displayableImageUrl } from '../../utils/stockImages';
 
 interface ImageWithFallbackProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackTitle?: string;
@@ -16,15 +17,17 @@ interface ImageWithFallbackProps extends React.ImgHTMLAttributes<HTMLImageElemen
 }
 
 export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
-  src,
-  alt = 'Fashion imagery',
-  fallbackTitle = 'IStyleU Editorial',
+  src: rawSrc,
+  alt = 'Photo',
+  fallbackTitle = 'IStyleU',
   className = '',
   imageClassName = '',
   aspectRatioClass = '',
   priority = false,
   ...props
 }) => {
+  // Stock imagery is never allowed to render; fall through to the placeholder instead.
+  const src = displayableImageUrl(typeof rawSrc === 'string' ? rawSrc : '');
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -41,7 +44,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
         <p className="text-xs font-serif italic text-[#242326]/80 tracking-wide">
           {fallbackTitle}
         </p>
-        <span className="text-[10px] text-[#5C585E] mt-0.5">High-fashion curation</span>
+        <span className="text-[10px] text-[#5C585E] mt-0.5">Photo not available</span>
       </div>
     );
   }

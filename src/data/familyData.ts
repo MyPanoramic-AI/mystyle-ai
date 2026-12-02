@@ -21,7 +21,6 @@ export interface OccasionConfig {
   defaultFormality: FormalityLevel;
   suggestedBudgetZar: number;
   description: string;
-  imageUrl: string;
 }
 
 export const OCCASION_CONFIGS: OccasionConfig[] = [
@@ -32,7 +31,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Smart Casual',
     suggestedBudgetZar: 6500,
     description: 'Soft cohesive tones without loud logos or jarring contrasts that distract from natural expressions.',
-    imageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Wedding',
@@ -41,7 +39,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Formal',
     suggestedBudgetZar: 12000,
     description: 'Elevated formal silhouettes tailored to ceremony dress codes while keeping children comfortable throughout.',
-    imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Holiday',
@@ -50,7 +47,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Relaxed & Comfortable' as unknown as FormalityLevel,
     suggestedBudgetZar: 8000,
     description: 'Breathable linens, fluid silks, and sun-safe cottons for effortless luxury under the African sun.',
-    imageUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Birthday Celebration',
@@ -59,7 +55,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Smart Casual',
     suggestedBudgetZar: 5500,
     description: 'Playful yet polished festive attire that shines in both indoor and outdoor garden environments.',
-    imageUrl: 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Family Dinner',
@@ -68,7 +63,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Semi-Formal',
     suggestedBudgetZar: 4800,
     description: 'Refined semi-formal tailoring and sophisticated knitwear suitable for upscale restaurant settings.',
-    imageUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Christmas Celebration',
@@ -77,7 +71,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Smart Casual',
     suggestedBudgetZar: 7200,
     description: 'Joyful seasonal harmony with refined festive accents that look enchanting around the family table.',
-    imageUrl: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Graduation',
@@ -86,7 +79,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Semi-Formal',
     suggestedBudgetZar: 6000,
     description: 'Distinguished and respectful tailored looks worthy of memorable stage photographs.',
-    imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
   },
   {
     type: 'Casual Weekend Outing',
@@ -95,7 +87,6 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
     defaultFormality: 'Casual',
     suggestedBudgetZar: 3500,
     description: 'Easy, movement-friendly pieces with effortless chic style for all ages.',
-    imageUrl: 'https://images.unsplash.com/photo-1506152983158-b4a74a01c721?auto=format&fit=crop&w=900&q=80',
   },
 ];
 
@@ -197,7 +188,7 @@ export function generateCoordinatedConcepts(params: {
         familyMemberId: member.id,
         familyMemberName: member.name,
         conceptTitle: occasion === 'Wedding' ? 'Pleated Silk Georgette Midi with Gold Accents' : 'Tailored Linen Wrap Dress with Woven Belt',
-        imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80',
+        imageUrl: '',
         pieces: [
           { id: `p1-${member.id}`, name: 'Silk-blend Midi Dress', category: 'Dresses', estimatedPriceZar: Math.round(allocatedBudget * 0.62) },
           { id: `p2-${member.id}`, name: 'Ankle-Strap Block Heels', category: 'Shoes', estimatedPriceZar: Math.round(allocatedBudget * 0.25) },
@@ -215,7 +206,7 @@ export function generateCoordinatedConcepts(params: {
         familyMemberId: member.id,
         familyMemberName: member.name,
         conceptTitle: occasion === 'Wedding' ? 'Unstructured Tailored Linen Blazer & Slim Chino' : 'Crisp Linen Shirt with Sand Trousers',
-        imageUrl: 'https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&w=800&q=80',
+        imageUrl: '',
         pieces: [
           { id: `p1-${member.id}`, name: 'Linen-Cotton Tailored Blazer', category: 'Jackets', estimatedPriceZar: Math.round(allocatedBudget * 0.58) },
           { id: `p2-${member.id}`, name: 'Pleated Cotton Chino Trouser', category: 'Trousers', estimatedPriceZar: Math.round(allocatedBudget * 0.28) },
@@ -233,7 +224,7 @@ export function generateCoordinatedConcepts(params: {
         familyMemberId: member.id,
         familyMemberName: member.name,
         conceptTitle: 'Tiered Flutter-Sleeve Sundress & Leather Ballet Flats',
-        imageUrl: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=800&q=80',
+        imageUrl: '',
         pieces: [
           { id: `p1-${member.id}`, name: 'Tiered Flutter-Sleeve Dress', category: 'Dresses', estimatedPriceZar: Math.round(allocatedBudget * 0.65) },
           { id: `p2-${member.id}`, name: 'Cushioned Leather Ballet Flats', category: 'Shoes', estimatedPriceZar: Math.round(allocatedBudget * 0.25) },
@@ -251,7 +242,7 @@ export function generateCoordinatedConcepts(params: {
         familyMemberId: member.id,
         familyMemberName: member.name,
         conceptTitle: 'Oxford Button-Down & Tapered Stretch Chinos',
-        imageUrl: 'https://images.unsplash.com/photo-1503944547408-b6559a445e0f?auto=format&fit=crop&w=800&q=80',
+        imageUrl: '',
         pieces: [
           { id: `p1-${member.id}`, name: 'Oxford Cotton Button-Down Shirt', category: 'Tops', estimatedPriceZar: Math.round(allocatedBudget * 0.52) },
           { id: `p2-${member.id}`, name: 'Tapered Stretch Chino Shorts/Pants', category: 'Bottoms', estimatedPriceZar: Math.round(allocatedBudget * 0.32) },

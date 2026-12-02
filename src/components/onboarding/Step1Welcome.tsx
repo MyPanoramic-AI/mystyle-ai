@@ -5,9 +5,7 @@
 
 import React from 'react';
 import { Button } from '../common/Button';
-import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Sparkles, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
-import heroEditorialImg from '../../assets/images/hero_editorial_fashion_1791978397716.jpg';
 
 interface Step1WelcomeProps {
   onNext: () => void;
@@ -19,26 +17,17 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext, onSkip }) =>
     <div className="max-w-xl mx-auto py-2 sm:py-6 text-center animate-fadeIn">
       {/* Editorial Welcome Card */}
       <div className="relative rounded-3xl overflow-hidden bg-white border border-[#242326]/10 shadow-sm p-6 sm:p-10 mb-6">
-        {/* Fashion Hero Image Badge */}
-        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden mb-6 bg-[#E5CDBE]/20">
-          <ImageWithFallback
-            src={heroEditorialImg || '/images/hero.jpg'}
-            alt="Editorial personal stylist consultation"
-            fallbackTitle="IStyleU personal Stylist"
-            className="w-full h-full"
-            imageClassName="object-cover object-[center_15%]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/60 via-transparent to-transparent" />
-          <div className="absolute bottom-3 left-3 text-white text-left">
-            <span className="text-[11px] font-medium tracking-wider uppercase text-[#E5CDBE] block">
-              Meet Your Fashion Companion
-            </span>
-            <span className="font-serif text-sm sm:text-base font-semibold">
-              Curated for your individuality
-            </span>
-          </div>
+        {/* Brand banner: typography and gradient only */}
+        <div className="relative w-full rounded-2xl overflow-hidden mb-6 px-5 py-8 sm:py-10 bg-linear-to-br from-[#242326] via-[#3a2f33] to-[#9C6A61] text-left text-white">
+          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-[#B49361]/20 blur-2xl" aria-hidden />
+          <Sparkles className="w-6 h-6 text-[#E5CDBE] mb-3" aria-hidden />
+          <span className="text-[11px] font-medium tracking-wider uppercase text-[#E5CDBE] block">
+            Meet Your Fashion Companion
+          </span>
+          <span className="font-serif text-lg sm:text-xl font-semibold">
+            Curated for your individuality
+          </span>
         </div>
-
         {/* Headlines */}
         <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-2">
           Personal Style Profile

@@ -807,7 +807,7 @@ test('allowlisted remote garmentImageUrl is fetched server-side', async () => {
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
     'base64',
   );
-  const remoteUrl = 'https://images.unsplash.com/photo-demo-garment';
+  const remoteUrl = 'https://cdn.shopify.com/s/files/1/0001/0001/files/garment-remote.jpg';
   const tryOnFetch: typeof fetch = async (input, init) => {
     const url = String(input);
     if (url === remoteUrl) {

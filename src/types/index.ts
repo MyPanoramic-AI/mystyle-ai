@@ -16,7 +16,6 @@ export interface OccasionShortcut {
   id: string;
   title: string;
   subtitle: string;
-  imageUrl: string;
   recommendedTone: string;
   promptSuggestion: string;
 }
@@ -30,17 +29,6 @@ export interface FeatureCardItem {
   isUpcoming?: boolean;
   upcomingPhase?: string;
   accent: 'rose' | 'gold' | 'charcoal';
-}
-
-export interface StyleInspiration {
-  id: string;
-  title: string;
-  aesthetic: string;
-  occasion: string;
-  imageUrl: string;
-  palette: string[];
-  keyPieces: string[];
-  stylistNote: string;
 }
 
 export interface StylistLookPiece {
@@ -241,5 +229,4 @@ export interface StyleCategoryItem {
   id: string;
   title: string;
   description: string;
-  imageUrl: string;
 }

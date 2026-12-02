@@ -23,8 +23,6 @@ import {
   Users,
 } from 'lucide-react';
 import { Button } from '../common/Button';
-import { ImageWithFallback } from '../common/ImageWithFallback';
-import heroEditorialImg from '../../assets/images/hero_editorial_fashion_1791978397716.jpg';
 
 interface MarketingHomePageProps {
   onSignIn: () => void;
@@ -66,7 +64,7 @@ const APP_FUNCTIONS = [
   {
     icon: Sparkles,
     title: 'Discover looks',
-    body: 'Explore editorial outfit inspiration, save favourites, and send pieces into Shop or the Fitting Room.',
+    body: 'Save looks from your wardrobe and stylist, then send pieces into Shop or the Fitting Room.',
   },
   {
     icon: Palette,
@@ -132,18 +130,12 @@ export const MarketingHomePage: React.FC<MarketingHomePageProps> = ({
       </header>
 
       <section className="relative min-h-[78vh] sm:min-h-[86vh] overflow-hidden bg-[#E5CDBE]/35">
-        <ImageWithFallback
-          src={heroEditorialImg}
-          alt="IStyleU fashion editorial"
-          fallbackTitle="IStyleU"
-          className="absolute inset-0 w-full h-full"
-          imageClassName="object-cover object-[70%_center] sm:object-[center_20%] motion-safe:animate-[marketing-pan_32s_ease-in-out_infinite_alternate]"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F6F2EC] via-[#F6F2EC]/88 to-[#F6F2EC]/15 sm:via-[#F6F2EC]/72 sm:to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#F6F2EC] via-transparent to-[#F6F2EC]/40 sm:to-[#F6F2EC]/20" />
-
+        <div className="absolute inset-0 bg-linear-to-br from-[#F6F2EC] via-[#EFE3D8] to-[#E5CDBE]" aria-hidden />
+        <div className="absolute -right-24 top-10 w-[28rem] h-[28rem] rounded-full bg-[#B49361]/15 blur-3xl" aria-hidden />
+        <div className="absolute -left-20 bottom-0 w-80 h-80 rounded-full bg-[#9C6A61]/10 blur-3xl" aria-hidden />
+        <div className="absolute right-6 sm:right-16 top-1/2 -translate-y-1/2 hidden sm:block font-serif text-[16rem] leading-none text-[#242326]/[0.04] select-none" aria-hidden>
+          iS
+        </div>
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[78vh] sm:min-h-[86vh] flex flex-col justify-end sm:justify-center pb-14 sm:pb-20 pt-24">
           <div className="max-w-xl motion-safe:animate-[marketing-rise_0.9s_ease-out]">
             <p className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#242326] tracking-tight">

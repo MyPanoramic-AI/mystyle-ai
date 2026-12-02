@@ -10,12 +10,7 @@ import {
   WardrobeOccasion,
   WardrobeItem,
 } from '../../types/wardrobe';
-import { X, Plus, Check } from 'lucide-react';
-import turtleneckImg from '../../assets/images/fashion_weekend_casual_1791978401075.jpg';
-import skirtImg from '../../assets/images/fashion_date_night_1791978397788.jpg';
-import blazerImg from '../../assets/images/fashion_work_office_1791978399975.jpg';
-import gownImg from '../../assets/images/fashion_special_gala_1791978474099.jpg';
-import loafersImg from '../../assets/images/style_classic_tailored_1791980329558.jpg';
+import { X, Plus, Upload, Check } from 'lucide-react';
 
 interface AddItemModalProps {
   isOpen: boolean;
@@ -25,70 +20,33 @@ interface AddItemModalProps {
   onSave: (item: Omit<WardrobeItem, 'id' | 'dateAdded' | 'timesWorn'> & { id?: string }, file?: File | null) => Promise<void> | void;
 }
 
-// Preset preview garments — local assets so populate works without external image hosts.
-const PRESET_GARMENT_PHOTOS = [
-  {
-    name: 'Fine Gauge Merino Turtleneck',
-    category: 'tops' as WardrobeCategory,
-    subcategory: 'Knitwear',
-    brand: 'Woolworths Classic',
-    color: 'Ivory Cream',
-    colorHex: '#F3EFE6',
-    seasons: ['autumn', 'winter', 'spring'] as WardrobeSeason[],
-    occasions: ['work', 'casual'] as WardrobeOccasion[],
-    imageUrl: turtleneckImg,
-    fabric: '100% Merino Wool',
-  },
-  {
-    name: 'Pleated A-Line Satin Skirt',
-    category: 'bottoms' as WardrobeCategory,
-    subcategory: 'Skirt',
-    brand: 'Country Road',
-    color: 'Terracotta Rust',
-    colorHex: '#B85848',
-    seasons: ['all-season', 'autumn'] as WardrobeSeason[],
-    occasions: ['cocktail', 'evening', 'work'] as WardrobeOccasion[],
-    imageUrl: skirtImg,
-    fabric: 'Fluid Satin Twill',
-  },
-  {
-    name: 'Structured Double-Breasted Wool Blazer',
-    category: 'outerwear' as WardrobeCategory,
-    subcategory: 'Blazer',
-    brand: 'Studio W',
-    color: 'Chocolate Espresso',
-    colorHex: '#38281F',
-    seasons: ['autumn', 'winter', 'all-season'] as WardrobeSeason[],
-    occasions: ['work', 'cocktail'] as WardrobeOccasion[],
-    imageUrl: blazerImg,
-    fabric: 'Wool Suiting Crepe',
-  },
-  {
-    name: 'Draped Asymmetric Column Gown',
-    category: 'dresses' as WardrobeCategory,
-    subcategory: 'Evening Dress',
-    brand: 'Poetry Stores',
-    color: 'Deep Plum Wine',
-    colorHex: '#4C1D2A',
-    seasons: ['all-season', 'winter'] as WardrobeSeason[],
-    occasions: ['evening', 'formal'] as WardrobeOccasion[],
-    imageUrl: gownImg,
-    fabric: 'Silk Georgette',
-  },
-  {
-    name: 'Italian Leather Penny Loafers',
-    category: 'shoes' as WardrobeCategory,
-    subcategory: 'Loafers',
-    brand: 'Trenery',
-    color: 'Burnished Tan',
-    colorHex: '#7C4623',
-    seasons: ['all-season'] as WardrobeSeason[],
-    occasions: ['work', 'weekend'] as WardrobeOccasion[],
-    imageUrl: loafersImg,
-    fabric: 'Calfskin Leather',
-  },
-];
-
+/** Downscale a user photo to a compact data URL so guest wardrobes fit in local storage. */
+function fileToCompactDataUrl(file: File, maxEdge = 900): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Unable to read this photo.'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Unable to read this photo.'));
+    };
+    img.src = objectUrl;
+  });
+}
 const COLOR_SWATCH_PRESETS = [
   { name: 'Pure White', hex: '#FFFFFF', border: true },
   { name: 'Ivory Cream', hex: '#F5F2EB', border: true },
@@ -160,7 +118,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const [customHex, setCustomHex] = useState('#9C6A61');
   const [seasons, setSeasons] = useState<WardrobeSeason[]>(initial?.seasons ?? ['all-season']);
   const [occasions, setOccasions] = useState<WardrobeOccasion[]>(initial?.occasions ?? ['work', 'casual']);
-  const [imageUrl, setImageUrl] = useState(initial?.imageUrl || turtleneckImg);
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl || '');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -168,35 +126,11 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const [careNote, setCareNote] = useState(initial?.careNote ?? 'Gentle wash, cool iron');
   const [pairingNotes, setPairingNotes] = useState(initial?.pairingNotes ?? '');
   const [isCapsuleStaple, setIsCapsuleStaple] = useState(initial?.isCapsuleStaple ?? true);
-  const [activePresetIndex, setActivePresetIndex] = useState<number | null>(null);
 
   if (!isOpen) return null;
 
   const primaryColour = selectedColours[0] ?? { name: 'Ivory Cream', hex: '#F5F2EB' };
   const colourLabel = selectedColours.map((swatch) => swatch.name).join(', ');
-
-  const handleApplyPreset = (preset: typeof PRESET_GARMENT_PHOTOS[0], index: number) => {
-    setActivePresetIndex(index);
-    setName(preset.name);
-    setCategory(preset.category);
-    setSubcategory(preset.subcategory);
-    setBrand(preset.brand);
-    setSelectedColours([{ name: preset.color, hex: preset.colorHex }]);
-    setSeasons(preset.seasons);
-    setOccasions(preset.occasions);
-    setImageUrl(preset.imageUrl);
-    setPhotoFile(null);
-    setFabric(preset.fabric);
-    setFormError(null);
-  };
-
-  const handlePopulateNext = () => {
-    const nextIndex = activePresetIndex == null
-      ? 0
-      : (activePresetIndex + 1) % PRESET_GARMENT_PHOTOS.length;
-    const preset = PRESET_GARMENT_PHOTOS[nextIndex];
-    if (preset) handleApplyPreset(preset, nextIndex);
-  };
 
   const handleToggleColour = (swatch: ColourSwatch) => {
     setSelectedColours((prev) => {
@@ -244,11 +178,11 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     e.preventDefault();
     if (saving) return;
     if (!name.trim()) {
-      setFormError('Enter a garment name, or tap Click to populate / a preset thumbnail first.');
+      setFormError('Enter a garment name before saving.');
       return;
     }
     if (!imageUrl.trim()) {
-      setFormError('Choose a preset image or upload a photograph before saving.');
+      setFormError('Upload a photo of the piece before saving.');
       return;
     }
     setSaving(true);
@@ -307,60 +241,6 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
         {/* Scrollable Form */}
         <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-5">
-          {/* Preset Photo Quick Picker */}
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <label className="text-xs font-mono uppercase text-[#5C585E] font-medium">
-                Quick Preset Garment Inspiration
-              </label>
-              <button
-                type="button"
-                onClick={handlePopulateNext}
-                className="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold text-[#B49361] bg-[#B49361]/10 hover:bg-[#B49361]/20 border border-[#B49361]/25 cursor-pointer transition-colors"
-              >
-                Click to populate
-              </button>
-            </div>
-            <p className="text-[11px] text-[#5C585E] mb-2">
-              Tap a thumbnail or use populate to fill name, colour, seasons, and photo.
-            </p>
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-              {PRESET_GARMENT_PHOTOS.map((preset, idx) => {
-                const isActive = activePresetIndex === idx;
-                return (
-                  <button
-                    type="button"
-                    key={preset.name}
-                    onClick={() => handleApplyPreset(preset, idx)}
-                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all relative group cursor-pointer ${
-                      isActive
-                        ? 'border-[#9C6A61] ring-2 ring-[#9C6A61]/30'
-                        : 'border-[#242326]/12 hover:border-[#9C6A61]'
-                    }`}
-                    title={`Use preset: ${preset.name}`}
-                    aria-pressed={isActive}
-                    aria-label={`Populate form with ${preset.name}`}
-                  >
-                    <img
-                      src={preset.imageUrl}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform pointer-events-none"
-                    />
-                    <div className={`absolute inset-0 transition-colors pointer-events-none ${
-                      isActive ? 'bg-[#9C6A61]/15' : 'bg-black/15 group-hover:bg-transparent'
-                    }`} />
-                    {isActive && (
-                      <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-[#9C6A61] text-white flex items-center justify-center shadow-sm">
-                        <Check className="w-3 h-3" strokeWidth={3} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Garment Image Preview & URL */}
           <div className="flex items-center gap-4 p-3 bg-[#F6F2EC]/50 rounded-2xl border border-[#242326]/6">
             {imageUrl ? (
@@ -374,30 +254,41 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
             )}
             <div className="flex-1 min-w-0">
               <label className="text-[10px] font-mono uppercase text-[#5C585E] block mb-1">
-                Photograph URL or Upload Simulator:
+                Your photo of this piece
               </label>
-              <input
-                type="text"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                className="w-full px-3 py-1.5 text-xs bg-white border border-[#242326]/15 rounded-lg focus:outline-none focus:border-[#9C6A61]"
-                placeholder="https://..."
-              />
-              {uploadPhoto && (
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[#242326] bg-white border border-[#242326]/15 hover:border-[#9C6A61] cursor-pointer transition-colors">
+                <Upload className="w-3.5 h-3.5 text-[#9C6A61]" />
+                <span>{imageUrl ? 'Replace photo' : 'Upload photo'}</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  className="mt-2 block w-full text-[11px] text-[#5C585E]"
+                  className="sr-only"
+                  aria-label="Upload a photo of this piece"
                   onChange={(event) => {
                     const file = event.target.files?.[0] ?? null;
-                    setPhotoFile(file);
-                    if (file) setImageUrl(URL.createObjectURL(file));
+                    if (!file) return;
+                    setFormError(null);
+                    if (uploadPhoto) {
+                      setPhotoFile(file);
+                      setImageUrl(URL.createObjectURL(file));
+                      return;
+                    }
+                    setPhotoFile(null);
+                    void fileToCompactDataUrl(file)
+                      .then((dataUrl) => setImageUrl(dataUrl))
+                      .catch((error: unknown) => {
+                        setFormError(error instanceof Error ? error.message : 'Unable to read this photo.');
+                      });
                   }}
                 />
+              </label>
+              {!imageUrl && (
+                <p className="text-[11px] text-[#5C585E] mt-1.5">
+                  Add a clear photo of the garment you own. It stays private to you.
+                </p>
               )}
             </div>
           </div>
-
           {/* Item Name */}
           <div>
             <label className="text-xs font-semibold text-[#242326] block mb-1">

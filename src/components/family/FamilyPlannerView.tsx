@@ -36,7 +36,27 @@ import {
   DollarSign,
   Palette,
   ShieldCheck,
+  Camera,
+  Gem,
+  Palmtree,
+  Cake,
+  Utensils,
+  Gift,
+  GraduationCap,
+  Coffee,
+  type LucideIcon,
 } from 'lucide-react';
+
+const OCCASION_ICONS: Partial<Record<OccasionType, LucideIcon>> = {
+  'Family Photoshoot': Camera,
+  Wedding: Gem,
+  Holiday: Palmtree,
+  'Birthday Celebration': Cake,
+  'Family Dinner': Utensils,
+  'Christmas Celebration': Gift,
+  Graduation: GraduationCap,
+  'Casual Weekend Outing': Coffee,
+};
 
 interface FamilyPlannerViewProps {
   userProfile: UserProfile;
@@ -275,45 +295,42 @@ export const FamilyPlannerView: React.FC<FamilyPlannerViewProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {OCCASION_CONFIGS.map((config) => {
             const isSelected = selectedOccasion === config.type;
+            const OccasionIcon = OCCASION_ICONS[config.type] ?? Sparkles;
             return (
-              <div
+              <button
+                type="button"
                 key={config.type}
                 onClick={() => handleOccasionChange(config.type)}
-                className={`relative rounded-2xl overflow-hidden border p-3 text-left transition-all cursor-pointer flex flex-col justify-end min-h-[110px] group bg-[#242326] ${
+                aria-pressed={isSelected}
+                className={`relative rounded-2xl border p-3 text-left transition-all cursor-pointer flex flex-col justify-between min-h-[110px] group bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] ${
                   isSelected
                     ? 'border-[#9C6A61] ring-2 ring-[#9C6A61]/30 shadow-sm'
                     : 'border-[#242326]/10 hover:border-[#9C6A61]/50'
                 }`}
               >
-                <img
-                  src={config.imageUrl}
-                  alt={config.title}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                {/* Dark scrim only at the bottom so labels stay readable without washing the photo out */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/85 via-[#242326]/35 to-[#242326]/10" />
-
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-1">
-                    <h3 className="font-serif text-xs sm:text-sm font-semibold text-white leading-tight drop-shadow-sm">
-                      {config.title}
-                    </h3>
-                    {isSelected && (
-                      <span className="w-4 h-4 rounded-full bg-[#9C6A61] text-white flex items-center justify-center shrink-0">
-                        <Check className="w-2.5 h-2.5" />
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[10px] text-white/90 mt-1 block drop-shadow-sm">
+                <div className="flex items-start justify-between gap-1">
+                  <span className="w-8 h-8 rounded-full bg-white border border-[#242326]/8 shadow-2xs flex items-center justify-center text-[#9C6A61]">
+                    <OccasionIcon className="w-4 h-4" />
+                  </span>
+                  {isSelected && (
+                    <span className="w-4 h-4 rounded-full bg-[#9C6A61] text-white flex items-center justify-center shrink-0">
+                      <Check className="w-2.5 h-2.5" />
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3">
+                  <h3 className="font-serif text-xs sm:text-sm font-semibold text-[#242326] leading-tight">
+                    {config.title}
+                  </h3>
+                  <span className="text-[10px] text-[#5C585E] mt-1 block">
                     {config.defaultFormality}
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
-
       {/* STEP 2: PARTICIPATING MEMBERS & PALETTE */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Attendees Selector Card */}
@@ -612,15 +629,13 @@ export const FamilyPlannerView: React.FC<FamilyPlannerViewProps> = ({
               className="bg-white rounded-3xl border border-[#242326]/10 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
             >
               <div>
-                {/* Photo Header */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#E5CDBE]/20">
-                  {concept.imageUrl ? (
-                    <img
-                      src={concept.imageUrl}
-                      alt={concept.conceptTitle}
-                      className="w-full h-full object-cover hover:scale-102 transition-transform duration-500"
-                    />
-                  ) : null}
+                {/* Colour header (no photography) */}
+                <div
+                  className="relative aspect-[16/10] overflow-hidden bg-[#E5CDBE]/20"
+                  style={{
+                    background: `linear-gradient(135deg, ${concept.colorPalette[0] || '#F6F2EC'} 0%, ${concept.colorPalette[1] || '#E5CDBE'} 100%)`,
+                  }}
+                >
                   <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/80 via-transparent to-black/20" />
 
                   {/* Member Name Badge */}

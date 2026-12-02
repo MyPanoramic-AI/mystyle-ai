@@ -62,7 +62,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: '100% Organic Cotton',
     careNote: 'Warm iron, hang dry',
     pairingNotes: 'Tuck into high-waist trousers or layer under a blazer.',
-    imageUrl: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -77,7 +77,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: '100% Mulberry Silk',
     careNote: 'Delicate hand wash or dry clean',
     pairingNotes: 'Works under ivory and camel tailored blazers.',
-    imageUrl: 'https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -92,7 +92,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: 'Wool Blend Twill',
     careNote: 'Dry clean recommended',
     pairingNotes: 'High-waisted silhouette anchors shirts and knitwear.',
-    imageUrl: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -107,7 +107,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: 'Crepe Suiting with Stretch',
     careNote: 'Machine wash delicate',
     pairingNotes: 'Foundation that pairs with camisoles through blazers.',
-    imageUrl: 'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -122,7 +122,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: 'Heavy Crepe',
     careNote: 'Dry clean',
     pairingNotes: 'Day with tan mules; evening with gold heels.',
-    imageUrl: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -137,7 +137,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: 'Viscose Crepe Suiting',
     careNote: 'Dry clean only',
     pairingNotes: 'Elevates denim or completes tailored trousers.',
-    imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -152,7 +152,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: '80% Wool, 20% Polyamide',
     careNote: 'Specialist dry clean',
     pairingNotes: 'Drapes over shoulders for winter dinners.',
-    imageUrl: 'https://images.unsplash.com/photo-1539533018447-63fcce667883?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -167,7 +167,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: 'Genuine Calf Leather',
     careNote: 'Leather conditioner cream',
     pairingNotes: 'Comfortable heel for all-day polish.',
-    imageUrl: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -182,7 +182,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: 'Saffiano Textured Cowhide',
     careNote: 'Wipe clean',
     pairingNotes: 'Fits a laptop and daily essentials with structure.',
-    imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Sculptural Brushed Gold Huggie Earrings',
@@ -196,7 +196,7 @@ const CLASSIC_ELEGANT: StarterBasicTemplate[] = [
     fabric: '18k Gold Plated Brass',
     careNote: 'Avoid perfume contact',
     pairingNotes: 'Quiet daily jewellery that finishes every look.',
-    imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -213,7 +213,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Organic Cotton Oxford',
     careNote: 'Cool wash, hang dry',
     pairingNotes: 'Half-tuck into tailored trousers for quiet luxury.',
-    imageUrl: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -228,7 +228,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: '100% Merino Wool',
     careNote: 'Hand wash, dry flat',
     pairingNotes: 'Layer under a coat or alone with black trousers.',
-    imageUrl: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -243,7 +243,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Wool-blend suiting',
     careNote: 'Dry clean',
     pairingNotes: 'Architectural line that keeps the palette monotone.',
-    imageUrl: 'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -258,7 +258,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Soft Stretch Denim',
     careNote: 'Wash inside out',
     pairingNotes: 'Pairs with ivory knits and clean sneakers.',
-    imageUrl: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -273,7 +273,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Bias-cut satin',
     careNote: 'Cool hand wash',
     pairingNotes: 'Add a blazer for day; leave bare for evening.',
-    imageUrl: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -288,7 +288,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Lightweight wool blend',
     careNote: 'Dry clean',
     pairingNotes: 'Soft shoulder for minimal everyday polish.',
-    imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -303,7 +303,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Wool Melton',
     careNote: 'Dry clean',
     pairingNotes: 'Cinches the silhouette over column dressing.',
-    imageUrl: 'https://images.unsplash.com/photo-1539533018447-63fcce667883?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -318,7 +318,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Smooth Nappa Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Dresses down tailored looks without noise.',
-    imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -333,7 +333,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Smooth Boxcalf',
     careNote: 'Buff with soft cloth',
     pairingNotes: 'Hands-free minimal finish for day to night.',
-    imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Thin Silver Hoop Earrings',
@@ -347,7 +347,7 @@ const MODERN_MINIMAL: StarterBasicTemplate[] = [
     fabric: 'Sterling Silver',
     careNote: 'Polish occasionally',
     pairingNotes: 'Cool metal accent for a monotone wardrobe.',
-    imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -364,7 +364,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Soft Jersey Cotton',
     careNote: 'Machine wash',
     pairingNotes: 'Everyday base under denim jackets and cardigans.',
-    imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -379,7 +379,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Viscose Blend Knit',
     careNote: 'Dry flat, cool iron',
     pairingNotes: 'Warm contrast against denim and neutrals.',
-    imageUrl: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -394,7 +394,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: '100% Rigid Cotton',
     careNote: 'Wash inside out in cold water',
     pairingNotes: 'High-low balance with a blazer or knit.',
-    imageUrl: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -409,7 +409,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Pure French Linen',
     careNote: 'Gentle machine wash',
     pairingNotes: 'Breezy SA summer staple with tees and sandals.',
-    imageUrl: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -424,7 +424,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: '100% Cotton Broderie',
     careNote: 'Gentle cycle, line dry',
     pairingNotes: 'Wine-farm lunches and weekend markets.',
-    imageUrl: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -439,7 +439,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Water-Repellent Cotton Twill',
     careNote: 'Cool machine wash',
     pairingNotes: 'Coastal-weather layer over denim or dresses.',
-    imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -454,7 +454,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Cotton Denim',
     careNote: 'Wash cold',
     pairingNotes: 'Throw-on layer for tees and day dresses.',
-    imageUrl: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -469,7 +469,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Smooth Nappa Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Everyday comfort with jeans and dresses.',
-    imageUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -484,7 +484,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Cotton Canvas',
     careNote: 'Spot clean',
     pairingNotes: 'Market days, beach weekends, and travel carry.',
-    imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a67478f?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Everyday Gold Hoop Earrings',
@@ -498,7 +498,7 @@ const CASUAL_COMFORTABLE: StarterBasicTemplate[] = [
     fabric: 'Gold Plated Brass',
     careNote: 'Avoid perfume contact',
     pairingNotes: 'Easy polish that lifts casual looks.',
-    imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -517,7 +517,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Fluid Crepe',
     careNote: 'Cool wash',
     pairingNotes: 'Pair with black trousers for high-impact contrast.',
-    imageUrl: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -532,7 +532,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Cotton Blend Knit',
     careNote: 'Dry flat',
     pairingNotes: 'Bold colour pop with denim or white trousers.',
-    imageUrl: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -547,7 +547,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Coated stretch fabric',
     careNote: 'Wipe clean',
     pairingNotes: 'Edge for night looks with a bold blouse.',
-    imageUrl: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -562,7 +562,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Viscose Print',
     careNote: 'Cool wash',
     pairingNotes: 'Balance with a solid tee or knit.',
-    imageUrl: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -577,7 +577,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Stretch Crepe',
     careNote: 'Dry clean',
     pairingNotes: 'Statement night piece with metallic heels.',
-    imageUrl: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -592,7 +592,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Viscose Suiting',
     careNote: 'Dry clean',
     pairingNotes: 'Unexpected colour layer over black foundations.',
-    imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -607,7 +607,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Faux Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Adds attitude to dresses and denim.',
-    imageUrl: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -622,7 +622,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Metallic Coated Leather',
     careNote: 'Store in dust bag',
     pairingNotes: 'Stable heel for lawns and evenings out.',
-    imageUrl: 'https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -637,7 +637,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Smooth Boxcalf Leather',
     careNote: 'Buff with soft cloth',
     pairingNotes: 'Wear crossbody or tuck as a clutch.',
-    imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Chunky Sculptural Earrings',
@@ -651,7 +651,7 @@ const TRENDY_BOLD: StarterBasicTemplate[] = [
     fabric: 'Gold Plated Alloy',
     careNote: 'Avoid water',
     pairingNotes: 'Finishing drama for bold outfits.',
-    imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -668,7 +668,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Lightweight Viscose',
     careNote: 'Cool wash',
     pairingNotes: 'Pairs with midi skirts and soft trousers.',
-    imageUrl: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -683,7 +683,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Mulberry Silk',
     careNote: 'Hand wash',
     pairingNotes: 'Romantic base under cardigans or alone.',
-    imageUrl: 'https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -698,7 +698,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Silk Satin',
     careNote: 'Cool hand wash',
     pairingNotes: 'Flowing drape with knits or heels.',
-    imageUrl: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -713,7 +713,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Fluid Crepe',
     careNote: 'Dry clean',
     pairingNotes: 'Soft structure for blouses and wraps.',
-    imageUrl: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -728,7 +728,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Printed Viscose',
     careNote: 'Gentle wash',
     pairingNotes: 'Garden parties and daytime celebrations.',
-    imageUrl: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -743,7 +743,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Cotton Blend Knit',
     careNote: 'Dry flat',
     pairingNotes: 'Soft cover for camisoles and dresses.',
-    imageUrl: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -758,7 +758,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Cotton Twill',
     careNote: 'Cool wash',
     pairingNotes: 'Polished layer over romantic dresses.',
-    imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -773,7 +773,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Calf Leather',
     careNote: 'Leather cream',
     pairingNotes: 'Feminine finish for skirts and dresses.',
-    imageUrl: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -788,7 +788,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Soft Grain Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Small romantic finish for day and evening.',
-    imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Pearl Drop Earrings',
@@ -802,7 +802,7 @@ const ROMANTIC_FEMININE: StarterBasicTemplate[] = [
     fabric: 'Gold Plated with Pearl',
     careNote: 'Store soft pouch',
     pairingNotes: 'Soft sparkle for feminine dressing.',
-    imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -819,7 +819,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Moisture-wicking jersey',
     careNote: 'Machine wash',
     pairingNotes: 'Base for athleisure or weekend errands.',
-    imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -834,7 +834,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Technical knit',
     careNote: 'Machine wash',
     pairingNotes: 'Layer over tanks and matching sets.',
-    imageUrl: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -849,7 +849,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'French Terry',
     careNote: 'Machine wash',
     pairingNotes: 'Polished enough for coffee runs with sneakers.',
-    imageUrl: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -864,7 +864,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Compression stretch',
     careNote: 'Wash cold',
     pairingNotes: 'Studio-to-street with an oversized shirt.',
-    imageUrl: 'https://images.unsplash.com/photo-1506629082955-511b1aa78283?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -879,7 +879,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Performance stretch',
     careNote: 'Machine wash',
     pairingNotes: 'Court to brunch with clean sneakers.',
-    imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -894,7 +894,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Ripstop nylon',
     careNote: 'Wipe clean',
     pairingNotes: 'Packable layer for early runs and travel.',
-    imageUrl: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -909,7 +909,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Quilted nylon',
     careNote: 'Spot clean',
     pairingNotes: 'Core warmth without bulk over knits.',
-    imageUrl: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -924,7 +924,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Mesh and rubber',
     careNote: 'Wipe sole clean',
     pairingNotes: 'From gym to weekend walks.',
-    imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -939,7 +939,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Recycled nylon',
     careNote: 'Wipe clean',
     pairingNotes: 'Phone, keys, and card for active days.',
-    imageUrl: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Sporty Cap',
@@ -953,7 +953,7 @@ const SPORTY_ACTIVE: StarterBasicTemplate[] = [
     fabric: 'Cotton twill',
     careNote: 'Spot clean',
     pairingNotes: 'Sun cover that finishes athleisure looks.',
-    imageUrl: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -970,7 +970,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Mulberry Silk',
     careNote: 'Hand wash',
     pairingNotes: 'Evening base under coats or alone.',
-    imageUrl: 'https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -985,7 +985,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Fluid Crepe',
     careNote: 'Dry clean',
     pairingNotes: 'Polished night-to-day foundation.',
-    imageUrl: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1000,7 +1000,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Crepe Suiting',
     careNote: 'Machine wash delicate',
     pairingNotes: 'Sleek line for evening dressing.',
-    imageUrl: 'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -1015,7 +1015,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Satin',
     careNote: 'Cool hand wash',
     pairingNotes: 'Alluring evening piece with a camisole.',
-    imageUrl: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -1030,7 +1030,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Heavy Crepe',
     careNote: 'Dry clean',
     pairingNotes: 'Dinner and gala-ready silhouette.',
-    imageUrl: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -1045,7 +1045,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Viscose Crepe',
     careNote: 'Dry clean',
     pairingNotes: 'Soft evening structure over silk.',
-    imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1060,7 +1060,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Wool Blend',
     careNote: 'Dry clean',
     pairingNotes: 'Polished night layer for Joburg winters.',
-    imageUrl: 'https://images.unsplash.com/photo-1539533018447-63fcce667883?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1075,7 +1075,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Metallic Leather',
     careNote: 'Dust bag storage',
     pairingNotes: 'Evening finish for dresses and trousers.',
-    imageUrl: 'https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -1090,7 +1090,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Boxcalf Leather',
     careNote: 'Buff soft cloth',
     pairingNotes: 'Convertible chain for polished nights.',
-    imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
   {
     name: 'Sculptural Gold Huggies',
@@ -1104,7 +1104,7 @@ const CHIC_SOPHISTICATED: StarterBasicTemplate[] = [
     fabric: 'Gold Plated Brass',
     careNote: 'Avoid perfume',
     pairingNotes: 'Quiet luxury jewellery for chic looks.',
-    imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -1178,7 +1178,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Ribbed cotton',
     careNote: 'Machine wash cold',
     pairingNotes: 'Layer under cardigans, blazers, or wear alone with jeans.',
-    imageUrl: '/capsule/white-ribbed-tank.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1193,7 +1193,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Ribbed cotton',
     careNote: 'Machine wash cold',
     pairingNotes: 'Pairs with beige trousers, blue jeans, or under a trench.',
-    imageUrl: '/capsule/black-ribbed-tank.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1208,7 +1208,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton jersey',
     careNote: 'Machine wash cold',
     pairingNotes: 'The quiet layer under a blazer, jacket, or on its own with denim.',
-    imageUrl: '/capsule/white-tshirt.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1223,7 +1223,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton jersey',
     careNote: 'Machine wash cold',
     pairingNotes: 'Balances ecru jeans, beige trousers, and gold jewellery.',
-    imageUrl: '/capsule/black-tshirt.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1238,7 +1238,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton poplin',
     careNote: 'Warm iron, hang dry',
     pairingNotes: 'Tuck into trousers for work or leave loose over jeans for weekend.',
-    imageUrl: '/capsule/white-button-down.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1253,7 +1253,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton knit',
     careNote: 'Machine wash cold',
     pairingNotes: 'A graphic neutral that still mixes with every bottom in the capsule.',
-    imageUrl: '/capsule/striped-long-sleeve.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1268,7 +1268,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Fine knit wool blend',
     careNote: 'Hand wash or gentle cycle',
     pairingNotes: 'Layer over tanks or under a trench and blazer.',
-    imageUrl: '/capsule/cream-crewneck-sweater.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1283,7 +1283,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Merino blend',
     careNote: 'Hand wash or dry clean',
     pairingNotes: 'Sharp under the beige blazer or with wide-leg jeans.',
-    imageUrl: '/capsule/black-turtleneck.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   // Bottoms
@@ -1299,7 +1299,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Stretch denim',
     careNote: 'Wash inside out, hang dry',
     pairingNotes: 'Dress up with heels and a blazer, or down with sneakers.',
-    imageUrl: '/capsule/medium-blue-jeans.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -1314,7 +1314,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Rigid denim',
     careNote: 'Wash inside out, hang dry',
     pairingNotes: 'Fresh with a black tee, striped top, or cream sweater.',
-    imageUrl: '/capsule/ecru-wide-leg-jeans.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -1329,7 +1329,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Crepe with stretch',
     careNote: 'Steam, hang dry',
     pairingNotes: 'Swap for jeans when the day needs more polish.',
-    imageUrl: '/capsule/black-trousers.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -1344,7 +1344,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Tailored twill',
     careNote: 'Steam, hang dry',
     pairingNotes: 'Works with black or white tops and nude shoes.',
-    imageUrl: '/capsule/beige-trousers.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -1359,7 +1359,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'A-line woven',
     careNote: 'Steam, hang dry',
     pairingNotes: 'Balance with a tucked white shirt or cream sweater.',
-    imageUrl: '/capsule/black-midi-skirt.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   // Dresses
@@ -1375,7 +1375,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Stretch crepe',
     careNote: 'Steam, hang dry',
     pairingNotes: 'Finish with nude heels, black boots, or a trench for day.',
-    imageUrl: '/capsule/black-midi-dress.jpg',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   {
@@ -1390,7 +1390,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Soft knit',
     careNote: 'Hand wash or gentle cycle',
     pairingNotes: 'Belt it, add knee-high boots or sneakers for day.',
-    imageUrl: '/capsule/taupe-sweater-dress.jpg',
+    imageUrl: '',
     sizeFrom: 'dress',
   },
   // Outerwear
@@ -1406,7 +1406,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Tailored wool blend',
     careNote: 'Dry clean or steam',
     pairingNotes: 'Instant polish over a tee, turtleneck, or black dress.',
-    imageUrl: '/capsule/beige-blazer.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1421,7 +1421,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton gabardine',
     careNote: 'Spot clean or dry clean',
     pairingNotes: 'The all-weather layer over any capsule outfit.',
-    imageUrl: '/capsule/beige-trench-coat.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1436,7 +1436,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Soft knit',
     careNote: 'Hand wash or gentle cycle',
     pairingNotes: 'Soft layer over tanks, tees, and midi dresses.',
-    imageUrl: '/capsule/cream-long-cardigan.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -1451,7 +1451,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton canvas',
     careNote: 'Machine wash cold',
     pairingNotes: 'Utility polish with denim, ecru jeans, and white sneakers.',
-    imageUrl: '/capsule/olive-chore-jacket.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   // Shoes
@@ -1467,7 +1467,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Grounds jeans, trousers, and sweater dresses for day.',
-    imageUrl: '/capsule/white-sneakers.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -1482,7 +1482,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Store with shoe trees',
     pairingNotes: 'Easy polish with trousers, skirts, and midi dresses.',
-    imageUrl: '/capsule/nude-ballet-flats.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -1497,7 +1497,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Store with shoe trees',
     pairingNotes: 'Lengthens the line with black trousers or a midi dress.',
-    imageUrl: '/capsule/nude-pumps.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -1512,7 +1512,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Condition leather, keep shoe trees in',
     pairingNotes: 'Everyday shoe for jeans, trousers, and dresses.',
-    imageUrl: '/capsule/black-ankle-boots.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -1527,7 +1527,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Suede or leather',
     careNote: 'Protect from rain, store upright',
     pairingNotes: 'Finish the taupe sweater dress or black midi skirt.',
-    imageUrl: '/capsule/beige-knee-high-boots.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   // Bags
@@ -1543,7 +1543,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Hands-free finish for jeans days and travel.',
-    imageUrl: '/capsule/tan-crossbody-bag.jpg',
+    imageUrl: '',
   },
   {
     name: 'Black Tote Bag',
@@ -1557,7 +1557,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Carries work days with trousers, blazer, and flats.',
-    imageUrl: '/capsule/black-tote-bag.jpg',
+    imageUrl: '',
   },
   // Accessories
   {
@@ -1572,7 +1572,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Defines trousers, jeans, and sweater dresses.',
-    imageUrl: '/capsule/brown-leather-belt.jpg',
+    imageUrl: '',
   },
   {
     name: 'Gold Hoop Earrings',
@@ -1586,7 +1586,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Gold-plated metal',
     careNote: 'Keep dry and away from perfume',
     pairingNotes: 'One jewellery finish that lifts every neutral outfit.',
-    imageUrl: '/capsule/gold-hoop-earrings.jpg',
+    imageUrl: '',
   },
   {
     name: 'Gold Pendant Necklace',
@@ -1600,7 +1600,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Gold-plated metal',
     careNote: 'Keep dry and away from perfume',
     pairingNotes: 'Soft finish for tanks, turtlenecks, and black dresses.',
-    imageUrl: '/capsule/gold-pendant-necklace.jpg',
+    imageUrl: '',
   },
   {
     name: 'Neutral Sunglasses',
@@ -1614,7 +1614,7 @@ const EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Acetate',
     careNote: 'Store in a hard case',
     pairingNotes: 'Completes day looks with denim, trench, and sneakers.',
-    imageUrl: '/capsule/neutral-sunglasses.jpg',
+    imageUrl: '',
   },
 ];
 

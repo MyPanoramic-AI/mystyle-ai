@@ -6,8 +6,27 @@
 import React from 'react';
 import { ProductCategory } from '../../types/shop';
 import { SHOP_CATEGORIES } from '../../data/shopData';
-import { ImageWithFallback } from '../common/ImageWithFallback';
-import { Sparkles } from 'lucide-react';
+import {
+  Sparkles,
+  Shirt,
+  Footprints,
+  ShoppingBag,
+  Gem,
+  Dumbbell,
+  Layers,
+  type LucideIcon,
+} from 'lucide-react';
+
+const CATEGORY_ICONS: Partial<Record<ProductCategory, LucideIcon>> = {
+  Dresses: Sparkles,
+  'Tops & Blouses': Shirt,
+  'Jeans & Trousers': Layers,
+  'Jackets & Blazers': Layers,
+  Shoes: Footprints,
+  Bags: ShoppingBag,
+  'Jewellery & Accessories': Gem,
+  Activewear: Dumbbell,
+};
 
 interface CategoryCardsCarouselProps {
   selectedCategory: ProductCategory | 'All';
@@ -61,31 +80,23 @@ export const CategoryCardsCarousel: React.FC<CategoryCardsCarouselProps> = ({
 
         {SHOP_CATEGORIES.map((cat) => {
           const isSelected = selectedCategory === cat.name;
+          const Icon = CATEGORY_ICONS[cat.name] ?? Shirt;
           return (
             <button
               key={cat.name}
               onClick={() => onSelectCategory(isSelected ? 'All' : cat.name)}
-              className={`group flex-shrink-0 w-32 sm:w-auto relative rounded-2xl overflow-hidden border text-left transition-all cursor-pointer ${
+              className={`group flex-shrink-0 w-32 sm:w-auto p-3 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
                 isSelected
-                  ? 'ring-2 ring-[#9C6A61] ring-offset-2 border-transparent shadow-sm'
-                  : 'border-[#242326]/10 hover:border-[#9C6A61]/50'
+                  ? 'bg-[#242326] text-white border-[#242326] shadow-sm'
+                  : 'bg-white text-[#242326] border-[#242326]/10 hover:border-[#9C6A61]/40'
               }`}
             >
-              <div className="relative h-24 sm:h-20 w-full overflow-hidden bg-[#FAF7F2]">
-                <ImageWithFallback
-                  src={cat.imageUrl}
-                  alt={cat.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/80 via-[#242326]/30 to-transparent" />
-                <div className="absolute bottom-2 left-2 right-2 text-white">
-                  <div className="font-serif text-xs font-semibold leading-tight line-clamp-1">
-                    {cat.name}
-                  </div>
-                  <div className="text-[9px] text-[#F6F2EC]/85 line-clamp-1 mt-0.5">
-                    {cat.subtitle}
-                  </div>
-                </div>
+              <Icon className={`w-4 h-4 ${isSelected ? 'text-[#E5CDBE]' : 'text-[#9C6A61]'}`} />
+              <div className="font-serif text-xs font-semibold leading-tight line-clamp-1 mt-2">
+                {cat.name}
+              </div>
+              <div className="text-[9px] opacity-75 line-clamp-1 mt-0.5">
+                {cat.subtitle}
               </div>
             </button>
           );

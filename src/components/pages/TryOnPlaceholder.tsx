@@ -36,6 +36,7 @@ import {
   type TryOnProviderId,
 } from '../../services/accountApi';
 import { fileToBase64, mediaDisplayUrl } from '../../services/profilePhotosClient';
+import { displayableImageUrl } from '../../utils/stockImages';
 import { rankProductsForProfile } from '../../data/shopData';
 import { getCachedLiveProducts, ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
 import type { Product } from '../../types/shop';
@@ -287,12 +288,11 @@ function garmentUrlForServer(url: string): string | null {
       if (
         parsed.pathname.startsWith('/assets/')
         || parsed.pathname.startsWith('/images/')
-        || parsed.pathname.startsWith('/capsule/')
       ) {
         return `${parsed.pathname}${parsed.search}`;
       }
     }
-    // Absolute remote (e.g. Unsplash wardrobe images) — server allowlist fetches these.
+    // Absolute remote (retailer CDN images) — server allowlist fetches these.
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
     if (trimmed.startsWith('/')) return trimmed;
     return null;
@@ -1513,8 +1513,8 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
                   return (
                     <div key={meta.kind} className="rounded-xl bg-white border border-[#242326]/8 p-3 flex items-center gap-3">
                       <div className="w-12 h-14 rounded-lg overflow-hidden bg-[#F6F2EC] border border-[#242326]/8 shrink-0">
-                        {pick ? (
-                          <img src={pick.imageUrl} alt={pick.name} className="w-full h-full object-cover" />
+                        {pick && displayableImageUrl(pick.imageUrl) ? (
+                          <img src={displayableImageUrl(pick.imageUrl)} alt={pick.name} className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#B49361]">
                             <Shirt className="w-4 h-4" />
@@ -1741,7 +1741,11 @@ export const TryOnPlaceholder: React.FC<TryOnPlaceholderProps> = ({
               {orderedLayers.map((layer) => (
                 <div key={`${layer.category}-${layer.name}`} className="rounded-xl border border-dashed border-[#242326]/20 overflow-hidden bg-[#FAF7F2]">
                   <div className="aspect-square max-h-40 bg-white">
-                    <img src={layer.imageUrl} alt={layer.name} className="w-full h-full object-cover" />
+                    {displayableImageUrl(layer.imageUrl) ? (
+                      <img src={displayableImageUrl(layer.imageUrl)} alt={layer.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#B49361]"><Shirt className="w-5 h-5" /></div>
+                    )}
                   </div>
                   <p className="text-[11px] p-2 text-[#5C585E] line-clamp-2">{layer.category} · {layer.name}</p>
                 </div>

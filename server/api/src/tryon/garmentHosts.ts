@@ -1,9 +1,6 @@
 import type { Sql } from '../db.js';
 import { SA_RETAILER_REGISTRY } from '../shop/retailers.js';
 
-/** Catalogue image hosts used for Fitting Room garment URLs. */
-const DEMO_HOSTS = new Set(['images.unsplash.com', 'plus.unsplash.com']);
-
 /**
  * Image CDNs commonly used by SA fashion storefronts / Shopify-backed independents.
  * Keep this tight — try-on fetches these server-side.
@@ -56,7 +53,6 @@ function hostMatchesStorefront(hostname: string): boolean {
 
 export function isAllowedRemoteGarmentHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
-  if (DEMO_HOSTS.has(host)) return true;
   if (RETAILER_CDN_HOSTS.has(host)) return true;
   if (host.endsWith('.myshopify.com')) return true;
   if (host.endsWith('.shopify.com') || host.endsWith('.shopifycdn.com') || host.endsWith('.shopifycdn.net')) {

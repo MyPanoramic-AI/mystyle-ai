@@ -12,7 +12,6 @@ import {
   NailItem,
   BeautyProductItem,
 } from '../../types/beauty';
-import { ImageWithFallback } from '../common/ImageWithFallback';
 import { X, Sparkles, ShoppingBag, Check } from 'lucide-react';
 
 interface BeautyDetailModalProps {
@@ -66,11 +65,20 @@ export const BeautyDetailModal: React.FC<BeautyDetailModalProps> = ({
         <div className="overflow-y-auto p-6 space-y-6">
           {/* Main Visual showcase */}
           <div className="relative aspect-16/10 rounded-2xl overflow-hidden bg-[#F6F2EC]">
-            <ImageWithFallback
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-full object-cover"
-            />
+            <div
+              className="w-full h-full flex items-center justify-center p-6 text-center"
+              style={{
+                background: item.category === 'hair-colours'
+                  ? `linear-gradient(145deg, ${item.swatchHex} 0%, #F6F2EC 90%)`
+                  : item.category === 'makeup'
+                    ? `linear-gradient(145deg, ${item.lipHex} 0%, #F6F2EC 90%)`
+                    : item.category === 'nails'
+                      ? `linear-gradient(145deg, ${item.primaryHex} 0%, #F6F2EC 90%)`
+                      : 'linear-gradient(145deg, #E5CDBE 0%, #F6F2EC 90%)',
+              }}
+            >
+              <span className="font-serif text-2xl font-semibold text-[#242326]/85">{item.title}</span>
+            </div>
           </div>
 
           {/* Description & Overview */}
@@ -226,11 +234,9 @@ export const BeautyDetailModal: React.FC<BeautyDetailModalProps> = ({
                       className="p-3 bg-white rounded-xl border border-[#242326]/8 flex items-center justify-between gap-3 shadow-xs"
                     >
                       <div className="flex items-center gap-3">
-                        <img
-                          src={prod.imageUrl}
-                          alt={prod.name}
-                          className="w-12 h-12 rounded-lg object-cover bg-[#F6F2EC]"
-                        />
+                        <span className="w-12 h-12 rounded-lg bg-[#F6F2EC] text-[#9C6A61] flex items-center justify-center shrink-0" aria-hidden>
+                          <Sparkles className="w-4 h-4" />
+                        </span>
                         <div>
                           <span className="text-[10px] font-mono text-[#9C6A61] uppercase block">{prod.brand}</span>
                           <span className="text-xs font-semibold text-[#242326] block">{prod.name}</span>

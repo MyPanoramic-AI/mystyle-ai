@@ -729,11 +729,9 @@ export const BeautyStudioScreen: React.FC<BeautyStudioScreenProps> = ({
                 {beautyBag.map((prod) => (
                   <div key={prod.id} className="p-4 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={prod.imageUrl}
-                        alt={prod.name}
-                        className="w-14 h-14 rounded-xl object-cover bg-[#F6F2EC]"
-                      />
+                      <span className="w-14 h-14 rounded-xl bg-[#F6F2EC] text-[#9C6A61] flex items-center justify-center shrink-0" aria-hidden>
+                        <Sparkles className="w-5 h-5" />
+                      </span>
                       <div>
                         <span className="text-[10px] font-mono text-[#9C6A61] uppercase block font-semibold">
                           {prod.brand} • {prod.productType.replace('-', ' ')}

@@ -23,7 +23,7 @@ export const BEAUTY_PRODUCTS: BeautyProductItem[] = [
     priceZar: 780,
     shade: 'Nude Pink Romance',
     productType: 'lipstick',
-    imageUrl: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
+    imageUrl: '',
   },
   {
     id: 'prod-glow-1',
@@ -33,7 +33,7 @@ export const BEAUTY_PRODUCTS: BeautyProductItem[] = [
     priceZar: 920,
     shade: 'Medium Tan 4.5',
     productType: 'foundation',
-    imageUrl: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
+    imageUrl: '',
   },
   {
     id: 'prod-blush-1',
@@ -43,7 +43,7 @@ export const BEAUTY_PRODUCTS: BeautyProductItem[] = [
     priceZar: 560,
     shade: 'Muted Peach Rose',
     productType: 'blush',
-    imageUrl: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80',
+    imageUrl: '',
   },
   {
     id: 'prod-nail-1',
@@ -53,7 +53,7 @@ export const BEAUTY_PRODUCTS: BeautyProductItem[] = [
     priceZar: 620,
     shade: 'Nude Glaze 108',
     productType: 'nail-polish',
-    imageUrl: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80',
+    imageUrl: '',
   },
   {
     id: 'prod-hair-1',
@@ -62,7 +62,7 @@ export const BEAUTY_PRODUCTS: BeautyProductItem[] = [
     retailer: 'Retail Box South Africa',
     priceZar: 690,
     productType: 'hair-care',
-    imageUrl: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=600&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -79,7 +79,7 @@ export const DEMO_HAIRSTYLES: HairstyleItem[] = [
     recommendedOccasions: ['Black Tie Gala', 'Executive Boardroom', 'Evening Dinner'],
     necklinePairings: ['Off-shoulder', 'High Halter', 'Architectural Lapel'],
     maintenanceLevel: 'low',
-    imageUrl: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     productsUsed: [BEAUTY_PRODUCTS[4]],
   },
   {
@@ -94,7 +94,7 @@ export const DEMO_HAIRSTYLES: HairstyleItem[] = [
     recommendedOccasions: ['Summer Vineyard Luncheon', 'Cultural Celebration', 'Gallery Opening'],
     necklinePairings: ['V-Neck', 'Strapless', 'Scoop Neck'],
     maintenanceLevel: 'low',
-    imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
   {
     id: 'hair-3',
@@ -108,7 +108,7 @@ export const DEMO_HAIRSTYLES: HairstyleItem[] = [
     recommendedOccasions: ['Cocktails at The Silo', 'Brunch with Friends', 'Weekend Getaway'],
     necklinePairings: ['Boatneck', 'Sweetheart', 'Open Collar'],
     maintenanceLevel: 'medium',
-    imageUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     productsUsed: [BEAUTY_PRODUCTS[4]],
   },
   {
@@ -123,7 +123,7 @@ export const DEMO_HAIRSTYLES: HairstyleItem[] = [
     recommendedOccasions: ['Art Biennial', 'Fashion Week Reception', 'Signature Gala'],
     necklinePairings: ['High Neckline', 'Off-shoulder', 'One-shoulder'],
     maintenanceLevel: 'medium',
-    imageUrl: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -139,7 +139,7 @@ export const DEMO_HAIR_COLOURS: HairColorItem[] = [
     bestSkinUndertones: ['Warm Gold', 'Olive', 'Neutral Bronze'],
     recommendedOccasions: ['All-Year Elegance', 'Summer Outdoor Events'],
     maintenanceLevel: 'low',
-    imageUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
   {
     id: 'color-2',
@@ -152,7 +152,7 @@ export const DEMO_HAIR_COLOURS: HairColorItem[] = [
     bestSkinUndertones: ['Deep Warm', 'Cool Neutral', 'Caramel'],
     recommendedOccasions: ['Black Tie Formal', 'Minimalist Editorial'],
     maintenanceLevel: 'low',
-    imageUrl: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
   {
     id: 'color-3',
@@ -165,7 +165,7 @@ export const DEMO_HAIR_COLOURS: HairColorItem[] = [
     bestSkinUndertones: ['Golden Warm', 'Warm Peach'],
     recommendedOccasions: ['Autumn Vineyard Tours', 'Creative Industry Events'],
     maintenanceLevel: 'medium',
-    imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -183,7 +183,7 @@ export const DEMO_MAKEUP_LOOKS: MakeupItem[] = [
     blushHex: '#D47E6A',
     bestForTime: 'versatile',
     recommendedOccasions: ['Stellenbosch Lunch', 'Executive Presentation', 'Intimate Soirée'],
-    imageUrl: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     productsUsed: [BEAUTY_PRODUCTS[0], BEAUTY_PRODUCTS[1], BEAUTY_PRODUCTS[2]],
   },
   {
@@ -199,7 +199,7 @@ export const DEMO_MAKEUP_LOOKS: MakeupItem[] = [
     blushHex: '#B07D7B',
     bestForTime: 'evening',
     recommendedOccasions: ['Evening Cocktail', 'Art Gala', 'Romantic Dinner'],
-    imageUrl: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     productsUsed: [BEAUTY_PRODUCTS[0], BEAUTY_PRODUCTS[2]],
   },
   {
@@ -215,7 +215,7 @@ export const DEMO_MAKEUP_LOOKS: MakeupItem[] = [
     blushHex: '#E29E8C',
     bestForTime: 'evening',
     recommendedOccasions: ['Awards Evening', 'Symphony Concert', 'Formal Reception'],
-    imageUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     productsUsed: [BEAUTY_PRODUCTS[0]],
   },
 ];
@@ -232,7 +232,7 @@ export const DEMO_NAILS: NailItem[] = [
     description: 'Translucent creamy nude topped with ultra-fine pearlescent chrome powder.',
     bestOutfits: ['Monochrome Cream Outfits', 'Silk Slip Dresses', 'Tailored Linen'],
     recommendedOccasions: ['Bridal Guest', 'High Tea', 'Daily Luxury'],
-    imageUrl: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     productsUsed: [BEAUTY_PRODUCTS[3]],
   },
   {
@@ -245,7 +245,7 @@ export const DEMO_NAILS: NailItem[] = [
     description: 'High-gloss lacquer evoking rich Western Cape red wine with glass gel topcoat.',
     bestOutfits: ['Black Evening Gowns', 'Camel Wool Overcoats', 'Emerald Velvet'],
     recommendedOccasions: ['Wine Farm Dinners', 'Winter Galas', 'Gallery Nights'],
-    imageUrl: 'https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
   {
     id: 'nail-3',
@@ -258,7 +258,7 @@ export const DEMO_NAILS: NailItem[] = [
     description: 'Whisper-thin micro French tips lined with delicate brushed gold foil leaf.',
     bestOutfits: ['Cocktail Attire', 'Modern Tailored Suits'],
     recommendedOccasions: ['Corporate Celebrations', 'Fine Dining'],
-    imageUrl: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
   },
 ];
 
@@ -271,7 +271,7 @@ export const DEMO_COMPLETE_LOOKS: CompleteBeautyLook[] = [
     occasion: 'Camps Bay Sunset Cocktails & Dinner',
     aesthetic: 'Warm Mediterranean Elegance',
     description: 'Designed to mirror the warm African twilight: luminous champagne glass skin, glowing terracotta blush, and low chignon framed by glowing gold accessories.',
-    imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=80',
+    imageUrl: '',
     hairstyle: DEMO_HAIRSTYLES[0],
     hairColor: DEMO_HAIR_COLOURS[0],
     makeup: DEMO_MAKEUP_LOOKS[0],
@@ -293,7 +293,7 @@ export const DEMO_COMPLETE_LOOKS: CompleteBeautyLook[] = [
     occasion: 'High-Stakes Boardroom & Keynote Presentations',
     aesthetic: 'Polished Minimalist Luxury',
     description: 'Exudes calm authority and refined sophistication with sleek hair symmetry and natural groomed brows.',
-    imageUrl: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80',
+    imageUrl: '',
     hairstyle: DEMO_HAIRSTYLES[0],
     hairColor: DEMO_HAIR_COLOURS[1],
     makeup: DEMO_MAKEUP_LOOKS[1],
@@ -315,7 +315,7 @@ export const DEMO_COMPLETE_LOOKS: CompleteBeautyLook[] = [
     occasion: 'Vineyard Wedding Guest & Celebration',
     aesthetic: 'Contemporary African Romance',
     description: 'A celebration of texture and heritage: delicate golden hair cuffs, softly smudged smoky liner, and a deep merlot manicure.',
-    imageUrl: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=1000&q=80',
+    imageUrl: '',
     hairstyle: DEMO_HAIRSTYLES[1],
     hairColor: DEMO_HAIR_COLOURS[2],
     makeup: DEMO_MAKEUP_LOOKS[2],

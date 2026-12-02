@@ -77,7 +77,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton oxford',
     careNote: 'Warm iron, hang dry',
     pairingNotes: 'Tuck into chinos for work or leave untucked over jeans.',
-    imageUrl: '/capsule/white-button-down.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -92,7 +92,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton oxford',
     careNote: 'Warm iron, hang dry',
     pairingNotes: 'Pairs with navy, charcoal, olive, and denim.',
-    imageUrl: '/capsule/striped-long-sleeve.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -107,7 +107,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton jersey',
     careNote: 'Machine wash cold',
     pairingNotes: 'Layer under oxfords, knitwear, or jackets.',
-    imageUrl: '/capsule/white-tshirt.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -122,7 +122,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton jersey',
     careNote: 'Machine wash cold',
     pairingNotes: 'Balances chinos, denim, and overshirts.',
-    imageUrl: '/capsule/black-tshirt.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -137,7 +137,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Piqué cotton',
     careNote: 'Machine wash cold',
     pairingNotes: 'Smart-casual with chinos or dark jeans.',
-    imageUrl: '/capsule/black-ribbed-tank.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -152,7 +152,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Merino blend',
     careNote: 'Hand wash or gentle cycle',
     pairingNotes: 'Layer over tees or under a blazer and trench.',
-    imageUrl: '/capsule/cream-crewneck-sweater.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -167,7 +167,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Merino wool',
     careNote: 'Hand wash or dry clean',
     pairingNotes: 'Sharp with charcoal trousers or dark denim.',
-    imageUrl: '/capsule/black-turtleneck.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -182,7 +182,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Stretch denim',
     careNote: 'Wash inside out, hang dry',
     pairingNotes: 'Dress up with a blazer or down with sneakers.',
-    imageUrl: '/capsule/medium-blue-jeans.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -197,7 +197,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Stretch denim',
     careNote: 'Wash inside out, hang dry',
     pairingNotes: 'Evening-ready with oxfords, loafers, or boots.',
-    imageUrl: '/capsule/medium-blue-jeans.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -212,7 +212,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton twill',
     careNote: 'Machine wash cold, hang dry',
     pairingNotes: 'Workhorse with oxfords, polos, and knitwear.',
-    imageUrl: '/capsule/black-trousers.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -227,7 +227,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton twill',
     careNote: 'Machine wash cold, hang dry',
     pairingNotes: 'Lighten navy knitwear and white shirts.',
-    imageUrl: '/capsule/beige-trousers.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -242,7 +242,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton twill',
     careNote: 'Machine wash cold, hang dry',
     pairingNotes: 'Works with white tees, navy sweaters, and field jackets.',
-    imageUrl: '/capsule/beige-trousers.jpg',
+    imageUrl: '',
     sizeFrom: 'bottoms',
   },
   {
@@ -257,7 +257,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Wool blend',
     careNote: 'Dry clean or steam',
     pairingNotes: 'Instant polish over tees, oxfords, and knitwear.',
-    imageUrl: '/capsule/beige-blazer.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -272,7 +272,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton gabardine',
     careNote: 'Spot clean or dry clean',
     pairingNotes: 'All-weather layer over any capsule outfit.',
-    imageUrl: '/capsule/beige-trench-coat.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -287,7 +287,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Cotton canvas',
     careNote: 'Machine wash cold',
     pairingNotes: 'Utility polish with denim, chinos, and sneakers.',
-    imageUrl: '/capsule/olive-chore-jacket.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -302,7 +302,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Brushed cotton',
     careNote: 'Machine wash cold',
     pairingNotes: 'Soft layer over tees when a blazer is too formal.',
-    imageUrl: '/capsule/cream-long-cardigan.jpg',
+    imageUrl: '',
     sizeFrom: 'tops',
   },
   {
@@ -317,7 +317,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Grounds jeans, chinos, and weekend layers.',
-    imageUrl: '/capsule/white-sneakers.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -332,7 +332,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Condition leather, store with trees',
     pairingNotes: 'Smart finish for chinos, dark jeans, and trousers.',
-    imageUrl: '/capsule/nude-ballet-flats.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -347,7 +347,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Condition leather, keep shoe trees in',
     pairingNotes: 'Everyday shoe for jeans, chinos, and knitwear.',
-    imageUrl: '/capsule/black-ankle-boots.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -362,7 +362,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Suede',
     careNote: 'Protect from rain, brush suede',
     pairingNotes: 'Finish olive and beige chinos cleanly.',
-    imageUrl: '/capsule/beige-knee-high-boots.jpg',
+    imageUrl: '',
     sizeFrom: 'shoe',
   },
   {
@@ -377,7 +377,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Defines chinos, jeans, and tailored trousers.',
-    imageUrl: '/capsule/brown-leather-belt.jpg',
+    imageUrl: '',
   },
   {
     name: 'Black Leather Belt',
@@ -391,7 +391,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Matches black boots and evening trousers.',
-    imageUrl: '/capsule/brown-leather-belt.jpg',
+    imageUrl: '',
   },
   {
     name: 'Leather Messenger Bag',
@@ -405,7 +405,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Leather',
     careNote: 'Wipe clean',
     pairingNotes: 'Carries work days with blazer, chinos, and boots.',
-    imageUrl: '/capsule/tan-crossbody-bag.jpg',
+    imageUrl: '',
   },
   {
     name: 'Neutral Sunglasses',
@@ -419,7 +419,7 @@ export const MEN_EVERYDAY_STAPLES: StarterBasicTemplate[] = [
     fabric: 'Acetate',
     careNote: 'Store in a hard case',
     pairingNotes: 'Completes day looks with denim, trench, and sneakers.',
-    imageUrl: '/capsule/neutral-sunglasses.jpg',
+    imageUrl: '',
   },
 ];
 

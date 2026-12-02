@@ -14,12 +14,28 @@ import {
   CapsuleCollection,
 } from '../types/wardrobe';
 import {
-  DEMO_WARDROBE_ITEMS,
-  DEMO_WARDROBE_OUTFITS,
-  DEMO_PLANNED_EVENTS,
-  DEMO_WARDROBE_GAPS,
-  DEMO_CAPSULES,
+  LEGACY_SEEDED_ITEM_IDS,
+  LEGACY_SEEDED_OUTFIT_IDS,
+  LEGACY_SEEDED_EVENT_IDS,
 } from '../data/wardrobeData';
+
+/** Read a stored list, dropping any legacy pre-filled entries. Never seeds stock data. */
+function readList<T extends { id: string }>(key: string, legacyIds: ReadonlySet<string>): T[] {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const list = parsed as T[];
+    const cleaned = list.filter((entry) => !legacyIds.has(entry.id));
+    if (cleaned.length !== list.length) {
+      localStorage.setItem(key, JSON.stringify(cleaned));
+    }
+    return cleaned;
+  } catch {
+    return [];
+  }
+}
 
 const ITEMS_KEY = 'mystyle_wardrobe_items_v1';
 const OUTFITS_KEY = 'mystyle_wardrobe_outfits_v1';
@@ -27,16 +43,7 @@ const EVENTS_KEY = 'mystyle_wardrobe_events_v1';
 
 // --- WARDROBE ITEMS ---
 export function getWardrobeItems(): WardrobeItem[] {
-  try {
-    const raw = localStorage.getItem(ITEMS_KEY);
-    if (!raw) {
-      localStorage.setItem(ITEMS_KEY, JSON.stringify(DEMO_WARDROBE_ITEMS));
-      return DEMO_WARDROBE_ITEMS;
-    }
-    return JSON.parse(raw);
-  } catch {
-    return DEMO_WARDROBE_ITEMS;
-  }
+  return readList<WardrobeItem>(ITEMS_KEY, LEGACY_SEEDED_ITEM_IDS);
 }
 
 export function saveWardrobeItem(item: Omit<WardrobeItem, 'id' | 'dateAdded' | 'timesWorn'> & { id?: string }): WardrobeItem {
@@ -96,16 +103,7 @@ export function deleteWardrobeItem(itemId: string): WardrobeItem[] {
 
 // --- WARDROBE OUTFITS ---
 export function getWardrobeOutfits(): WardrobeOutfit[] {
-  try {
-    const raw = localStorage.getItem(OUTFITS_KEY);
-    if (!raw) {
-      localStorage.setItem(OUTFITS_KEY, JSON.stringify(DEMO_WARDROBE_OUTFITS));
-      return DEMO_WARDROBE_OUTFITS;
-    }
-    return JSON.parse(raw);
-  } catch {
-    return DEMO_WARDROBE_OUTFITS;
-  }
+  return readList<WardrobeOutfit>(OUTFITS_KEY, LEGACY_SEEDED_OUTFIT_IDS);
 }
 
 export function saveWardrobeOutfit(outfit: Omit<WardrobeOutfit, 'id' | 'dateCreated' | 'wearCount'> & { id?: string }): WardrobeOutfit {
@@ -149,16 +147,7 @@ export function deleteWardrobeOutfit(outfitId: string): WardrobeOutfit[] {
 
 // --- PLANNED EVENTS ---
 export function getPlannedEvents(): PlannedEvent[] {
-  try {
-    const raw = localStorage.getItem(EVENTS_KEY);
-    if (!raw) {
-      localStorage.setItem(EVENTS_KEY, JSON.stringify(DEMO_PLANNED_EVENTS));
-      return DEMO_PLANNED_EVENTS;
-    }
-    return JSON.parse(raw);
-  } catch {
-    return DEMO_PLANNED_EVENTS;
-  }
+  return readList<PlannedEvent>(EVENTS_KEY, LEGACY_SEEDED_EVENT_IDS);
 }
 
 export function savePlannedEvent(event: Omit<PlannedEvent, 'id'> & { id?: string }): PlannedEvent {
@@ -191,13 +180,10 @@ export function deletePlannedEvent(eventId: string): PlannedEvent[] {
 
 // --- GAPS & CAPSULES ---
 export function getWardrobeGaps(): WardrobeGap[] {
-  // Demo gap catalogue removed — only real wardrobe-derived gaps should appear.
-  void DEMO_WARDROBE_GAPS;
+  // Only real wardrobe-derived gaps should appear.
   return [];
 }
 
 export function getCapsuleCollections(): CapsuleCollection[] {
-  // Demo capsule catalogues removed from the product UI.
-  void DEMO_CAPSULES;
   return [];
 }

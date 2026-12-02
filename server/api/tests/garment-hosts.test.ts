@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isAllowedRemoteGarmentHost, remoteGarmentUrlAllowed } from '../src/tryon/garmentHosts.js';
 
-test('allows Unsplash demos and SA retailer / Shopify image hosts', () => {
-  assert.equal(isAllowedRemoteGarmentHost('images.unsplash.com'), true);
+test('allows SA retailer / Shopify image hosts and rejects stock photo hosts', () => {
+  assert.equal(isAllowedRemoteGarmentHost('images.unsplash.com'), false);
+  assert.equal(isAllowedRemoteGarmentHost('plus.unsplash.com'), false);
   assert.equal(isAllowedRemoteGarmentHost('cdn.shopify.com'), true);
   assert.equal(isAllowedRemoteGarmentHost('cdn.takealot.com'), true);
   assert.equal(isAllowedRemoteGarmentHost('www.woolworths.co.za'), true);

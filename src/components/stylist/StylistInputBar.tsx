@@ -9,22 +9,6 @@ import { STARTER_SUGGESTIONS } from '../../data/stylistKnowledge';
 import { useSpeechDictation } from '../../hooks/useSpeechDictation';
 import type { StylistQuickAction } from '../../types';
 
-// Sample wardrobe garment presets for quick test-drive
-const SAMPLE_GARMENTS = [
-  {
-    name: 'Cream Sculptural Blazer',
-    url: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    name: 'Forest Green Satin Slip Dress',
-    url: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    name: 'Pointed Obsidian Ankle Boots',
-    url: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80',
-  },
-];
-
 interface StylistInputBarProps {
   onSendMessage: (text: string, attachment?: { name: string; url: string; file?: File }) => void;
   isGenerating: boolean;
@@ -111,14 +95,6 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
       setShowAttachmentMenu(false);
     }
     e.target.value = '';
-  };
-
-  const handleSelectSample = (sample: { name: string; url: string }) => {
-    setAttachment(sample);
-    setShowAttachmentMenu(false);
-    if (!inputText) {
-      setInputText(`How would you style this ${sample.name.toLowerCase()} for an upcoming occasion?`);
-    }
   };
 
   const handleToggleVoice = () => {
@@ -276,7 +252,7 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
                   className="w-full text-left p-2 rounded-xl bg-[#FAF7F2] hover:bg-[#F6F2EC] text-xs font-medium text-[#242326] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Image className="w-4 h-4 text-[#9C6A61]" />
-                  <span>Upload clothing photo</span>
+                  <span>Upload your own clothing photo</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -285,26 +261,6 @@ export const StylistInputBar: React.FC<StylistInputBarProps> = ({
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-
-                {/* Preset sample items */}
-                <div className="pt-1 border-t border-[#242326]/5">
-                  <span className="text-[10px] text-[#5C585E] block mb-1.5 font-medium">
-                    Or pick a catalogue piece:
-                  </span>
-                  <div className="space-y-1">
-                    {SAMPLE_GARMENTS.map((garment, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleSelectSample(garment)}
-                        className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[#FAF7F2] text-xs text-[#242326] flex items-center justify-between transition-colors cursor-pointer"
-                      >
-                        <span className="truncate">{garment.name}</span>
-                        <Sparkles className="w-3 h-3 text-[#B49361]" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             )}
           </div>

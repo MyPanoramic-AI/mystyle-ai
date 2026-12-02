@@ -42,11 +42,11 @@ test('preset-style wardrobe payload with local asset imageUrl saves', async () =
   }
 });
 
-test('unsplash imageUrl still saves', async () => {
+test('https retailer imageUrl still saves', async () => {
   const api = await startApi();
   try {
-    const ada = await register(api.base, 'wardrobe-unsplash@example.com');
-    const imageUrl = 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80';
+    const ada = await register(api.base, 'wardrobe-https-image@example.com');
+    const imageUrl = 'https://cdn.shopify.com/s/files/1/0001/0001/files/white-shirt.jpg';
     const response = await fetch(`${api.base}/api/wardrobe`, {
       method: 'POST',
       headers: authHeaders(ada.cookie, ada.body.csrfToken),

@@ -5,7 +5,6 @@
 
 import React from 'react';
 import { CompleteBeautyLook } from '../../types/beauty';
-import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Sparkles, ShoppingBag, Bookmark, ArrowRight } from 'lucide-react';
 
 interface BeautyLookCardProps {
@@ -34,10 +33,13 @@ export const BeautyLookCard: React.FC<BeautyLookCardProps> = ({
         onClick={() => onSelect(look)}
         className="relative md:w-2/5 aspect-4/3 md:aspect-auto overflow-hidden bg-[#F6F2EC] cursor-pointer shrink-0"
       >
-        <ImageWithFallback
-          src={look.imageUrl}
-          alt={look.title}
-          className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+        <div
+          className="w-full h-full min-h-[200px]"
+          style={{
+            background: `linear-gradient(135deg, ${look.colorPalette[0]?.hex || '#E5CDBE'} 0%, ${look.colorPalette[1]?.hex || '#F6F2EC'} 55%, ${look.colorPalette[2]?.hex || '#C4A574'} 100%)`,
+          }}
+          role="img"
+          aria-label={`${look.title} colour palette`}
         />
         <div className="absolute top-3 left-3 bg-[#242326]/85 backdrop-blur-md px-3 py-1 rounded-md text-[10px] tracking-wider uppercase font-semibold text-white">
           Complete Beauty Look

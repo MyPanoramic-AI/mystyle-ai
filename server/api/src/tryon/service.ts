@@ -252,8 +252,7 @@ function cataloguePathname(raw: string, appPublicUrl: string): string | null {
 
 function isStaticCataloguePath(pathname: string): boolean {
   return pathname.startsWith('/assets/')
-    || pathname.startsWith('/images/')
-    || pathname.startsWith('/capsule/');
+    || pathname.startsWith('/images/');
 }
 
 function readStaticCatalogueBytes(staticDir: string, pathname: string, maxBytes: number): Buffer | null {

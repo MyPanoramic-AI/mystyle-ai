@@ -30,6 +30,9 @@ import {
   SlidersHorizontal,
   Compass,
   Filter,
+  Shirt,
+  MessageCircle,
+  ShoppingBag,
 } from 'lucide-react';
 
 interface DiscoverScreenProps {
@@ -97,6 +100,8 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     if (!selectedCollectionId) return null;
     return FASHION_COLLECTIONS.find((c) => c.id === selectedCollectionId) || null;
   }, [selectedCollectionId]);
+
+  const hasCatalogue = FASHION_LOOKS.length > 0;
 
   const handleClearFilters = () => {
     setSearchQuery('');
@@ -173,6 +178,45 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         />
       ) : (
         <div className="space-y-10">
+          {!hasCatalogue ? (
+            <section className="rounded-3xl border border-[#242326]/10 bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] p-6 sm:p-8 text-left space-y-5">
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9C6A61]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
+                  <span>Built from your closet</span>
+                </div>
+                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
+                  Your looks live here
+                </h2>
+                <p className="text-sm text-[#5C585E] max-w-2xl leading-relaxed">
+                  Upload your own photos, let the stylist build outfits from your wardrobe, and shop live
+                  South African retailers. Looks you keep show up in Saved Looks.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  { label: 'Saved Looks', hint: 'Outfits you kept', icon: Heart, onClick: () => setActiveTab('saved') },
+                  { label: 'Wardrobe', hint: 'Upload your own pieces', icon: Shirt, onClick: () => onNavigate('wardrobe') },
+                  { label: 'Stylist', hint: 'Outfits from your closet', icon: MessageCircle, onClick: () => onNavigate('stylist') },
+                  { label: 'Shop', hint: 'Live retailer listings', icon: ShoppingBag, onClick: () => onNavigate('shop') },
+                ].map(({ label, hint, icon: Icon, onClick }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={onClick}
+                    className="text-left rounded-2xl bg-white border border-[#242326]/10 p-4 hover:border-[#9C6A61]/40 hover:shadow-xs transition-all cursor-pointer"
+                  >
+                    <span className="w-9 h-9 rounded-full bg-[#FAF7F2] text-[#9C6A61] flex items-center justify-center mb-3">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <span className="block text-sm font-semibold text-[#242326]">{label}</span>
+                    <span className="block text-xs text-[#5C585E] mt-0.5">{hint}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : (
+          <>
           {/* 1. Search Field */}
           <div className="relative max-w-xl">
             <div className="relative flex items-center">
@@ -240,45 +284,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             </div>
           )}
 
-          {!searchQuery && !selectedCollectionId && selectedCategory === 'All Styles' && curatedLooks.length === 0 && FASHION_COLLECTIONS.length === 0 && (
-            <section className="rounded-3xl border border-[#242326]/10 bg-white p-6 sm:p-8 text-left space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9C6A61]">
-                <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
-                <span>Real pieces only</span>
-              </div>
-              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
-                No saved looks yet
-              </h2>
-              <p className="text-sm text-[#5C585E] max-w-2xl leading-relaxed">
-                Open Saved Looks for outfits you kept,
-                ask the stylist to build from your wardrobe, or shop live South African retailers.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('saved')}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#242326] text-white cursor-pointer"
-                >
-                  Open saved looks
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('stylist')}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF7F2] text-[#242326] border border-[#242326]/10 cursor-pointer"
-                >
-                  Ask stylist
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('shop')}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF7F2] text-[#242326] border border-[#242326]/10 cursor-pointer"
-                >
-                  Shop live retailers
-                </button>
-              </div>
-            </section>
-          )}
-
           {/* 5. Outfit Discovery Gallery */}
           <section className="space-y-4 pt-2">
             <div className="flex items-baseline justify-between border-b border-[#242326]/10 pb-3">
@@ -337,6 +342,8 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               </div>
             )}
           </section>
+          </>
+          )}
         </div>
       )}
 

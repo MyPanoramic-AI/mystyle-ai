@@ -5,10 +5,15 @@
 
 import React, { useState } from 'react';
 import { BEAUTY_INSPIRATIONS } from '../../data/mockData';
-import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
-import { Sparkles, ArrowRight, Eye, Heart } from 'lucide-react';
+import { Sparkles, ArrowRight, Eye, Scissors, Palette, Hand, type LucideIcon } from 'lucide-react';
+
+const BEAUTY_ICONS: Record<string, LucideIcon> = {
+  'beauty-hair': Scissors,
+  'beauty-makeup': Palette,
+  'beauty-nails': Hand,
+};
 
 interface BeautySectionProps {
   onAskBeautyAdvice: (category: string) => void;
@@ -63,33 +68,28 @@ export const BeautySection: React.FC<BeautySectionProps> = ({
               if (e.key === 'Enter' || e.key === ' ') setSelectedBeauty(item);
             }}
           >
-            {/* Image Showcase (4:3 aspect ratio) */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E5CDBE]/20">
-              <ImageWithFallback
-                src={item.imageUrl}
-                alt={item.title}
-                fallbackTitle={item.title}
-                className="w-full h-full"
-                imageClassName="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#242326]/80 via-[#242326]/20 to-transparent" />
-
-              {/* Tagline pill */}
-              <div className="absolute bottom-3 left-3 right-3 text-white">
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-[#E5CDBE] block mb-0.5">
+            {/* Icon / gradient header - no photography */}
+            <div className="relative w-full overflow-hidden bg-linear-to-br from-[#FAF7F2] via-[#F6F2EC] to-[#E5CDBE]/50 px-4 py-5 flex items-center gap-3">
+              {(() => {
+                const Icon = BEAUTY_ICONS[item.id] ?? Sparkles;
+                return (
+                  <span className="w-11 h-11 shrink-0 rounded-full bg-white border border-[#242326]/8 shadow-2xs flex items-center justify-center text-[#9C6A61]">
+                    <Icon className="w-5 h-5" />
+                  </span>
+                );
+              })()}
+              <div className="min-w-0">
+                <span className="text-[10px] font-semibold tracking-wider uppercase text-[#866a40] block mb-0.5">
                   Beauty Studio
                 </span>
-                <h3 className="font-serif text-base font-semibold leading-tight">
+                <h3 className="font-serif text-base font-semibold leading-tight text-[#242326]">
                   {item.title}
                 </h3>
               </div>
-
-              {/* Hover inspect pill */}
-              <div className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center text-[#242326] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
+              <div className="ml-auto w-7 h-7 rounded-full bg-white/85 flex items-center justify-center text-[#242326] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
                 <Eye className="w-3.5 h-3.5" />
               </div>
             </div>
-
             {/* Description */}
             <div className="p-4 sm:p-5 flex flex-col justify-between flex-1">
               <div>
@@ -119,16 +119,6 @@ export const BeautySection: React.FC<BeautySectionProps> = ({
           subtitle={selectedBeauty.tagline}
         >
           <div className="space-y-4">
-            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E5CDBE]/20 border border-[#242326]/10">
-              <ImageWithFallback
-                src={selectedBeauty.imageUrl}
-                alt={selectedBeauty.title}
-                fallbackTitle={selectedBeauty.title}
-                className="w-full h-full"
-                imageClassName="object-cover"
-              />
-            </div>
-
             <div className="p-4 rounded-xl bg-white border border-[#242326]/8 shadow-2xs">
               <div className="flex items-center gap-2 mb-1.5 text-xs font-semibold text-[#91635a]">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -140,7 +130,7 @@ export const BeautySection: React.FC<BeautySectionProps> = ({
             </div>
 
             <div className="p-3.5 rounded-xl bg-[#F6F2EC] border border-[#242326]/8 text-xs text-[#5C585E]">
-              Full interactive beauty palette mixing, nail swatch mapping, and salon referral tools are coming in Phase 3.
+              Open the Beauty Studio for hairstyle, makeup and nail ideas matched to your colours.
             </div>
 
             <div className="pt-2 border-t border-[#242326]/8 flex justify-end gap-2">

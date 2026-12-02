@@ -17,20 +17,6 @@ import {
 import { resolveStylistPersona } from './stylistPersona';
 import { garmentFollowUpActions } from './garmentFollowUps';
 
-import heroEditorialImg from '../assets/images/hero_editorial_fashion_1791978397716.jpg';
-import dateNightImg from '../assets/images/fashion_date_night_1791978397788.jpg';
-import weddingGuestImg from '../assets/images/fashion_wedding_guest_1791978399342.jpg';
-import workOfficeImg from '../assets/images/fashion_work_office_1791978399975.jpg';
-import weekendCasualImg from '../assets/images/fashion_weekend_casual_1791978401075.jpg';
-import specialGalaImg from '../assets/images/fashion_special_gala_1791978474099.jpg';
-import holidayResortImg from '../assets/images/fashion_holiday_resort_1791978473683.jpg';
-import occasionDinnerFriendsImg from '../assets/images/occasion_dinner_friends_1791981235791.jpg';
-import occasionFamilyOutingImg from '../assets/images/occasion_family_outing_1791981234661.jpg';
-import beautyHairstylesImg from '../assets/images/beauty_hairstyles_1791981235184.jpg';
-import beautyMakeupImg from '../assets/images/beauty_makeup_1791981236922.jpg';
-import beautyNailsImg from '../assets/images/beauty_nails_1791981236875.jpg';
-import styleMinimalImg from '../assets/images/style_modern_minimal_1791980327769.jpg';
-import styleClassicImg from '../assets/images/style_classic_tailored_1791980329558.jpg';
 
 // Curated outfit recommendation catalog
 export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
@@ -39,7 +25,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Midnight Emerald Drape & Silk Slip',
     aesthetic: 'Chic & Sophisticated',
     occasion: 'Intimate Dinner & Evening Drinks',
-    imageUrl: dateNightImg,
+    imageUrl: '',
     matchScore: 98,
     totalEstimatedZar: 2450,
     stylistRationale:
@@ -79,7 +65,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Champagne Garden Jacquard & Gold Accents',
     aesthetic: 'Romantic & Refined',
     occasion: 'Estate Garden Wedding',
-    imageUrl: weddingGuestImg,
+    imageUrl: '',
     matchScore: 96,
     totalEstimatedZar: 2850,
     stylistRationale:
@@ -119,7 +105,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Sculptural Sand Monotone Boardroom Suit',
     aesthetic: 'Classic & Executive Tailoring',
     occasion: 'Executive Boardroom & Client Meetings',
-    imageUrl: workOfficeImg,
+    imageUrl: '',
     matchScore: 99,
     totalEstimatedZar: 2699,
     stylistRationale:
@@ -159,7 +145,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Oatmeal Cashmere & Fluid Denim',
     aesthetic: 'Effortless Off-Duty Luxury',
     occasion: 'Saturday Brunch & Gallery Walking',
-    imageUrl: weekendCasualImg,
+    imageUrl: '',
     matchScore: 94,
     totalEstimatedZar: 1850,
     stylistRationale:
@@ -199,7 +185,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Architectural Obsidian Column Gown',
     aesthetic: 'High-Fashion Gala & Black-Tie',
     occasion: 'Charity Gala & Red Carpet',
-    imageUrl: specialGalaImg,
+    imageUrl: '',
     matchScore: 97,
     totalEstimatedZar: 3200,
     stylistRationale:
@@ -239,7 +225,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Terracotta Linen & Woven Raffia',
     aesthetic: 'Breezy Mediterranean Resort',
     occasion: 'Coastal Getaway & Sun-Drenched Terrace',
-    imageUrl: holidayResortImg,
+    imageUrl: '',
     matchScore: 95,
     totalEstimatedZar: 1750,
     stylistRationale:
@@ -279,7 +265,7 @@ export const OUTFIT_CATALOG: Record<string, StylistOutfitRecommendation> = {
     title: 'Contemporary Midi & Sculptural Accessories',
     aesthetic: 'Modern Chic & Vibrant',
     occasion: 'Bistro Dinner & Rooftop Cocktails',
-    imageUrl: occasionDinnerFriendsImg,
+    imageUrl: '',
     matchScore: 95,
     totalEstimatedZar: 2100,
     stylistRationale:
@@ -321,7 +307,6 @@ export const BEAUTY_TIPS: Record<string, StylistBeautyTip> = {
     hairstyle: {
       title: 'Soft Hollywood Waves or Polished Low Chignon',
       description: 'Defined parted waves with a high-shine serum finish, framing cheekbones elegantly.',
-      imageUrl: beautyHairstylesImg,
     },
     makeup: {
       title: 'Warm Bronze Smokey Eye with Velvet Nude Lip',
@@ -338,7 +323,6 @@ export const BEAUTY_TIPS: Record<string, StylistBeautyTip> = {
     hairstyle: {
       title: 'Sleek Claw-Clip French Twist or Textured Ponytail',
       description: 'Effortless face-framing tendrils pulled back into a minimalist tortoiseshell clip.',
-      imageUrl: beautyHairstylesImg,
     },
     makeup: {
       title: 'Dewy Clean Girl Glow with Tinted Lip Oil',
