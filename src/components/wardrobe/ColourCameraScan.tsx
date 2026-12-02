@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Check, X } from 'lucide-react';
+import { Camera, Check, RefreshCw, X } from 'lucide-react';
 
 interface ColourCameraScanProps {
   isOpen: boolean;
@@ -50,7 +50,8 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const [hex, setHex] = useState('#9C6A61');
+  const [liveHex, setLiveHex] = useState('#9C6A61');
+  const [pendingHex, setPendingHex] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -58,29 +59,18 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
     if (!isOpen) return;
 
     let cancelled = false;
-    let raf = 0;
+    setPendingHex(null);
+    setLiveHex('#9C6A61');
+    setReady(false);
+    setError(null);
 
     const stopStream = () => {
-      if (raf) cancelAnimationFrame(raf);
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       if (videoRef.current) videoRef.current.srcObject = null;
     };
 
-    const tick = () => {
-      if (cancelled) return;
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      if (video && canvas) {
-        const sampled = sampleCentreColour(video, canvas);
-        if (sampled) setHex(sampled);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-
     const start = async () => {
-      setError(null);
-      setReady(false);
       if (!navigator.mediaDevices?.getUserMedia) {
         setError('Camera access is not available in this browser.');
         return;
@@ -105,7 +95,6 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
         await video.play();
         if (cancelled) return;
         setReady(true);
-        raf = requestAnimationFrame(tick);
       } catch {
         if (!cancelled) {
           setError('Could not open the camera. Allow camera access, then try again.');
@@ -121,7 +110,30 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || !ready || pendingHex) return;
+    let raf = 0;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled) return;
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      if (video && canvas) {
+        const sampled = sampleCentreColour(video, canvas);
+        if (sampled) setLiveHex(sampled);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [isOpen, ready, pendingHex]);
+
   if (!isOpen) return null;
+
+  const confirming = Boolean(pendingHex);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
@@ -135,7 +147,7 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
               Colour scan
             </p>
             <h3 className="font-serif text-base font-semibold text-[#242326]">
-              Point at the fabric
+              {confirming ? 'Confirm this colour' : 'Point at the fabric'}
             </h3>
           </div>
           <button
@@ -149,7 +161,7 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
         </div>
 
         <div className="p-4 space-y-3">
-          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#242326]">
+          <div className={`relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#242326] ${confirming ? 'hidden' : ''}`}>
             <video
               ref={videoRef}
               playsInline
@@ -167,9 +179,9 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
                   <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-black/55 text-white text-[11px] font-medium backdrop-blur-xs">
                     <span
                       className="w-4 h-4 rounded-full border border-white/70 shrink-0"
-                      style={{ backgroundColor: hex }}
+                      style={{ backgroundColor: liveHex }}
                     />
-                    {hex}
+                    {liveHex}
                   </div>
                 </div>
               </>
@@ -182,32 +194,75 @@ export const ColourCameraScan: React.FC<ColourCameraScanProps> = ({
             )}
           </div>
 
-          {error ? (
-            <p className="text-xs text-[#91635a] leading-relaxed">{error}</p>
-          ) : (
-            <p className="text-xs text-[#5C585E] leading-relaxed">
-              Hold the garment under the centre circle. The sampled colour updates live — tap use when it matches.
-            </p>
-          )}
+          {confirming ? (
+            <>
+              <div className="rounded-2xl border border-[#242326]/10 bg-[#F6F2EC]/50 p-5 text-center space-y-4">
+                <div
+                  className="mx-auto w-24 h-24 rounded-full border-2 border-white shadow-md"
+                  style={{ backgroundColor: pendingHex ?? liveHex }}
+                  aria-hidden="true"
+                />
+                <div className="space-y-1">
+                  <p className="font-serif text-lg font-semibold text-[#242326]">
+                    Is this the correct colour?
+                  </p>
+                  <p className="text-xs text-[#5C585E]">
+                    Sampled as <span className="font-semibold text-[#242326]">{pendingHex}</span>
+                  </p>
+                </div>
+              </div>
 
-          <div className="flex items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold border border-[#242326]/12 text-[#242326] hover:bg-[#F6F2EC] cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={!ready || Boolean(error)}
-              onClick={() => onCapture(hex)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#242326] text-white hover:bg-[#3a383c] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <Check className="w-3.5 h-3.5" />
-              Use this colour
-            </button>
-          </div>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingHex(null)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-[#242326]/12 text-[#242326] hover:bg-[#F6F2EC] cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  No, scan again
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pendingHex) onCapture(pendingHex);
+                  }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#9C6A61] text-white hover:bg-[#8A5B53] cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Yes, use it
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {error ? (
+                <p className="text-xs text-[#91635a] leading-relaxed">{error}</p>
+              ) : (
+                <p className="text-xs text-[#5C585E] leading-relaxed">
+                  Hold the garment under the centre circle, then capture when the sample looks right.
+                </p>
+              )}
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold border border-[#242326]/12 text-[#242326] hover:bg-[#F6F2EC] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!ready || Boolean(error)}
+                  onClick={() => setPendingHex(liveHex)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#242326] text-white hover:bg-[#3a383c] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  Capture colour
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
