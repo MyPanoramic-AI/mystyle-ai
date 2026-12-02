@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavigationTab } from '../../types';
 import { TopHeader } from './TopHeader';
 import { BottomNav } from './BottomNav';
+import { useNavTabSwipe } from '../../hooks/useNavTabSwipe';
 
 import { MembershipSubpageTab } from '../../types/membership';
 
@@ -22,6 +23,23 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
+function useIsMobileNavViewport(): boolean {
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 1023px)').matches;
+  });
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const onChange = () => setIsMobile(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
+
 export const AppShell: React.FC<AppShellProps> = ({
   currentTab,
   onNavigate,
@@ -35,9 +53,14 @@ export const AppShell: React.FC<AppShellProps> = ({
   // Chat screens need a fixed viewport height so the message list scrolls in-place.
   // Subpages opened from stylist (privacy, membership, etc.) must be able to scroll.
   const lockViewport = currentTab === 'stylist' && !allowPageScroll;
+  const shellRef = useRef<HTMLDivElement>(null);
+  const isMobileNav = useIsMobileNavViewport();
+
+  useNavTabSwipe(isMobileNav, currentTab, onNavigate, shellRef);
 
   return (
     <div
+      ref={shellRef}
       className={`${
         lockViewport ? 'h-dvh max-h-dvh overflow-hidden' : 'min-h-dvh'
       } flex flex-col bg-[#F6F2EC] text-[#242326] overflow-x-clip w-full min-w-0`}
