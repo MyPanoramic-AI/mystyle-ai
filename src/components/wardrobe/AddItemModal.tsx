@@ -3,14 +3,28 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   WardrobeCategory,
   WardrobeSeason,
   WardrobeOccasion,
   WardrobeItem,
 } from '../../types/wardrobe';
+import { SOUTH_AFRICAN_RETAILERS } from '../../data/saRetailers';
 import { X, Plus, Upload, Check } from 'lucide-react';
+
+const DEFAULT_BRAND = 'Woolworths';
+
+function resolveBrandOption(value?: string | null): string {
+  const raw = (value || '').trim();
+  if (!raw) return DEFAULT_BRAND;
+  const exact = SOUTH_AFRICAN_RETAILERS.find((name) => name.toLowerCase() === raw.toLowerCase());
+  if (exact) return exact;
+  const partial = SOUTH_AFRICAN_RETAILERS.find((name) =>
+    raw.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(raw.toLowerCase()),
+  );
+  return partial ?? raw;
+}
 
 interface AddItemModalProps {
   isOpen: boolean;
@@ -112,7 +126,14 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const [name, setName] = useState(initial?.name ?? '');
   const [category, setCategory] = useState<WardrobeCategory>(initial?.category ?? 'tops');
   const [subcategory, setSubcategory] = useState(initial?.subcategory ?? 'Blouse');
-  const [brand, setBrand] = useState(initial?.brand ?? 'Woolworths Studio W');
+  const [brand, setBrand] = useState(() => resolveBrandOption(initial?.brand ?? DEFAULT_BRAND));
+  const brandOptions = useMemo(() => {
+    const options = [...SOUTH_AFRICAN_RETAILERS] as string[];
+    if (brand && !options.some((name) => name.toLowerCase() === brand.toLowerCase())) {
+      options.unshift(brand);
+    }
+    return options;
+  }, [brand]);
   const [sizeLabel, setSizeLabel] = useState(initial?.sizeLabel ?? '');
   const [selectedColours, setSelectedColours] = useState<ColourSwatch[]>(() => parseInitialColours(initial));
   const [customHex, setCustomHex] = useState('#9C6A61');
@@ -345,13 +366,17 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               <label className="text-xs font-semibold text-[#242326] block mb-1">
                 Brand / Retailer
               </label>
-              <input
-                type="text"
+              <select
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                placeholder="e.g. Woolworths Studio W, Country Road, Poetry"
-                className="w-full px-3 py-2 text-xs bg-white border border-[#242326]/15 rounded-xl focus:outline-none focus:border-[#9C6A61]"
-              />
+                className="w-full px-3 py-2 text-xs bg-white border border-[#242326]/15 rounded-xl focus:outline-none focus:border-[#9C6A61] cursor-pointer"
+              >
+                {brandOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
