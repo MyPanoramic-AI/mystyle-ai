@@ -86,7 +86,7 @@ export function mapSourceToUiProduct(product: SourceProduct): UiProduct {
 
   return {
     id,
-    name: product.title,
+    name: cleanListingTitle(product.title),
     category: inferCategory(product),
     colour: product.colour || 'Assorted',
     sizes: uniqueSizes,
@@ -116,6 +116,13 @@ export function mapSourceToUiProduct(product: SourceProduct): UiProduct {
     isLiveOffer: true,
     isDemoSale: Boolean(originalZar && priceZar && originalZar > priceZar),
   };
+}
+
+function cleanListingTitle(raw: string): string {
+  return raw
+    .replace(/^go to product:\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function inferCategory(product: SourceProduct): UiProductCategory {

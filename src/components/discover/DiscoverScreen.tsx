@@ -7,7 +7,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { FashionLook } from '../../types/discover';
 import type { UserProfile, NavigationTab } from '../../types';
 import type { PreloadedGarment, Product, ProductCategory } from '../../types/shop';
-import { ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
+import { clearLiveCatalogueCache, ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
+import { searchShopProducts } from '../../services/shopSearchApi';
 import { SavedLooksView } from './SavedLooksView';
 import { ProductCard } from '../shop/ProductCard';
 import { ProductDetailModal } from '../shop/ProductDetailModal';
@@ -87,18 +88,35 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   }, [searchQuery, activeStyleId, activeStyle.q, profile]);
 
   useEffect(() => {
+    // Drop any session cache that still holds pre-fix blank scrapes (e.g. "Go to Product: …").
+    clearLiveCatalogueCache();
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setLoadError(null);
-    void ensureLiveCatalogueSearch({
+    const category = searchQuery.trim() ? null : (activeStyle.category ?? null);
+
+    // Fresh shop search — do not reuse a forever-cache of blank listing tiles.
+    void searchShopProducts({
       q: resolvedQuery,
-      category: searchQuery.trim() ? null : (activeStyle.category ?? null),
+      category,
+      pageSize: 24,
     })
-      .then((list) => {
+      .then(async (result) => {
         if (cancelled) return;
-        // Prefer listings that actually have a retailer photo — blank tiles confuse shoppers.
-        const withPhotos = list.filter((product) => Boolean(product.imageUrl?.trim()));
-        setProducts(withPhotos.length ? withPhotos : list);
+        let list = result.products.filter((product) => Boolean(product.imageUrl?.trim()));
+        if (list.length === 0) {
+          // One forced catalogue refresh in case a sibling surface primed a bad cache.
+          list = await ensureLiveCatalogueSearch({
+            q: resolvedQuery,
+            category,
+            forceRefresh: true,
+          });
+        }
+        if (cancelled) return;
+        setProducts(list);
         setLoading(false);
       })
       .catch(() => {
