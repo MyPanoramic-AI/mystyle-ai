@@ -3,37 +3,38 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
-import {
-  FashionLook,
-  FashionCollection,
-  FashionCategoryType,
-} from '../../types/discover';
-import { UserProfile, NavigationTab } from '../../types';
-import {
-  STYLE_CATEGORIES,
-  FASHION_COLLECTIONS,
-  FASHION_LOOKS,
-  getCuratedLooksForProfile,
-  searchFashionLooks,
-} from '../../data/discoverData';
-import { OutfitCard } from './OutfitCard';
-import { OutfitDetailView } from './OutfitDetailView';
+import React, { useEffect, useMemo, useState } from 'react';
+import type { FashionLook } from '../../types/discover';
+import type { UserProfile, NavigationTab } from '../../types';
+import type { PreloadedGarment, Product, ProductCategory } from '../../types/shop';
+import { ensureLiveCatalogueSearch } from '../../services/liveCatalogueCache';
 import { SavedLooksView } from './SavedLooksView';
-import { savedLooksService } from '../../services/savedLooksService';
+import { ProductCard } from '../shop/ProductCard';
+import { ProductDetailModal } from '../shop/ProductDetailModal';
 import {
   Search,
   X,
   Sparkles,
   ArrowLeft,
   Heart,
-  SlidersHorizontal,
   Compass,
-  Filter,
   Shirt,
   MessageCircle,
   ShoppingBag,
+  Loader2,
 } from 'lucide-react';
+
+const STYLE_QUERIES: Array<{ id: string; label: string; q: string; category?: ProductCategory | null }> = [
+  { id: 'all', label: 'For you', q: 'women dresses tops trousers jackets shoes' },
+  { id: 'elegant', label: 'Elegant', q: 'women elegant dress blazer midi' },
+  { id: 'casual', label: 'Casual', q: 'women casual jeans knit top sneakers' },
+  { id: 'professional', label: 'Work', q: 'women work blazer trousers shirt office' },
+  { id: 'minimal', label: 'Minimal', q: 'women minimal cream linen trousers shirt' },
+  { id: 'evening', label: 'Evening', q: 'women evening dress heels clutch' },
+  { id: 'dresses', label: 'Dresses', q: 'women dress', category: 'Dresses' },
+  { id: 'tops', label: 'Tops', q: 'women blouse top shirt', category: 'Tops & Blouses' },
+  { id: 'shoes', label: 'Shoes', q: 'women shoes heels sneakers', category: 'Shoes' },
+];
 
 interface DiscoverScreenProps {
   profile: UserProfile;
@@ -43,36 +44,32 @@ interface DiscoverScreenProps {
   onTryThisLook: (look: FashionLook) => void;
   onAskMyStylist: (look: FashionLook) => void;
   onFindSimilarClothes: (look: FashionLook) => void;
+  onSendToTryOn?: (garment: PreloadedGarment) => void;
   onBackToHome: () => void;
+}
+
+function buildProfileQuery(profile: UserProfile): string {
+  const styles = (profile.styles || []).filter(Boolean).slice(0, 2).join(' ');
+  const colours = (profile.colours?.favoriteColors || []).slice(0, 2).join(' ');
+  const bits = ['women', styles, colours, 'outfit'].filter(Boolean);
+  return bits.join(' ').trim() || 'women fashion clothing';
 }
 
 export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   profile,
-  initialCollectionId,
-  initialSelectedLookId,
   onNavigate,
   onTryThisLook,
-  onAskMyStylist,
-  onFindSimilarClothes,
+  onSendToTryOn,
   onBackToHome,
 }) => {
-  // Navigation / active sub-view
+  // onAskMyStylist / onFindSimilarClothes remain on the props contract for App wiring.
   const [activeTab, setActiveTab] = useState<'browse' | 'saved'>('browse');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<FashionCategoryType>('All Styles');
-  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(
-    initialCollectionId || null
-  );
-
-  // Selected look for detail view
-  const [selectedLook, setSelectedLook] = useState<FashionLook | null>(() => {
-    if (initialSelectedLookId) {
-      return FASHION_LOOKS.find((l) => l.id === initialSelectedLookId) || null;
-    }
-    return null;
-  });
-
-  // Toast feedback
+  const [activeStyleId, setActiveStyleId] = useState('all');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -80,42 +77,53 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  // Curated looks for the customer's style profile
-  const curatedLooks = useMemo(() => {
-    return getCuratedLooksForProfile(profile.styles);
-  }, [profile.styles]);
+  const activeStyle = STYLE_QUERIES.find((s) => s.id === activeStyleId) || STYLE_QUERIES[0]!;
 
-  // Main filtered gallery looks
-  const filteredGalleryLooks = useMemo(() => {
-    let looks = searchFashionLooks(searchQuery, selectedCategory);
+  const resolvedQuery = useMemo(() => {
+    const typed = searchQuery.trim();
+    if (typed) return typed;
+    if (activeStyleId === 'all') return buildProfileQuery(profile);
+    return activeStyle.q;
+  }, [searchQuery, activeStyleId, activeStyle.q, profile]);
 
-    if (selectedCollectionId) {
-      looks = looks.filter((l) => l.collectionIds.includes(selectedCollectionId));
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    void ensureLiveCatalogueSearch({
+      q: resolvedQuery,
+      category: searchQuery.trim() ? null : (activeStyle.category ?? null),
+    })
+      .then((list) => {
+        if (cancelled) return;
+        setProducts(list);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setProducts([]);
+        setLoadError('Live retailer search is unavailable right now.');
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedQuery, activeStyle.category, searchQuery]);
+
+  const handleTryProduct = (garment: PreloadedGarment) => {
+    if (onSendToTryOn) {
+      onSendToTryOn(garment);
+      return;
     }
-
-    return looks;
-  }, [searchQuery, selectedCategory, selectedCollectionId]);
-
-  const activeCollection = useMemo(() => {
-    if (!selectedCollectionId) return null;
-    return FASHION_COLLECTIONS.find((c) => c.id === selectedCollectionId) || null;
-  }, [selectedCollectionId]);
-
-  const hasCatalogue = FASHION_LOOKS.length > 0;
-
-  const handleClearFilters = () => {
-    setSearchQuery('');
-    setSelectedCategory('All Styles');
-    setSelectedCollectionId(null);
+    onNavigate('try-on');
   };
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-fadeIn pb-12">
-      {/* Top Navigation & Header */}
       <div className="space-y-4">
-        {/* Back and Tab Switcher */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button
+            type="button"
             onClick={onBackToHome}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C585E] hover:text-[#242326] transition-colors cursor-pointer self-start"
           >
@@ -123,9 +131,9 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             <span>Back to Home</span>
           </button>
 
-          {/* Browse vs Saved Toggle */}
           <div className="flex items-center gap-1 p-1 bg-[#F6F2EC] rounded-full border border-[#242326]/5 text-xs self-start sm:self-auto">
             <button
+              type="button"
               onClick={() => setActiveTab('browse')}
               className={`px-3.5 py-1.5 rounded-full font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'browse'
@@ -137,6 +145,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               <span>Discover</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('saved')}
               className={`px-3.5 py-1.5 rounded-full font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'saved'
@@ -150,225 +159,201 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           </div>
         </div>
 
-        {/* Header Titles */}
         {activeTab === 'browse' ? (
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold tracking-wider uppercase text-[#9C6A61]">
-                Your looks
+                Live SA retailers
               </span>
-              <span className="text-xs text-[#5C585E]">· Wardrobe & stylist</span>
+              <span className="text-xs text-[#5C585E]">· Listing photos only</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#242326] tracking-tight mt-1">
               Discover Your Next Look
             </h1>
             <p className="text-sm text-[#5C585E] max-w-xl mt-1 leading-relaxed">
-              Save looks from your wardrobe and stylist, or shop live SA retailers.
+              Browse real products from South African retailers, try them in the Fitting Room, or ask your stylist to build from your wardrobe.
             </p>
           </div>
         ) : null}
       </div>
 
-      {/* Main Tab Content */}
       {activeTab === 'saved' ? (
         <SavedLooksView
-          onOpenOutfit={(look) => setSelectedLook(look)}
+          onOpenOutfit={(look) => onTryThisLook(look)}
           onExploreDiscover={() => setActiveTab('browse')}
           onToast={showToast}
         />
       ) : (
-        <div className="space-y-10">
-          {!hasCatalogue ? (
-            <section className="rounded-3xl border border-[#242326]/10 bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] p-6 sm:p-8 text-left space-y-5">
-              <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9C6A61]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#B49361]" />
-                  <span>Built from your closet</span>
-                </div>
-                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
-                  Your looks live here
-                </h2>
-                <p className="text-sm text-[#5C585E] max-w-2xl leading-relaxed">
-                  Upload your own photos, let the stylist build outfits from your wardrobe, and shop live
-                  South African retailers. Looks you keep show up in Saved Looks.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {[
-                  { label: 'Saved Looks', hint: 'Outfits you kept', icon: Heart, onClick: () => setActiveTab('saved') },
-                  { label: 'Wardrobe', hint: 'Upload your own pieces', icon: Shirt, onClick: () => onNavigate('wardrobe') },
-                  { label: 'Stylist', hint: 'Outfits from your closet', icon: MessageCircle, onClick: () => onNavigate('stylist') },
-                  { label: 'Shop', hint: 'Live retailer listings', icon: ShoppingBag, onClick: () => onNavigate('shop') },
-                ].map(({ label, hint, icon: Icon, onClick }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={onClick}
-                    className="text-left rounded-2xl bg-white border border-[#242326]/10 p-4 hover:border-[#9C6A61]/40 hover:shadow-xs transition-all cursor-pointer"
-                  >
-                    <span className="w-9 h-9 rounded-full bg-[#FAF7F2] text-[#9C6A61] flex items-center justify-center mb-3">
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <span className="block text-sm font-semibold text-[#242326]">{label}</span>
-                    <span className="block text-xs text-[#5C585E] mt-0.5">{hint}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ) : (
-          <>
-          {/* 1. Search Field */}
-          <div className="relative max-w-xl">
-            <div className="relative flex items-center">
-              <Search className="absolute left-4 w-4 h-4 text-[#5C585E] pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search styles, outfits or occasions (e.g. black dress, wedding, office)..."
-                className="w-full bg-white text-[#242326] placeholder-[#5C585E]/60 text-xs sm:text-sm pl-11 pr-10 py-3 rounded-2xl border border-[#242326]/12 focus:border-[#9C6A61] focus:ring-1 focus:ring-[#9C6A61] outline-none shadow-2xs transition-all"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2 w-9 h-9 rounded-full hover:bg-[#F6F2EC] text-[#5C585E] flex items-center justify-center cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* 2. Style Category Filters (Horizontally Scrollable) */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-              {STYLE_CATEGORIES.map((cat) => {
-                const isActive = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#9C6A61] text-white border-[#9C6A61] shadow-2xs font-semibold'
-                        : 'bg-white hover:bg-[#FAF7F2] text-[#5C585E] hover:text-[#242326] border-[#242326]/10'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Active Collection Filter Bar (if user filtered by collection) */}
-          {activeCollection && (
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#9C6A61]/30">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-[#9C6A61]" />
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#9C6A61]">
-                    Viewing Collection:
-                  </span>
-                  <p className="text-xs font-semibold text-[#242326]">{activeCollection.title}</p>
-                </div>
-              </div>
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: 'Saved Looks', hint: 'Looks you kept', icon: Heart, onClick: () => setActiveTab('saved') },
+              { label: 'Wardrobe', hint: 'Your own pieces', icon: Shirt, onClick: () => onNavigate('wardrobe') },
+              { label: 'Stylist', hint: 'Outfit ideas from your closet', icon: MessageCircle, onClick: () => onNavigate('stylist') },
+              { label: 'Shop', hint: 'Full catalogue search', icon: ShoppingBag, onClick: () => onNavigate('shop') },
+            ].map(({ label, hint, icon: Icon, onClick }) => (
               <button
-                onClick={() => setSelectedCollectionId(null)}
-                className="text-xs font-medium text-[#9C6A61] hover:text-[#242326] inline-flex items-center gap-1.5 min-h-10 px-2.5 rounded-xl cursor-pointer"
+                key={label}
+                type="button"
+                onClick={onClick}
+                className="text-left rounded-2xl bg-white border border-[#242326]/10 p-4 hover:border-[#9C6A61]/40 hover:shadow-xs transition-all cursor-pointer"
               >
-                <span>Clear collection filter</span>
-                <X className="w-3.5 h-3.5" />
+                <span className="w-9 h-9 rounded-full bg-[#FAF7F2] text-[#9C6A61] flex items-center justify-center mb-3">
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span className="block text-sm font-semibold text-[#242326]">{label}</span>
+                <span className="block text-xs text-[#5C585E] mt-0.5">{hint}</span>
               </button>
-            </div>
-          )}
+            ))}
+          </div>
 
-          {/* 5. Outfit Discovery Gallery */}
-          <section className="space-y-4 pt-2">
-            <div className="flex items-baseline justify-between border-b border-[#242326]/10 pb-3">
+          <div className="relative max-w-xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5C585E] pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search live listings (e.g. black midi dress, white sneakers)…"
+              className="w-full bg-white text-[#242326] placeholder-[#5C585E]/60 text-xs sm:text-sm pl-11 pr-10 py-3 rounded-2xl border border-[#242326]/12 focus:border-[#9C6A61] focus:ring-1 focus:ring-[#9C6A61] outline-none shadow-2xs transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full hover:bg-[#F6F2EC] text-[#5C585E] flex items-center justify-center cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {STYLE_QUERIES.map((style) => {
+              const isActive = activeStyleId === style.id && !searchQuery.trim();
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveStyleId(style.id);
+                    setSearchQuery('');
+                  }}
+                  className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#9C6A61] text-white border-[#9C6A61] shadow-2xs font-semibold'
+                      : 'bg-white hover:bg-[#FAF7F2] text-[#5C585E] hover:text-[#242326] border-[#242326]/10'
+                  }`}
+                >
+                  {style.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <section className="space-y-4 pt-1">
+            <div className="flex items-baseline justify-between border-b border-[#242326]/10 pb-3 gap-3">
               <div>
                 <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326]">
-                  {selectedCategory !== 'All Styles' ? `${selectedCategory} Looks` : 'All Outfit Inspirations'}
+                  {searchQuery.trim()
+                    ? `Results for “${searchQuery.trim()}”`
+                    : activeStyleId === 'all'
+                      ? 'Picked for your style'
+                      : `${activeStyle.label} inspiration`}
                 </h2>
                 <p className="text-xs text-[#5C585E] mt-0.5">
-                  Showing {filteredGalleryLooks.length} {filteredGalleryLooks.length === 1 ? 'outfit' : 'outfits'}
-                  {searchQuery ? ` matching "${searchQuery}"` : ''}
+                  {loading
+                    ? 'Searching live retailers…'
+                    : `${products.length} ${products.length === 1 ? 'listing' : 'listings'} from SA stores`}
                 </p>
               </div>
-
-              {(searchQuery || selectedCategory !== 'All Styles' || selectedCollectionId) && (
-                <button
-                  onClick={handleClearFilters}
-                  className="text-xs font-semibold text-[#9C6A61] hover:text-[#242326] transition-colors cursor-pointer"
-                >
-                  Reset all filters
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => onNavigate('shop')}
+                className="text-xs font-semibold text-[#9C6A61] hover:text-[#242326] transition-colors cursor-pointer shrink-0"
+              >
+                Open Shop
+              </button>
             </div>
 
-            {/* Gallery Grid: 2-column mobile, multi-column desktop */}
-            {filteredGalleryLooks.length > 0 ? (
+            {loading ? (
+              <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#5C585E]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#9C6A61]" />
+                Loading live listings…
+              </div>
+            ) : loadError ? (
+              <div className="rounded-3xl bg-white border border-[#242326]/10 p-8 text-center max-w-md mx-auto space-y-3">
+                <Sparkles className="w-5 h-5 text-[#B49361] mx-auto" />
+                <h3 className="font-serif text-lg font-semibold text-[#242326]">Couldn’t load listings</h3>
+                <p className="text-xs text-[#5C585E] leading-relaxed">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('shop')}
+                  className="px-4 py-2 rounded-xl bg-[#242326] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Try Shop instead
+                </button>
+              </div>
+            ) : products.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5">
-                {filteredGalleryLooks.map((look) => (
-                  <OutfitCard
-                    key={look.id}
-                    look={look}
-                    onSelectLook={(l) => setSelectedLook(l)}
+                {products.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onOpenDetail={setSelectedProduct}
+                    onTryItem={handleTryProduct}
                     onToast={showToast}
                   />
                 ))}
               </div>
             ) : (
-              /* Friendly Empty State */
-              <div className="rounded-3xl bg-white border border-[#242326]/10 p-8 sm:p-12 text-center max-w-md mx-auto space-y-4 my-8">
+              <div className="rounded-3xl bg-white border border-[#242326]/10 p-8 sm:p-12 text-center max-w-md mx-auto space-y-4">
                 <div className="w-12 h-12 rounded-full bg-[#FAF7F2] text-[#5C585E] flex items-center justify-center mx-auto">
-                  <Filter className="w-5 h-5" />
+                  <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-serif text-lg font-semibold text-[#242326]">
-                    No outfits match these filters
-                  </h3>
+                  <h3 className="font-serif text-lg font-semibold text-[#242326]">No listings for this search</h3>
                   <p className="text-xs text-[#5C585E] leading-relaxed">
-                    Try another category, clear search, or reset filters to browse the full inspiration gallery.
+                    Try another style chip, a broader search, or ask the stylist to shop your wardrobe gaps.
                   </p>
                 </div>
-                <button
-                  onClick={handleClearFilters}
-                  className="px-4 py-2 rounded-xl bg-[#242326] text-white text-xs font-semibold shadow-xs hover:bg-black transition-colors cursor-pointer"
-                >
-                  Reset filters
-                </button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveStyleId('all');
+                      setSearchQuery('');
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#242326] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Reset filters
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('stylist')}
+                    className="px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#242326]/10 text-[#242326] text-xs font-semibold cursor-pointer"
+                  >
+                    Ask stylist
+                  </button>
+                </div>
               </div>
             )}
           </section>
-          </>
-          )}
         </div>
       )}
 
-      {/* Outfit Detail View Overlay Modal */}
-      {selectedLook && (
-        <OutfitDetailView
-          look={selectedLook}
-          onClose={() => setSelectedLook(null)}
-          onTryThisLook={(look) => {
-            setSelectedLook(null);
-            onTryThisLook(look);
-          }}
-          onAskMyStylist={(look) => {
-            setSelectedLook(null);
-            onAskMyStylist(look);
-          }}
-          onFindSimilarClothes={(look) => {
-            setSelectedLook(null);
-            onFindSimilarClothes(look);
-          }}
-          onToast={showToast}
-        />
-      )}
+      <ProductDetailModal
+        isOpen={Boolean(selectedProduct)}
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onTryItem={(garment) => {
+          setSelectedProduct(null);
+          handleTryProduct(garment);
+        }}
+        onToast={showToast}
+        profile={profile}
+      />
 
-      {/* Floating Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#242326] text-white text-xs font-medium shadow-xl border border-white/10 animate-in fade-in zoom-in-95 duration-150">
           {toastMessage}

@@ -736,6 +736,7 @@ export default function App({ account }: { account: ReadyAccount }) {
           onTryThisLook={handleTryThisLook}
           onAskMyStylist={handleAskMyStylistFromLook}
           onFindSimilarClothes={handleFindSimilarClothes}
+          onSendToTryOn={handleSendToTryOnFromShop}
           onBackToHome={() => {
             setActiveSubpage(null);
             window.scrollTo({ top: 0, behavior: 'smooth' });
