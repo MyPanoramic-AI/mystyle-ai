@@ -45,6 +45,12 @@ import {
   Shield,
   Bell,
   Layers,
+  Mail,
+  BadgeCheck,
+  BadgeAlert,
+  Loader2,
+  CalendarDays,
+  Wallet,
 } from 'lucide-react';
 import { accountApi, AccountApiError, type MembershipCreditEntry, type MembershipPlanDefinition } from '../../services/accountApi';
 import { cataloguePlanToServerCode, serverCodeToCataloguePlan } from '../../services/membershipPlanMap';
@@ -385,56 +391,205 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
       </div>
 
       {usesAccount && (activeTab === 'membership' || activeTab === 'plans' || activeTab === 'credits' || activeTab === 'credit-history') && (
-        <section aria-label="Current membership" className="rounded-2xl border border-[#242326]/10 bg-white px-4 py-3 text-sm text-[#242326]">
+        <section
+          aria-label="Current membership"
+          className="rounded-3xl border border-[#242326]/10 bg-gradient-to-br from-white via-white to-[#FAF7F2] overflow-hidden shadow-xs"
+        >
           {accountError ? (
-            <p>{accountError}</p>
+            <div className="px-5 py-4 text-sm text-[#91635a]">{accountError}</div>
           ) : accountPlan === null ? (
-            <p>Loading the account entitlement.</p>
+            <div className="px-5 py-8 flex items-center justify-center gap-2 text-sm text-[#5C585E]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#9C6A61]" />
+              Loading your membership…
+            </div>
           ) : (
-            <div className="space-y-1">
-              {accountDisplayName && <p>Account name: {accountDisplayName}</p>}
-              {accountEmail && (
-                <p>
-                  Account email: {accountEmail}
-                  {accountEmailVerified === true ? ' (verified)' : accountEmailVerified === false ? ' (unverified)' : ''}
-                </p>
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#242326] text-[#E5CDBE] flex items-center justify-center shrink-0">
+                    <Crown className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9C6A61]">
+                      Your membership
+                    </p>
+                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#242326] leading-tight">
+                      {accountPlan}
+                      {accountPlanCode ? (
+                        <span className="ml-2 align-middle text-[11px] font-sans font-semibold tracking-wide text-[#5C585E] uppercase">
+                          {accountPlanCode}
+                        </span>
+                      ) : null}
+                    </h2>
+                    {(accountDisplayName || accountEmail) && (
+                      <div className="space-y-0.5 pt-0.5">
+                        {accountDisplayName && (
+                          <p className="text-sm font-medium text-[#242326] truncate">{accountDisplayName}</p>
+                        )}
+                        {accountEmail && (
+                          <p className="text-xs text-[#5C585E] flex items-center gap-1.5 min-w-0">
+                            <Mail className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">{accountEmail}</span>
+                            {accountEmailVerified === true ? (
+                              <span className="inline-flex items-center gap-0.5 shrink-0 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded-full">
+                                <BadgeCheck className="w-3 h-3" />
+                                Verified
+                              </span>
+                            ) : accountEmailVerified === false ? (
+                              <span className="inline-flex items-center gap-0.5 shrink-0 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-full">
+                                <BadgeAlert className="w-3 h-3" />
+                                Unverified
+                              </span>
+                            ) : null}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span
+                  className={`self-start inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize border ${
+                    accountStatus === 'active'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+                      : 'bg-[#FAF7F2] text-[#5C585E] border-[#242326]/10'
+                  }`}
+                >
+                  {accountStatus || 'unknown'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="rounded-2xl bg-[#F6F2EC]/80 border border-[#242326]/8 px-3.5 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#866a40] mb-1">
+                    <Wallet className="w-3.5 h-3.5" />
+                    Credits
+                  </div>
+                  <p className="font-serif text-xl font-semibold text-[#242326]">
+                    {testCredits ?? 0}
+                  </p>
+                  <p className="text-[11px] text-[#5C585E] mt-0.5">
+                    {creditUnitLabel || 'Test credits on server ledger'}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#F6F2EC]/80 border border-[#242326]/8 px-3.5 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#866a40] mb-1">
+                    <CalendarDays className="w-3.5 h-3.5" />
+                    Member since
+                  </div>
+                  <p className="text-sm font-semibold text-[#242326]">
+                    {entitlementSince
+                      ? new Date(entitlementSince).toLocaleDateString(undefined, {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })
+                      : '—'}
+                  </p>
+                  <p className="text-[11px] text-[#5C585E] mt-0.5 capitalize">
+                    {entitlementSource ? `Via ${entitlementSource.replace(/_/g, ' ')}` : 'Source unavailable'}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#F6F2EC]/80 border border-[#242326]/8 px-3.5 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#866a40] mb-1">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Billing
+                  </div>
+                  <p className="text-sm font-semibold text-[#242326]">
+                    {paymentsEnabled ? 'Live billing on' : 'No card charges'}
+                  </p>
+                  <p className="text-[11px] text-[#5C585E] mt-0.5 leading-snug">
+                    {paymentsEnabled
+                      ? 'Card billing is connected in this environment.'
+                      : accountPlanCode && accountPlanCode !== 'FREE'
+                        ? 'Provisional paid tier — no payment taken.'
+                        : 'Free plan. Paid tiers wait until billing is live.'}
+                  </p>
+                </div>
+              </div>
+
+              {accountFeatures.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
+                    Included features
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {accountFeatures.map((feature) => (
+                      <span
+                        key={feature}
+                        className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium bg-white border border-[#242326]/10 text-[#242326]"
+                      >
+                        {feature.replace(/_/g, ' ')}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               )}
-              <p>Account plan: {accountPlan}{accountPlanCode ? ` (${accountPlanCode})` : ''}</p>
-              <p>Entitlement status: {accountStatus}</p>
-              {entitlementSince && (
-                <p>Entitlement since: {new Date(entitlementSince).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
-              )}
-              {entitlementSource && <p>Entitlement source: {entitlementSource}</p>}
-              <p>Credit balance: {testCredits ?? 0} test credits (server ledger)</p>
-              {creditUnitLabel && <p className="text-xs text-[#5C585E]">{creditUnitLabel}</p>}
-              <p>
-                {paymentsEnabled
-                  ? 'Live card billing is connected for this environment.'
-                  : accountPlanCode && accountPlanCode !== 'FREE'
-                    ? 'Provisional paid-tier entitlement is active. Live card billing is not connected, so no payment was taken.'
-                    : 'Free entitlement is active. Personal and Family can be previewed under Explore Plans; paid activation waits until billing is connected.'}
-              </p>
-              <p>Available features: {accountFeatures.length > 0 ? accountFeatures.join(', ') : 'None'}</p>
+
               {publishedPlans.length > 0 && (
-                <p>
-                  Available plans (provisional prices): {publishedPlans.map((plan) => `${plan.displayName} R${plan.indicativeMonthlyZar ?? 0}`).join(' · ')}
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
+                    Available plans
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {publishedPlans.map((plan) => (
+                      <span
+                        key={plan.planCode}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] border ${
+                          plan.planCode === accountPlanCode
+                            ? 'bg-[#242326] text-white border-[#242326]'
+                            : 'bg-white text-[#242326] border-[#242326]/10'
+                        }`}
+                      >
+                        <span className="font-semibold">{plan.displayName}</span>
+                        <span className={plan.planCode === accountPlanCode ? 'text-white/70' : 'text-[#5C585E]'}>
+                          R{plan.indicativeMonthlyZar ?? 0}/mo
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {previewPlanCode && (
+                <p
+                  role="status"
+                  className="text-xs text-[#866a40] bg-[#FAF7F2] border border-[#B49361]/25 rounded-xl px-3 py-2"
+                >
+                  Previewing <span className="font-semibold">{previewPlanCode}</span>
+                  {previewNotice ? ` — ${previewNotice}` : ''}
                 </p>
               )}
-              {previewPlanCode && (
-                <p role="status">Previewing package: {previewPlanCode}. {previewNotice}</p>
-              )}
-              {testEntries.length > 0 ? (
-                <ul className="pt-1 text-xs text-[#5C585E]">
-                  {testEntries.slice(-5).map((entry, index) => (
-                    <li key={`${entry.createdAt}-${entry.entryType}-${index}`}>
-                      {entry.createdAt.slice(0, 10)} · {entry.entryType} {entry.delta > 0 ? `+${entry.delta}` : entry.delta}
-                      {entry.reason ? ` — ${entry.reason}` : ''}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs text-[#5C585E]">No credit ledger entries yet for this account.</p>
-              )}
+
+              <div className="pt-1 border-t border-[#242326]/8 space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
+                  Recent credit activity
+                </p>
+                {testEntries.length > 0 ? (
+                  <ul className="space-y-1.5">
+                    {testEntries.slice(-5).reverse().map((entry, index) => (
+                      <li
+                        key={`${entry.createdAt}-${entry.entryType}-${index}`}
+                        className="flex items-center justify-between gap-3 text-xs"
+                      >
+                        <span className="text-[#5C585E] truncate min-w-0">
+                          <span className="text-[#242326]/70">{entry.createdAt.slice(0, 10)}</span>
+                          {' · '}
+                          {entry.reason || entry.entryType}
+                        </span>
+                        <span
+                          className={`shrink-0 font-semibold tabular-nums ${
+                            entry.delta > 0 ? 'text-emerald-700' : 'text-[#91635a]'
+                          }`}
+                        >
+                          {entry.delta > 0 ? `+${entry.delta}` : entry.delta}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-[#5C585E]">No credit ledger entries yet for this account.</p>
+                )}
+              </div>
             </div>
           )}
         </section>
