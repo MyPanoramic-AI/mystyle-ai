@@ -51,10 +51,50 @@ import {
   Loader2,
   CalendarDays,
   Wallet,
+  CheckCircle2,
+  Image as ImageIcon,
+  MessageSquareText,
+  Users,
 } from 'lucide-react';
 import { accountApi, AccountApiError, type MembershipCreditEntry, type MembershipPlanDefinition } from '../../services/accountApi';
 import { cataloguePlanToServerCode, serverCodeToCataloguePlan } from '../../services/membershipPlanMap';
 import { DEFAULT_NOTIFICATION_SETTINGS } from '../../data/membershipData';
+
+const FEATURE_COPY: Record<string, { title: string; detail: string; icon: 'account' | 'image' | 'text' | 'family' }> = {
+  'account.basic': {
+    title: 'Core account',
+    detail: 'Profile, wardrobe, shop, and stylist basics',
+    icon: 'account',
+  },
+  'ai.image': {
+    title: 'AI image styling',
+    detail: 'Virtual try-on and image generation credits',
+    icon: 'image',
+  },
+  'ai.text': {
+    title: 'AI text styling',
+    detail: 'Personal stylist conversation and outfit advice',
+    icon: 'text',
+  },
+  'family.managed': {
+    title: 'Family styling',
+    detail: 'Coordinate looks for family occasions',
+    icon: 'family',
+  },
+  'family.dependent': {
+    title: 'Family members',
+    detail: 'Add dependents to shared styling plans',
+    icon: 'family',
+  },
+};
+
+function featurePresentation(featureKey: string): { title: string; detail: string; icon: 'account' | 'image' | 'text' | 'family' } {
+  const known = FEATURE_COPY[featureKey];
+  if (known) return known;
+  const parts = featureKey.split(/[._]/).filter(Boolean);
+  const title = parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  return { title, detail: 'Included with your current plan', icon: 'account' };
+}
 
 interface MembershipHubScreenProps {
   initialTab?: MembershipSubpageTab;
@@ -510,19 +550,36 @@ export const MembershipHubScreen: React.FC<MembershipHubScreenProps> = ({
               </div>
 
               {accountFeatures.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-[#866a40]">
                     Included features
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {accountFeatures.map((feature) => (
-                      <span
-                        key={feature}
-                        className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium bg-white border border-[#242326]/10 text-[#242326]"
-                      >
-                        {feature.replace(/_/g, ' ')}
-                      </span>
-                    ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {accountFeatures.map((feature) => {
+                      const copy = featurePresentation(feature);
+                      const Icon =
+                        copy.icon === 'image'
+                          ? ImageIcon
+                          : copy.icon === 'text'
+                            ? MessageSquareText
+                            : copy.icon === 'family'
+                              ? Users
+                              : CheckCircle2;
+                      return (
+                        <div
+                          key={feature}
+                          className="flex items-start gap-3 rounded-2xl bg-[#F6F2EC]/70 border border-[#242326]/8 px-3.5 py-3"
+                        >
+                          <span className="w-9 h-9 rounded-xl bg-white border border-[#242326]/8 text-[#9C6A61] flex items-center justify-center shrink-0">
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#242326] leading-snug">{copy.title}</p>
+                            <p className="text-[11px] text-[#5C585E] mt-0.5 leading-relaxed">{copy.detail}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
