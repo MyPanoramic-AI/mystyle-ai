@@ -41,10 +41,14 @@ export const OccasionCarousel: React.FC<OccasionCarouselProps> = ({ onSelectOcca
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
-    if (scrollContainerRef.current) {
-      const offset = direction === 'left' ? -300 : 300;
-      scrollContainerRef.current.scrollBy({ left: offset, behavior: 'smooth' });
-    }
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const card = container.querySelector<HTMLElement>(':scope > *');
+    if (!card) return;
+    const styles = window.getComputedStyle(container);
+    const gap = Number.parseFloat(styles.columnGap || styles.gap || '0') || 0;
+    const step = card.getBoundingClientRect().width + gap;
+    container.scrollBy({ left: direction === 'left' ? -step : step, behavior: 'smooth' });
   };
 
   return (
@@ -85,7 +89,7 @@ export const OccasionCarousel: React.FC<OccasionCarouselProps> = ({ onSelectOcca
       {/* 8 Occasion Cards Horizontally Scrollable on Mobile, Responsive Wrap on Large Displays */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1 -mx-3 px-3 sm:mx-0 sm:px-0"
+        className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-1 -mx-3 px-3 sm:mx-0 sm:px-0"
       >
         {OCCASION_SHORTCUTS.map((occasion) => {
           const Icon = OCCASION_ICONS[occasion.id] ?? Sparkles;
@@ -93,7 +97,7 @@ export const OccasionCarousel: React.FC<OccasionCarouselProps> = ({ onSelectOcca
             <button
               key={occasion.id}
               onClick={() => onSelectOccasion(occasion)}
-              className="group relative flex-none w-[210px] sm:w-[240px] rounded-2xl overflow-hidden bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] border border-[#242326]/10 text-left cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61] p-4 min-h-[148px] flex flex-col justify-between"
+              className="group relative flex-none w-[210px] sm:w-[240px] snap-start rounded-2xl overflow-hidden bg-linear-to-br from-[#FAF7F2] via-white to-[#F6F2EC] border border-[#242326]/10 text-left cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61] p-4 min-h-[148px] flex flex-col justify-between"
             >
               <div className="flex items-start justify-between">
                 <span className="w-10 h-10 rounded-full bg-white border border-[#242326]/8 shadow-2xs flex items-center justify-center text-[#9C6A61]">
