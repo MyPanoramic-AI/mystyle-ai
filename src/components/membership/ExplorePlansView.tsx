@@ -130,11 +130,11 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
             : currentMembership.planId === plan.id && currentMembership.billingCycle === billingCycle;
           const isCurrentTierDifferentCycle = currentMembership.planId === plan.id;
           const isFree = plan.id === 'free';
-          const monthlyPrice =
-            billingCycle === 'monthly'
-              ? plan.monthlyPriceZar
-              : Math.round(plan.yearlyPriceZar / 12);
           const annualTotal = plan.yearlyPriceZar;
+          const monthlyEquivalent = Math.round(plan.yearlyPriceZar / 12);
+          const headlinePrice =
+            billingCycle === 'yearly' ? annualTotal : plan.monthlyPriceZar;
+          const headlineUnit = billingCycle === 'yearly' ? '/ year' : '/ month';
 
           return (
             <div
@@ -181,18 +181,18 @@ export const ExplorePlansView: React.FC<ExplorePlansViewProps> = ({
 
                 {/* Price Display */}
                 <div className="py-4 border-y border-[#242326]/8 mb-5">
-                  <div className="flex items-baseline gap-1">
+                  <div className="flex items-baseline gap-1.5">
                     <span className="font-serif text-3xl font-bold text-[#242326]">
-                      {isFree ? 'Free' : `R${monthlyPrice}`}
+                      {isFree ? 'Free' : `R${headlinePrice}`}
                     </span>
                     {!isFree && (
-                      <span className="text-xs text-[#5C585E]">/ month</span>
+                      <span className="text-xs font-medium text-[#5C585E]">{headlineUnit}</span>
                     )}
                   </div>
                   {!isFree && (
                     <span className="text-[11px] text-[#5C585E] mt-0.5 block">
                       {billingCycle === 'yearly'
-                        ? `R${annualTotal} billed once a year (~2 months free)`
+                        ? `Billed once a year · about R${monthlyEquivalent}/month (~2 months free)`
                         : 'Billed monthly, cancel anytime'}
                     </span>
                   )}
