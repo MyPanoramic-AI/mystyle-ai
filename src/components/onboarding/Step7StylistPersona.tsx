@@ -16,6 +16,8 @@ interface Step7StylistPersonaProps {
   onContinue: (persona: StylistPersona) => void;
   onBack: () => void;
   onSkip: () => void;
+  /** Optional override for profile wizard page labels. */
+  stepLabel?: string;
 }
 
 export const Step7StylistPersona: React.FC<Step7StylistPersonaProps> = ({
@@ -23,6 +25,7 @@ export const Step7StylistPersona: React.FC<Step7StylistPersonaProps> = ({
   onContinue,
   onBack,
   onSkip,
+  stepLabel,
 }) => {
   const [persona, setPersona] = useState<StylistPersona>(
     initialPersona ?? { ...DEFAULT_STYLIST_PERSONA },
@@ -38,7 +41,7 @@ export const Step7StylistPersona: React.FC<Step7StylistPersonaProps> = ({
       <div className="rounded-3xl bg-white border border-[#242326]/10 shadow-sm p-6 sm:p-10">
         <div className="mb-6">
           <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-1">
-            {onboardingStepLabel(7)}
+            {stepLabel ?? onboardingStepLabel(7)}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
             Meet your personal stylist

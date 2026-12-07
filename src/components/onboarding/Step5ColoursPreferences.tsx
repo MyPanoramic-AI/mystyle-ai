@@ -16,6 +16,8 @@ interface Step5ColoursPreferencesProps {
   onContinue: (data: ColourPreferences) => void;
   onBack: () => void;
   onSkip: () => void;
+  /** Optional override for profile wizard page labels. */
+  stepLabel?: string;
 }
 
 const FIT_OPTIONS: { id: FitPreference; label: string; desc: string }[] = [
@@ -37,6 +39,7 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
   onContinue,
   onBack,
   onSkip,
+  stepLabel,
 }) => {
   const [favoriteColors, setFavoriteColors] = useState<string[]>(initialData.favoriteColors || []);
   const [avoidColors, setAvoidColors] = useState<string[]>(initialData.avoidColors || []);
@@ -79,7 +82,7 @@ export const Step5ColoursPreferences: React.FC<Step5ColoursPreferencesProps> = (
         {/* Header */}
         <div className="mb-6">
           <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-1">
-            {onboardingStepLabel(5)}
+            {stepLabel ?? onboardingStepLabel(5)}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
             Colours & Preferences

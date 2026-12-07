@@ -18,6 +18,8 @@ interface Step3ClothingSizesProps {
   onContinue: (data: ClothingSizes, shoePreferences: ShoePreferences) => void;
   onBack: () => void;
   onSkip: () => void;
+  /** Optional override for profile wizard page labels. */
+  stepLabel?: string;
 }
 
 export const Step3ClothingSizes: React.FC<Step3ClothingSizesProps> = ({
@@ -26,6 +28,7 @@ export const Step3ClothingSizes: React.FC<Step3ClothingSizesProps> = ({
   onContinue,
   onBack,
   onSkip,
+  stepLabel,
 }) => {
   const [topsSize, setTopsSize] = useState(initialData.topsSize || 'M (SA 34)');
   const [bottomsSize, setBottomsSize] = useState(initialData.bottomsSize || '32 (SA 34)');
@@ -60,7 +63,7 @@ export const Step3ClothingSizes: React.FC<Step3ClothingSizesProps> = ({
         {/* Header */}
         <div className="mb-6">
           <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-1">
-            {onboardingStepLabel(3)}
+            {stepLabel ?? onboardingStepLabel(3)}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
             Your Clothing Sizes

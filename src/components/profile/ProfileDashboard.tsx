@@ -7,7 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UserProfile, TemporaryPhotos } from '../../types';
 import { profileService } from '../../services/profileService';
-import { EditSectionModal, EditableSection } from './EditSectionModal';
+import { EditableSection } from './EditSectionModal';
+import { ProfileSectionWizard } from './ProfileSectionWizard';
 import { Button } from '../common/Button';
 import {
   User,
@@ -124,6 +125,11 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   onDeletePhotoSlot,
 }) => {
   const [activeEditSection, setActiveEditSection] = useState<EditableSection | null>(null);
+  const openProfileWizard = (section: EditableSection = 'personal') => {
+    setActiveEditSection(section);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const closeProfileWizard = () => setActiveEditSection(null);
   const shoePrefs = {
     heelComfort: profile.shoePreferences?.heelComfort ?? 'no-preference' as const,
     heelOccasion: profile.shoePreferences?.heelOccasion ?? 'no-preference' as const,
@@ -290,7 +296,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     }
     if (!canBakeAvatar) {
       setAvatarMessage('Upload a portrait and a full-body front photograph first.');
-      setActiveEditSection('photos');
+      openProfileWizard('photos');
       return;
     }
     setHairstylePreviewBusy(true);
@@ -326,7 +332,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     }
     if (!canBakeAvatar) {
       setAvatarMessage('Upload a portrait and a full-body front photograph first.');
-      setActiveEditSection('photos');
+      openProfileWizard('photos');
       return;
     }
     setMakeupPreviewBusy(true);
@@ -417,7 +423,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
     }
     if (!canBakeAvatar) {
       setAvatarMessage('Upload a portrait and a full-body front photograph first.');
-      setActiveEditSection('photos');
+      openProfileWizard('photos');
       return;
     }
     if (selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT) {
@@ -559,7 +565,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
       if (!hasBodyMeasures) {
         setSilhouetteMessage('Add a full-body front photograph to scan your silhouette, or enter bust, waist, and hip in Sizes.');
-        setActiveEditSection('photos');
+        openProfileWizard('photos');
         return;
       }
 
@@ -615,9 +621,9 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
         error instanceof AccountApiError
         && (error.code === 'measurements_required' || /bust, waist, and hip/i.test(error.message))
       ) {
-        setActiveEditSection('sizes');
+        openProfileWizard('sizes');
       } else if (!hasFullBodyPhoto) {
-        setActiveEditSection('photos');
+        openProfileWizard('photos');
       }
     } finally {
       setSilhouetteBusy(false);
@@ -651,6 +657,24 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
   const totalCredits = usesAccount
     ? (accountCreditBalance ?? 0)
     : demoCredits.remainingCredits + demoCredits.bonusCredits;
+
+  if (activeEditSection) {
+    return (
+      <ProfileSectionWizard
+        startSection={activeEditSection}
+        profile={profile}
+        photos={photos}
+        onSaveProfile={onUpdateProfile}
+        onUpdatePhotos={onUpdatePhotos}
+        onClose={closeProfileWizard}
+        usesAccount={usesAccount}
+        storageConsentGranted={storageConsentGranted}
+        onGrantStorageConsent={onGrantStorageConsent}
+        onUploadPhotoSlot={onUploadPhotoSlot}
+        onDeletePhotoSlot={onDeletePhotoSlot}
+      />
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn pb-6">
@@ -704,7 +728,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
               <button
                 type="button"
-                onClick={() => setActiveEditSection('stylist')}
+                onClick={() => openProfileWizard('stylist')}
                 className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
@@ -740,6 +764,15 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               </button>
             ) : null}
             <button
+              type="button"
+              onClick={() => openProfileWizard('personal')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#9C6A61] hover:bg-[#8A5B53] rounded-xl transition-all cursor-pointer"
+              title="Edit profile page by page"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Edit profile</span>
+            </button>
+            <button
               onClick={onRestartOnboarding}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#5C585E] hover:text-[#242326] bg-[#F6F2EC] hover:bg-[#E5CDBE]/40 border border-[#242326]/8 rounded-xl transition-all cursor-pointer"
               title="Restart Onboarding"
@@ -770,7 +803,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
           {completeness < 100 && (
             <p className="text-[11px] text-[#5C585E] mt-2">
-              Tip: Add your body measurements and favorite retailers to unlock high-precision garment filtering.
+              Tip: Use <button type="button" className="underline font-semibold text-[#9C6A61] cursor-pointer" onClick={() => openProfileWizard('personal')}>Edit profile</button> to finish each page in order — personal details, sizes, style, shopping, stylist, photos, then permissions.
             </p>
           )}
         </div>
@@ -847,7 +880,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setActiveEditSection('stylist')}
+                onClick={() => openProfileWizard('stylist')}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9C6A61] hover:bg-[#83554D] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
@@ -867,7 +900,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 <button
                   key={chip.label}
                   type="button"
-                  onClick={() => setActiveEditSection('stylist')}
+                  onClick={() => openProfileWizard('stylist')}
                   className="p-2.5 rounded-xl bg-[#F6F2EC] border border-[#242326]/8 text-left hover:border-[#9C6A61]/40 hover:bg-white transition-colors cursor-pointer"
                   title="Edit personal stylist"
                 >
@@ -900,7 +933,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </h3>
               </div>
               <button
-                onClick={() => setActiveEditSection('personal')}
+                onClick={() => openProfileWizard('personal')}
                 className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
@@ -960,7 +993,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </h3>
               </div>
               <button
-                onClick={() => setActiveEditSection('sizes')}
+                onClick={() => openProfileWizard('sizes')}
                 className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
@@ -1003,7 +1036,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveEditSection('shoes')}
+                  onClick={() => openProfileWizard('shoes')}
                   className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <Pencil className="w-3 h-3" />
@@ -1045,7 +1078,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               ) : (
                 <button
                   type="button"
-                  onClick={() => setActiveEditSection('shoes')}
+                  onClick={() => openProfileWizard('shoes')}
                   className="w-full text-left rounded-xl border border-dashed border-[#866a40]/40 bg-[#FAF7F2] px-3 py-3 cursor-pointer hover:border-[#866a40]/70 transition-colors"
                 >
                   <span className="block text-xs font-semibold text-[#242326]">Set shoe preferences</span>
@@ -1071,7 +1104,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </h3>
               </div>
               <button
-                onClick={() => setActiveEditSection('styles')}
+                onClick={() => openProfileWizard('styles')}
                 className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
@@ -1109,7 +1142,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </h3>
               </div>
               <button
-                onClick={() => setActiveEditSection('colours')}
+                onClick={() => openProfileWizard('colours')}
                 className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
@@ -1169,7 +1202,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 </h3>
               </div>
               <button
-                onClick={() => setActiveEditSection('shopping')}
+                onClick={() => openProfileWizard('shopping')}
                 className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
@@ -1217,7 +1250,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setActiveEditSection('photos')}
+                onClick={() => openProfileWizard('photos')}
                 className="text-xs font-medium text-[#9C6A61] hover:text-[#794E46] flex items-center gap-1 cursor-pointer"
                 aria-label="Manage Photos"
               >
@@ -1283,7 +1316,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 {!photos.fullBodyBackUrl && (
                   <button
                     type="button"
-                    onClick={() => setActiveEditSection('photos')}
+                    onClick={() => openProfileWizard('photos')}
                     className="mt-1.5 text-[11px] font-semibold text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
                   >
                     Add full-body back photo →
@@ -1620,7 +1653,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               {!canBakeAvatar && (
                 <button
                   type="button"
-                  onClick={() => setActiveEditSection('photos')}
+                  onClick={() => openProfileWizard('photos')}
                   className="text-[11px] font-medium text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
                 >
                   Add a portrait and full-body front photograph first →
@@ -1714,7 +1747,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               {!hasFullBodyPhoto && (
                 <button
                   type="button"
-                  onClick={() => setActiveEditSection('photos')}
+                  onClick={() => openProfileWizard('photos')}
                   className="text-[11px] font-medium text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
                 >
                   Add a full-body front photograph to scan your silhouette →
@@ -1725,7 +1758,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                   Optional:{' '}
                   <button
                     type="button"
-                    onClick={() => setActiveEditSection('sizes')}
+                    onClick={() => openProfileWizard('sizes')}
                     className="font-medium text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
                   >
                     add bust, waist &amp; hip
@@ -2032,7 +2065,18 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <button
+                type="button"
+                onClick={() => openProfileWizard('personal')}
+                className="p-3.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F6F2EC] border border-[#242326]/8 text-left transition-colors cursor-pointer flex items-center justify-between group"
+              >
+                <div>
+                  <span className="text-xs font-semibold text-[#242326] block">Edit profile pages</span>
+                  <span className="text-[10px] text-[#5C585E] block">One section per page · Next to continue</span>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-[#9C6A61] group-hover:translate-x-0.5 transition-transform" />
+              </button>
               <button
                 onClick={() => onOpenMembership?.('settings')}
                 className="p-3.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F6F2EC] border border-[#242326]/8 text-left transition-colors cursor-pointer flex items-center justify-between group"
@@ -2070,21 +2114,6 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
         </div>
       </div>
 
-      {/* Edit Modal Controller */}
-      <EditSectionModal
-        section={activeEditSection}
-        profile={profile}
-        photos={photos}
-        isOpen={!!activeEditSection}
-        onClose={() => setActiveEditSection(null)}
-        onSaveProfile={onUpdateProfile}
-        onUpdatePhotos={onUpdatePhotos}
-        usesAccount={usesAccount}
-        storageConsentGranted={storageConsentGranted}
-        onGrantStorageConsent={onGrantStorageConsent}
-        onUploadPhotoSlot={onUploadPhotoSlot}
-        onDeletePhotoSlot={onDeletePhotoSlot}
-      />
     </div>
   );
 };

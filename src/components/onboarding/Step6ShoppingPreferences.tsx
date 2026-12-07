@@ -15,6 +15,8 @@ interface Step6ShoppingPreferencesProps {
   onContinue: (data: ShoppingPreferences) => void;
   onBack: () => void;
   onSkip: () => void;
+  /** Optional override for profile wizard page labels. */
+  stepLabel?: string;
 }
 
 const BUDGET_OPTIONS: { id: BudgetTier; label: string }[] = [
@@ -40,6 +42,7 @@ export const Step6ShoppingPreferences: React.FC<Step6ShoppingPreferencesProps> =
   onContinue,
   onBack,
   onSkip,
+  stepLabel,
 }) => {
   const [itemBudget, setItemBudget] = useState<BudgetTier>(initialData.itemBudget || '600-1000');
   const [priorities, setPriorities] = useState<string[]>(initialData.priorities || ['Quality and durability']);
@@ -72,7 +75,7 @@ export const Step6ShoppingPreferences: React.FC<Step6ShoppingPreferencesProps> =
         {/* Header */}
         <div className="mb-6">
           <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-1">
-            {onboardingStepLabel(6)}
+            {stepLabel ?? onboardingStepLabel(6)}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
             Shopping Preferences

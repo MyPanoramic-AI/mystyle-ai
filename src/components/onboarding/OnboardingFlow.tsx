@@ -13,6 +13,7 @@ import { Step5ColoursPreferences } from './Step5ColoursPreferences';
 import { Step6ShoppingPreferences } from './Step6ShoppingPreferences';
 import { Step7StylistPersona } from './Step7StylistPersona';
 import { Step7Photographs } from './Step7Photographs';
+import { Step9Permissions, persistPermissionDraft, type PermissionDraft } from './Step9Permissions';
 import { Step8Completion } from './Step8Completion';
 import { ArrowLeft, X } from 'lucide-react';
 import { ONBOARDING_STEP_COUNT } from './onboardingSteps';
@@ -117,6 +118,15 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   const handlePhotographs = () => {
     setCurrentStep(9);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePermissions = async (draft: PermissionDraft) => {
+    await persistPermissionDraft(draft, usesAccount);
+    if (draft.private_photo_storage && onGrantStorageConsent && !storageConsentGranted) {
+      await onGrantStorageConsent();
+    }
+    setCurrentStep(10);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -291,6 +301,18 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         )}
 
         {currentStep === 9 && (
+          <Step9Permissions
+            usesAccount={usesAccount}
+            onContinue={handlePermissions}
+            onBack={handleBack}
+            onSkip={() => {
+              setCurrentStep(10);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {currentStep === 10 && (
           <Step8Completion
             profile={profile}
             photos={photos}

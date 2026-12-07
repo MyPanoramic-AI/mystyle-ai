@@ -14,6 +14,8 @@ interface Step4PersonalStyleProps {
   onContinue: (styles: string[]) => void;
   onBack: () => void;
   onSkip: () => void;
+  /** Optional override for profile wizard page labels. */
+  stepLabel?: string;
 }
 
 export const Step4PersonalStyle: React.FC<Step4PersonalStyleProps> = ({
@@ -21,6 +23,7 @@ export const Step4PersonalStyle: React.FC<Step4PersonalStyleProps> = ({
   onContinue,
   onBack,
   onSkip,
+  stepLabel,
 }) => {
   const [selectedStyles, setSelectedStyles] = useState<string[]>(initialStyles || []);
 
@@ -41,7 +44,7 @@ export const Step4PersonalStyle: React.FC<Step4PersonalStyleProps> = ({
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-1">
-              {onboardingStepLabel(4)}
+              {stepLabel ?? onboardingStepLabel(4)}
             </span>
             <span className="text-xs text-[#5C585E]">
               {selectedStyles.length} selected

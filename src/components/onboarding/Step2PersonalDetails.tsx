@@ -18,6 +18,8 @@ interface Step2PersonalDetailsProps {
   onContinue: (data: PersonalDetails) => void;
   onBack: () => void;
   onSkip: () => void;
+  /** Optional override for profile wizard page labels. */
+  stepLabel?: string;
 }
 
 const AGE_RANGES = ['18–24', '25–34', '35–44', '45–54', '55+', 'Prefer not to say'];
@@ -29,6 +31,7 @@ export const Step2PersonalDetails: React.FC<Step2PersonalDetailsProps> = ({
   onContinue,
   onBack,
   onSkip,
+  stepLabel,
 }) => {
   const [firstName, setFirstName] = useState(initialData.firstName || '');
   const [ageRange, setAgeRange] = useState(initialData.ageRange || '25–34');
@@ -59,7 +62,7 @@ export const Step2PersonalDetails: React.FC<Step2PersonalDetailsProps> = ({
         {/* Header */}
         <div className="mb-6">
           <span className="text-xs font-semibold tracking-wider uppercase text-[#B49361] block mb-1">
-            {onboardingStepLabel(2)}
+            {stepLabel ?? onboardingStepLabel(2)}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#242326]">
             Tell me about yourself
