@@ -51,6 +51,7 @@ interface ProfileSectionWizardProps {
 
 function sectionToWizardId(section: EditableSection): ProfileWizardStepId {
   if (section === 'shoes') return 'sizes';
+  if (section === 'permissions') return 'permissions';
   return section;
 }
 
@@ -184,10 +185,10 @@ export const ProfileSectionWizard: React.FC<ProfileSectionWizardProps> = ({
             type="button"
             onClick={goBack}
             className="inline-flex items-center gap-1.5 min-h-11 text-xs font-medium text-[#5C585E] hover:text-[#242326] cursor-pointer"
-            aria-label={stepIndex === 0 ? 'Close editor' : 'Previous page'}
+            aria-label={stepIndex === 0 ? 'Back to profile pages' : 'Previous page'}
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">{stepIndex === 0 ? 'Close' : 'Back'}</span>
+            <span className="hidden sm:inline">{stepIndex === 0 ? 'All pages' : 'Back'}</span>
           </button>
 
           <div className="flex-1 max-w-xs text-center px-2">

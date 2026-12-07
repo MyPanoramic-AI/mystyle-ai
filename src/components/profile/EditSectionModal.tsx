@@ -44,7 +44,7 @@ import {
   parseLengthCm,
 } from '../../utils/measurements';
 
-export type EditableSection = 'personal' | 'sizes' | 'styles' | 'colours' | 'shopping' | 'photos' | 'shoes' | 'stylist';
+export type EditableSection = 'personal' | 'sizes' | 'styles' | 'colours' | 'shopping' | 'photos' | 'shoes' | 'stylist' | 'permissions';
 
 interface EditSectionModalProps {
   section: EditableSection | null;
