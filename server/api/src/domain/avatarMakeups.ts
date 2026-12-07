@@ -1,7 +1,7 @@
 import { ApiError } from '../errors.js';
 import type { Sql } from '../db.js';
 
-/** Curated makeup looks customers can save with their styling avatar (pick exactly 4). */
+/** Curated makeup looks customers can save with their virtual likeness (pick exactly 4). */
 export const AVATAR_MAKEUP_PRESETS = [
   'Soft everyday natural',
   'Fresh dewy glow',
@@ -50,7 +50,7 @@ export function assertExactlyFourMakeups(value: unknown): string[] {
   if (chosen.length !== AVATAR_MAKEUP_PICK_COUNT) {
     throw new ApiError(
       'avatar_makeups_required',
-      `Choose exactly ${AVATAR_MAKEUP_PICK_COUNT} makeup looks for your styling avatar.`,
+      `Choose exactly ${AVATAR_MAKEUP_PICK_COUNT} makeup looks for your virtual likeness.`,
       400,
     );
   }

@@ -1,5 +1,5 @@
 /**
- * Face-matched hairstyle preview grid for the styling avatar picker.
+ * Face-matched hairstyle preview grid for the virtual likeness picker.
  * Reads hair colour / length / texture from profile photographs, then renders
  * portrait previews that keep the customer's exact face and hair traits.
  */

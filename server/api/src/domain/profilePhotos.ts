@@ -84,8 +84,8 @@ function uniqueMediaIds(ids: Array<string | null | undefined>, max: number): str
 
 /**
  * Media IDs used as customer identity for look visualizations.
- * Prefer styling avatar + original portrait so face likeness stays anchored to real photos
- * (avatar alone can drift). Fall back to full-body front + portrait.
+ * Prefer virtual likeness + original portrait so face likeness stays anchored to real photos
+ * (virtual likeness alone can drift). Fall back to full-body front + portrait.
  */
 export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
   return uniqueMediaIds([
@@ -98,9 +98,9 @@ export function identityMediaIdsForLooks(slots: ProfilePhotoSlotIds): string[] {
 
 /**
  * Identity refs for concept-only "See this look" (no garment product photos).
- * Portrait / full-body only — never the clothed style avatar, which high-fidelity
+ * Portrait / full-body only — never the clothed virtual likeness, which high-fidelity
  * edits tend to keep instead of dressing the listed pieces.
- * If portrait+body are missing, fall back to avatar rather than empty refs (stranger risk).
+ * If portrait+body are missing, fall back to virtual likeness rather than empty refs (stranger risk).
  */
 export function identityMediaIdsForConceptLooks(slots: ProfilePhotoSlotIds): string[] {
   const withoutAvatar = uniqueMediaIds([
@@ -115,8 +115,8 @@ export function identityMediaIdsForConceptLooks(slots: ProfilePhotoSlotIds): str
 /**
  * Unified identity selection for look generation.
  * - always anchors on portrait when present
- * - concept / no-garment: exclude avatar when portrait or body exists; avatar-only as last resort
- * - product / default: portrait first, then avatar or full-body
+ * - concept / no-garment: exclude virtual likeness when portrait or body exists; virtual-likeness-only as last resort
+ * - product / default: portrait first, then virtual likeness or full-body
  */
 export function identityMediaIdsForLookGeneration(
   slots: ProfilePhotoSlotIds,

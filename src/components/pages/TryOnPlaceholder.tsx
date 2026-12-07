@@ -128,7 +128,7 @@ const LAYER_META: { kind: LayerKind; title: string; hint: string; categories: Tr
 function personOptions(photos?: TemporaryPhotos): { slot: PersonSlot; mediaId: string; url: string; label: string }[] {
   const options: { slot: PersonSlot; mediaId: string; url: string; label: string }[] = [];
   if (photos?.styleAvatarMediaId && photos.styleAvatarUrl) {
-    options.push({ slot: 'style_avatar', mediaId: photos.styleAvatarMediaId, url: photos.styleAvatarUrl, label: 'Styling avatar' });
+    options.push({ slot: 'style_avatar', mediaId: photos.styleAvatarMediaId, url: photos.styleAvatarUrl, label: 'Virtual likeness' });
   }
   if (photos?.fullBodyFrontMediaId && photos.fullBodyFrontUrl) {
     options.push({ slot: 'full_body_front', mediaId: photos.fullBodyFrontMediaId, url: photos.fullBodyFrontUrl, label: 'Full-body front' });

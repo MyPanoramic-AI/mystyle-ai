@@ -69,7 +69,7 @@ export function synthesizeFinishingReply(
       `Same complete outfit as before: ${outfitList}.`,
       `Hair/makeup only: ${userText.trim()}.`,
       'Do not change any garments, shoes, bag, or jewellery.',
-      'Keep face and body identity from profile photos; never avatar base clothes.',
+      'Keep face and body identity from profile photos; never virtual-likeness base clothes.',
     ].join(' ').slice(0, 700);
     const option: OutfitOption = {
       title: `${title} + hair/makeup`.slice(0, 80),
@@ -120,8 +120,8 @@ export function synthesizeFinishingReply(
     outfitList,
     'Hairstyle: soft polished waves that suit the look, with light complementary makeup.',
     'Keep their face and body from profile photos for identity only.',
-    'NEVER keep styling-avatar base clothes (light-grey tee, charcoal trousers).',
-    'Replace any avatar base-layer garments with these pieces.',
+    'NEVER keep virtual-likeness base clothes (light-grey tee, charcoal trousers).',
+    'Replace any virtual-likeness base-layer garments with these pieces.',
     'Shoes must be on both feet — never a shoe-only product shot.',
   ].join(' ').slice(0, 700);
   return {
@@ -221,7 +221,7 @@ export function mergeFinishingIntoPriorOutfit(
       `Same complete outfit: ${outfitList}.`,
       `Hair/makeup only: ${userText.trim()}.`,
       'Do not change any garments.',
-      'Keep face and body from profile photos; never avatar base clothes.',
+      'Keep face and body from profile photos; never virtual-likeness base clothes.',
     ].join(' ').slice(0, 700);
     const option: OutfitOption = {
       title: (prior.outfitTitle ?? reply.outfitTitle ?? 'Your look').slice(0, 80),

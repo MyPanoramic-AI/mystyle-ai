@@ -53,13 +53,13 @@ test('styleAvatarSourceIds prefers portrait then front then additional then back
   assert.deepEqual(styleAvatarSourceIds(slots({ portraitMediaId: 'p1' })), []);
 });
 
-test('identityMediaIdsForLooks prefers avatar plus portrait for likeness', () => {
+test('identityMediaIdsForLooks prefers virtual likeness plus portrait for likeness', () => {
   assert.deepEqual(identityMediaIdsForLooks(slots({
-    styleAvatarMediaId: 'avatar-1',
+    styleAvatarMediaId: 'virtual likeness-1',
     portraitMediaId: 'p1',
     fullBodyFrontMediaId: 'f1',
     fullBodyBackMediaId: 'b1',
-  })), ['avatar-1', 'p1', 'f1']);
+  })), ['virtual likeness-1', 'p1', 'f1']);
 
   assert.deepEqual(identityMediaIdsForLooks(slots({
     portraitMediaId: 'p1',
@@ -68,29 +68,29 @@ test('identityMediaIdsForLooks prefers avatar plus portrait for likeness', () =>
   })), ['p1', 'f1', 'b1']);
 });
 
-test('identityMediaIdsForConceptLooks excludes style avatar when portrait exists', () => {
+test('identityMediaIdsForConceptLooks excludes virtual likeness when portrait exists', () => {
   assert.deepEqual(identityMediaIdsForConceptLooks(slots({
-    styleAvatarMediaId: 'avatar-1',
+    styleAvatarMediaId: 'virtual likeness-1',
     portraitMediaId: 'p1',
     fullBodyFrontMediaId: 'f1',
     fullBodyBackMediaId: 'b1',
   })), ['p1', 'f1']);
 
-  // Avatar-only is last resort so we never emit empty refs (stranger risk).
+  // Virtual-likeness-only is last resort so we never emit empty refs (stranger risk).
   assert.deepEqual(identityMediaIdsForConceptLooks(slots({
-    styleAvatarMediaId: 'avatar-only',
-  })), ['avatar-only']);
+    styleAvatarMediaId: 'virtual likeness-only',
+  })), ['virtual likeness-only']);
 });
 
 test('identityMediaIdsForLookGeneration anchors on portrait first for product mode', () => {
   assert.deepEqual(identityMediaIdsForLookGeneration(slots({
-    styleAvatarMediaId: 'avatar-1',
+    styleAvatarMediaId: 'virtual likeness-1',
     portraitMediaId: 'p1',
     fullBodyFrontMediaId: 'f1',
-  }), 'default'), ['p1', 'avatar-1', 'f1']);
+  }), 'default'), ['p1', 'virtual likeness-1', 'f1']);
 
   assert.deepEqual(identityMediaIdsForLookGeneration(slots({
-    styleAvatarMediaId: 'avatar-1',
+    styleAvatarMediaId: 'virtual likeness-1',
     portraitMediaId: 'p1',
     fullBodyFrontMediaId: 'f1',
   }), 'concept'), ['p1', 'f1']);
@@ -108,7 +108,7 @@ test('buildStyleAvatarPrompt locks identity from portrait and body from front', 
   assert.match(prompt, /Do NOT beautify/i);
   assert.match(prompt, /full-body/i);
   assert.match(prompt, /tee|trousers|studio/i);
-  assert.match(prompt, /reusable styling avatar/i);
+  assert.match(prompt, /reusable virtual likeness/i);
   assert.match(prompt, /HAIR FINISH/i);
   assert.match(prompt, /MAKEUP/i);
   assert.match(prompt, /same hairstyle/i);

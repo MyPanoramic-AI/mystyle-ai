@@ -92,21 +92,21 @@ export function isCompleteOutfitLookBrief(text: string): boolean {
   return Boolean(categoryHits && categoryHits.length >= 2);
 }
 
-/** Hard ban: styling-avatar neutral clothes must never appear in look visualizations. */
+/** Hard ban: virtual-likeness neutral clothes must never appear in look visualizations. */
 export const NEVER_AVATAR_OUTFIT_RULES = [
-  'NEVER output the styling-avatar base outfit.',
-  'FORBIDDEN garments in the result: light-grey crew-neck tee, plain grey t-shirt, charcoal trousers/pants, or any other plain neutral avatar base layer.',
+  'NEVER output the virtual-likeness base outfit.',
+  'FORBIDDEN garments in the result: light-grey crew-neck tee, plain grey t-shirt, charcoal trousers/pants, or any other plain neutral virtual-likeness base layer.',
   'Reference photos may show that base layer for identity only — you MUST replace every base-layer garment with a real styled outfit (top/dress, bottom if needed, shoes).',
-  'Always generate a complete fashion outfit. Never leave the person in avatar lounge/base clothes.',
+  'Always generate a complete fashion outfit. Never leave the person in virtual-likeness lounge/base clothes.',
 ].join(' ');
 
 const LOOK_COMPOSITION_RULES = [
   'OUTPUT REQUIREMENT: one complete full-body fashion photograph of a person standing head-to-toe in a REAL styled outfit WITH a clear intentional hairstyle.',
-  'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, redesigning the whole look into a single item, keeping avatar base clothes, or leaving hair flat/unfinished/unspecified.',
+  'FORBIDDEN: product photography, shoe-only or bag-only close-ups, floating accessories, catalogue cutouts, redesigning the whole look into a single item, keeping virtual-likeness base clothes, or leaving hair flat/unfinished/unspecified.',
   NEVER_AVATAR_OUTFIT_RULES,
   'EVERY look must include a finished hairstyle (for example soft waves, loose curls, sleek low bun, polished blowout, or neat natural texture) that suits the outfit and occasion.',
   'Prefer light complementary makeup with the hairstyle unless the brief says otherwise.',
-  'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other styled garment unchanged — but if the baseline is still avatar base clothes, replace them with the planned outfit first, then apply the finishing piece.',
+  'If the request only adds or swaps one piece (shoes, bag, jewellery, jacket, hair, makeup), keep every other styled garment unchanged — but if the baseline is still virtual-likeness base clothes, replace them with the planned outfit first, then apply the finishing piece.',
   'HAIR / MAKEUP EDITS: change only hair and/or makeup. Do NOT change dress, top, bottoms, outerwear, shoes, bag, jewellery, pose, or background unless the brief explicitly asks.',
   'When a complete garment list is provided, dress the person in ALL of those pieces together — tops, bottoms/dress, outerwear, and shoes — not footwear alone.',
   'GARMENT FIDELITY: when the brief lists specific garments (colour, fabric, silhouette, category), those exact pieces MUST appear. Do not substitute a different dress, top, bottom, shoe, or bag for ones named in the brief.',
@@ -140,7 +140,7 @@ function pickPreferredHairstyle(preferredHairstyles: string[]): string {
   return preferredHairstyles[Math.floor(Math.random() * preferredHairstyles.length)]!;
 }
 
-/** Hard rule injected into look image prompts when the customer saved avatar hairstyles. */
+/** Hard rule injected into look image prompts when the customer saved virtual likeness hairstyles. */
 export function savedHairstyleLockRule(preferredHairstyles?: string[] | null): string {
   const saved = normalizePreferredHairstyles(preferredHairstyles);
   if (!saved.length) return '';
@@ -162,7 +162,7 @@ function pickPreferredMakeup(preferredMakeups: string[]): string {
   return preferredMakeups[Math.floor(Math.random() * preferredMakeups.length)]!;
 }
 
-/** Hard rule injected into look image prompts when the customer saved avatar makeups. */
+/** Hard rule injected into look image prompts when the customer saved virtual likeness makeups. */
 export function savedMakeupLockRule(preferredMakeups?: string[] | null): string {
   const saved = normalizePreferredMakeups(preferredMakeups);
   if (!saved.length) return '';
@@ -230,8 +230,8 @@ export function normalizeLookBrief(input: {
   if (!input.additive) {
     // Put the garment list first so later hair/makeup locks cannot truncate it away.
     const dressed = context
-      ? `${context} CRITICAL: dress them in MUST-WEAR-EXACTLY these garments only (never avatar base clothes, never leftovers from a previous look). Styling request: ${raw}`
-      : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal avatar trousers.`;
+      ? `${context} CRITICAL: dress them in MUST-WEAR-EXACTLY these garments only (never virtual-likeness base clothes, never leftovers from a previous look). Styling request: ${raw}`
+      : `${raw} Dress them in a complete styled outfit head to toe — never a plain grey tee or charcoal virtual-likeness trousers.`;
     return ensureMakeupInLookPrompt(
       ensureHairstyleInLookPrompt(dressed.slice(0, 1200), context, preferred),
       preferredMakeups,
@@ -239,7 +239,7 @@ export function normalizeLookBrief(input: {
   }
   if (hairMakeup) {
     const parts = [
-      'Show the SAME full-body person in the SAME styled outfit as before (never avatar base clothes).',
+      'Show the SAME full-body person in the SAME styled outfit as before (never virtual-likeness base clothes).',
       'CRITICAL: do not change any garments — same dress/top/bottom/outerwear/shoes/bag/jewellery.',
       `Only change hair and/or makeup as requested: ${raw}`,
       'Hair must sit naturally on the head; makeup on the face only. Keep pose and framing.',
@@ -251,11 +251,11 @@ export function normalizeLookBrief(input: {
     ).slice(0, 900);
   }
   const parts = [
-    'Show the SAME full-body outfitted person as before in a REAL styled outfit (never avatar base clothes).',
-    'Keep the dress/top/bottom/outerwear exactly as they already appear unless those garments are still a plain grey tee or charcoal avatar trousers — in that case replace them with the planned outfit first.',
+    'Show the SAME full-body outfitted person as before in a REAL styled outfit (never virtual-likeness base clothes).',
+    'Keep the dress/top/bottom/outerwear exactly as they already appear unless those garments are still a plain grey tee or charcoal virtual-likeness trousers — in that case replace them with the planned outfit first.',
     `Only apply this finishing change: ${raw}`,
     'Keep a finished hairstyle that suits the outfit (do not leave hair unfinished).',
-    'Example of correct result for shoes: the person still wears the same styled outfit, now with the requested shoes clearly on their feet — not a photo of shoes alone, and not avatar loungewear.',
+    'Example of correct result for shoes: the person still wears the same styled outfit, now with the requested shoes clearly on their feet — not a photo of shoes alone, and not virtual-likeness loungewear.',
   ];
   if (context) parts.push(`Outfit that must remain visible: ${context}`);
   return ensureMakeupInLookPrompt(
@@ -269,7 +269,7 @@ const CUSTOMER_IDENTITY_RULES = [
   'If multiple references are provided, treat the clearest face/portrait as the face identity source and the full-body shot as the body source.',
   'Do NOT invent a fashion model, stock model, celebrity, younger/older person, or different ethnicity. Do not “beautify” into a different identity.',
   'Likeness must stay unmistakable — a friend who knows them should recognise them instantly.',
-  'Use reference photos for face and body identity only — never copy plain avatar base-layer clothing into the output.',
+  'Use reference photos for face and body identity only — never copy plain virtual-likeness base-layer clothing into the output.',
   'Changing the outfit must NOT change the face: keep the same person while replacing clothes.',
 ].join(' ');
 
@@ -353,9 +353,9 @@ export function buildLookVisualPrompt(input: {
   hasCustomerPhoto?: boolean;
   /** Prior outfit title/pieces so additive edits stay faithful even without a strong model brief. */
   outfitContext?: string | null;
-  /** Exactly the customer's saved avatar hairstyles — images must not invent others. */
+  /** Exactly the customer's saved virtual likeness hairstyles — images must not invent others. */
   preferredHairstyles?: string[] | null;
-  /** Exactly the customer's saved avatar makeups — images must not invent others. */
+  /** Exactly the customer's saved virtual likeness makeups — images must not invent others. */
   preferredMakeups?: string[] | null;
   /** Product/wardrobe photos of the exact garments are included as references. */
   hasGarmentReferences?: boolean;
@@ -411,11 +411,11 @@ export function buildLookVisualPrompt(input: {
       'Edit the fashion look using the reference images.',
       identity,
       outfitMustWear,
-      'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an avatar base-layer baseline.',
+      'The customer photograph(s) define identity (face and body). Any previous look image may define a styled-outfit baseline — never an virtual-likeness base-layer baseline.',
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
       'Apply the requested addition or change from the styling request while keeping a complete styled outfit.',
-      'The subject of the photo must remain the dressed customer, never the added accessory alone and never avatar loungewear.',
+      'The subject of the photo must remain the dressed customer, never the added accessory alone and never virtual-likeness loungewear.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
@@ -432,7 +432,7 @@ export function buildLookVisualPrompt(input: {
       outfitMustWear,
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
-      'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never avatar base clothes or accessory-only shots.',
+      'Apply the requested addition or change. The subject must remain a dressed person in a real outfit — never virtual-likeness base clothes or accessory-only shots.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
@@ -450,7 +450,7 @@ export function buildLookVisualPrompt(input: {
       NEVER_AVATAR_OUTFIT_RULES,
       garmentHint,
       'Dress THIS customer in a complete styled outfit from the styling request (garments, intentional hairstyle, light makeup, accessories, shoes on the feet).',
-      'Do not keep or reproduce plain grey tee / charcoal trousers from any styling-avatar reference.',
+      'Do not keep or reproduce plain grey tee / charcoal trousers from any virtual-likeness reference.',
       LOOK_COMPOSITION_RULES,
       additiveHint,
       'Photorealistic editorial styling photo, natural lighting, South African fashion context.',
@@ -484,7 +484,7 @@ export async function generateLookImage(input: {
    * Set false for additive follow-ups so “add nude pumps” cannot become a shoe product shot.
    */
   allowTextFallback?: boolean;
-  /** Override config lookImageQuality for high-likeness jobs (e.g. style avatar bake). */
+  /** Override config lookImageQuality for high-likeness jobs (e.g. virtual likeness bake). */
   quality?: AiConfig['lookImageQuality'];
   /** Max reference photos to send (OpenAI GPT Image edits allow up to 16). Defaults to 3. */
   maxReferenceImages?: number;

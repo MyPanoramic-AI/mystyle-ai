@@ -54,7 +54,7 @@ export const FamilyStylingCard: React.FC<FamilyStylingCardProps> = ({ onOpenFami
           Take the stress out of wedding guest wear, family portraits, and holiday gatherings. Harmonise curated South African palettes so everyone looks cohesive, comfortable, and elegant.
         </p>
 
-        {/* Member Avatars Row */}
+        {/* Member virtual likeness row */}
         <div className="flex items-center gap-2 mb-6 bg-white/5 backdrop-blur-xs p-2.5 rounded-2xl border border-white/10 w-fit">
           <div className="flex items-center -space-x-2">
             {members.slice(0, 4).map((m) => (

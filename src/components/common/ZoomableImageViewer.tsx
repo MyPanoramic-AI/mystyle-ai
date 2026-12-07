@@ -22,7 +22,7 @@ interface ZoomableImageViewerProps {
   'data-testid'?: string;
   mediaId?: string;
   viewLabel?: string;
-  /** When true, always show the full-screen zoom stage (e.g. Profile avatar lightbox). */
+  /** When true, always show the full-screen zoom stage (e.g. Profile virtual likeness lightbox). */
   fullscreenOnly?: boolean;
   /** Called when leaving fullscreen-only mode (Escape / Close). */
   onClose?: () => void;

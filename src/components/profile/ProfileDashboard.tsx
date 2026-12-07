@@ -306,7 +306,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       setHairstylePreviewCache(response.previews);
       setAvatarMessage(
         response.previews
-          ? `Previews ready using your ${response.previews.hair.colour}, ${response.previews.hair.lengthLabel} hair. Choose ${AVATAR_HAIRSTYLE_PICK_COUNT} looks — the first styles your avatar.`
+          ? `Previews ready using your ${response.previews.hair.colour}, ${response.previews.hair.lengthLabel} hair. Choose ${AVATAR_HAIRSTYLE_PICK_COUNT} looks — the first styles your virtual likeness.`
           : 'No hairstyle previews yet.',
       );
     } catch (error) {
@@ -342,7 +342,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       setMakeupPreviewCache(response.previews);
       setAvatarMessage(
         response.previews
-          ? `Makeup previews ready on your face. Choose ${AVATAR_MAKEUP_PICK_COUNT} looks — the first styles your avatar.`
+          ? `Makeup previews ready on your face. Choose ${AVATAR_MAKEUP_PICK_COUNT} looks — the first styles your virtual likeness.`
           : 'No makeup previews yet.',
       );
     } catch (error) {
@@ -418,7 +418,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
 
   const handleBakeStyleAvatar = async () => {
     if (!usesAccount) {
-      setAvatarMessage('Sign in to create a styling avatar from your photographs.');
+      setAvatarMessage('Sign in to create a virtual likeness from your photographs.');
       return;
     }
     if (!canBakeAvatar) {
@@ -427,11 +427,11 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       return;
     }
     if (selectedAvatarHairstyles.length !== AVATAR_HAIRSTYLE_PICK_COUNT) {
-      setAvatarMessage(`Choose exactly ${AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles — the first one styles your avatar.`);
+      setAvatarMessage(`Choose exactly ${AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles — the first one styles your virtual likeness.`);
       return;
     }
     if (selectedAvatarMakeups.length !== AVATAR_MAKEUP_PICK_COUNT) {
-      setAvatarMessage(`Choose exactly ${AVATAR_MAKEUP_PICK_COUNT} makeup looks — the first one styles your avatar.`);
+      setAvatarMessage(`Choose exactly ${AVATAR_MAKEUP_PICK_COUNT} makeup looks — the first one styles your virtual likeness.`);
       return;
     }
     setAvatarBusy(true);
@@ -447,8 +447,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       setSelectedAvatarMakeups(result.makeups ?? selectedAvatarMakeups);
       setAvatarMessage(
         hasStyleAvatar
-          ? 'Your styling avatar was refreshed with your four hairstyles and four makeup looks.'
-          : 'Your styling avatar is ready with your four hairstyles and four makeup looks.',
+          ? 'Your virtual likeness was refreshed with your four hairstyles and four makeup looks.'
+          : 'Your virtual likeness is ready with your four hairstyles and four makeup looks.',
       );
     } catch (error) {
       if (error instanceof AccountApiError && error.status === 401) {
@@ -456,11 +456,11 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
         return;
       }
       if (error instanceof AccountApiError && error.code === 'external_photo_ai_consent_required') {
-        setAvatarMessage('Grant External AI photograph consent in Privacy, then create your avatar.');
+        setAvatarMessage('Grant External AI photograph consent in Privacy, then create your virtual likeness.');
         onOpenMembership?.('privacy', 'external_photo_ai');
         return;
       }
-      setAvatarMessage(error instanceof AccountApiError ? error.message : 'Could not create your styling avatar.');
+      setAvatarMessage(error instanceof AccountApiError ? error.message : 'Could not create your virtual likeness.');
     } finally {
       setAvatarBusy(false);
     }
@@ -682,7 +682,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
       <div className="rounded-3xl bg-white border border-[#242326]/10 p-6 sm:p-8 shadow-sm">
         <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-            {/* Avatar / Portrait Photo */}
+            {/* Virtual likeness / Portrait Photo */}
             <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden bg-[#E5CDBE] border-2 border-[#B49361]/30 flex items-center justify-center font-serif text-3xl font-bold text-[#242326] shadow-xs shrink-0">
               {photos.profilePhotoUrl ? (
                 <img
@@ -1333,10 +1333,10 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                       type="button"
                       onClick={() => setAvatarExpanded(true)}
                       className="relative w-16 h-24 rounded-2xl overflow-hidden bg-white border border-[#242326]/10 flex items-center justify-center shrink-0 cursor-zoom-in group text-left"
-                      aria-label="View full styling avatar"
-                      title="Click to view full avatar"
+                      aria-label="View full virtual likeness"
+                      title="Click to view full virtual likeness"
                     >
-                      <img src={photos.styleAvatarUrl} alt="Your styling avatar" className="w-full h-full object-cover" />
+                      <img src={photos.styleAvatarUrl} alt="Your virtual likeness" className="w-full h-full object-cover" />
                       <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-[#242326]/70 py-1 text-[9px] font-semibold text-white opacity-90 group-hover:opacity-100">
                         <Maximize2 className="w-2.5 h-2.5" />
                         Full
@@ -1348,12 +1348,12 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B49361]">Your styling avatar</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B49361]">Your virtual likeness</p>
                     <p className="font-serif text-base text-[#242326]">
                       {hasStyleAvatar ? 'Ready for looks & Fitting Room' : 'Not created yet'}
                     </p>
                     <p className="text-[11px] text-[#5C585E] mt-1 leading-relaxed max-w-xl">
-                      Upload your photos once, then create a reusable avatar. Stylist look visualizations and the Fitting Room dress this figure instead of reinventing your face and body each time.
+                      Upload your photos once, then create a reusable virtual likeness. Stylist look visualizations and the Fitting Room dress this figure instead of reinventing your face and body each time.
                       {hasStyleAvatar ? ' Tap the preview for a full-screen view.' : ''}
                     </p>
                     {hasStyleAvatar && (
@@ -1363,7 +1363,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                         className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#9C6A61] hover:text-[#794E46] cursor-pointer"
                       >
                         <Maximize2 className="w-3 h-3" />
-                        View full avatar
+                        View full virtual likeness
                       </button>
                     )}
                   </div>
@@ -1381,10 +1381,10 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   {avatarBusy
-                    ? 'Creating avatar…'
+                    ? 'Creating virtual likeness…'
                     : hasStyleAvatar
-                      ? 'Refresh avatar'
-                      : 'Create my avatar'}
+                      ? 'Refresh virtual likeness'
+                      : 'Create my virtual likeness'}
                 </button>
               </div>
 
@@ -1407,7 +1407,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                       {selectedAvatarHairstyles.length === AVATAR_HAIRSTYLE_PICK_COUNT
                         ? selectedAvatarHairstyles.map((label, index) => `${index + 1}. ${label}`).join(' · ')
                         : `${selectedAvatarHairstyles.length}/${AVATAR_HAIRSTYLE_PICK_COUNT} selected`}
-                      {selectedAvatarHairstyles[0] ? ` · Avatar wears “${selectedAvatarHairstyles[0]}”` : ''}
+                      {selectedAvatarHairstyles[0] ? ` · Virtual likeness wears “${selectedAvatarHairstyles[0]}”` : ''}
                     </p>
                   </div>
                   {hairComplete ? (
@@ -1420,7 +1420,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 {hairSectionOpen ? (
                   <>
                     <p className="text-[11px] text-[#5C585E] leading-relaxed">
-                      We read your hair colour and length from your uploaded photos, then show styles on your exact face. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
+                      We read your hair colour and length from your uploaded photos, then show styles on your exact face. Pick four pictures — the first styles this virtual likeness; the stylist rotates among all four.
                     </p>
                     {hairstylePreviewCache?.hair ? (
                       <p className="text-[11px] text-[#242326] leading-relaxed rounded-xl bg-white border border-[#242326]/8 px-3 py-2">
@@ -1543,7 +1543,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                       {selectedAvatarMakeups.length === AVATAR_MAKEUP_PICK_COUNT
                         ? selectedAvatarMakeups.map((label, index) => `${index + 1}. ${label}`).join(' · ')
                         : `${selectedAvatarMakeups.length}/${AVATAR_MAKEUP_PICK_COUNT} selected`}
-                      {selectedAvatarMakeups[0] ? ` · Avatar wears “${selectedAvatarMakeups[0]}”` : ''}
+                      {selectedAvatarMakeups[0] ? ` · Virtual likeness wears “${selectedAvatarMakeups[0]}”` : ''}
                     </p>
                   </div>
                   {makeupComplete ? (
@@ -1556,7 +1556,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                 {makeupSectionOpen ? (
                   <>
                     <p className="text-[11px] text-[#5C585E] leading-relaxed">
-                      We apply each makeup look on your exact face from your uploaded photos. Pick four pictures — the first styles this avatar; the stylist rotates among all four.
+                      We apply each makeup look on your exact face from your uploaded photos. Pick four pictures — the first styles this virtual likeness; the stylist rotates among all four.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -1661,7 +1661,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               )}
               {canBakeAvatar && !hasStyleAvatar && (
                 <p className="text-[11px] text-[#5C585E]">
-                  Creating an avatar sends your photos to external AI once — grant consent in{' '}
+                  Creating a virtual likeness sends your photos to external AI once — grant consent in{' '}
                   <button
                     type="button"
                     onClick={() => onOpenMembership?.('privacy', 'external_photo_ai')}
@@ -1683,8 +1683,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               ? createPortal(
                   <ZoomableImageViewer
                     src={photos.styleAvatarUrl}
-                    alt="Full styling avatar"
-                    caption="Your styling avatar"
+                    alt="Full virtual likeness"
+                    caption="Your virtual likeness"
                     fullscreenOnly
                     maxScale={6}
                     onClose={() => setAvatarExpanded(false)}
@@ -1833,7 +1833,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
               </div>
             </div>
 
-            {/* Member preview avatars */}
+            {/* Member preview virtual likenesses */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
               {usesAccount && familyMembers.length === 0 ? (
                 <p className="text-xs text-[#5C585E] sm:col-span-3">Family profiles load from this account inside Family Styling. Link another adult by email below.</p>

@@ -23,7 +23,7 @@ export const FamilyMemberCard: React.FC<FamilyMemberCardProps> = ({
   return (
     <div className="bg-white rounded-3xl border border-[#242326]/10 p-5 sm:p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
       <div>
-        {/* Header with avatar, name & classification */}
+        {/* Header with virtual likeness, name & classification */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3.5">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-serif text-lg font-bold shrink-0 ${

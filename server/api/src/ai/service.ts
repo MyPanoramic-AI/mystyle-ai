@@ -310,7 +310,7 @@ function contextFor(db: Sql, userId: string): StyleContext | null {
   const extras = { ...labels, preferredHairstyles, preferredMakeups };
   const consent = getPreferences(db, userId).aiPersonalisationConsent === true;
   if (consent) return minimiseProfile(getProfile(db, userId), true, extras);
-  // Wardrobe (owned), capsule checklist, and saved avatar hair/makeup stay available even without marketing personalisation consent.
+  // Wardrobe (owned), capsule checklist, and saved virtual likeness hair/makeup stay available even without marketing personalisation consent.
   if (labels.wardrobePieces.length || labels.capsulePieces.length || preferredHairstyles.length || preferredMakeups.length) {
     return emptyStyleContext(extras);
   }
@@ -422,7 +422,7 @@ function buildFinishingLookPrompt(userText: string, outfitContext: string | null
       outfitContext ? `Keep this outfit identical: ${outfitContext}` : 'Keep every garment identical to the previous look.',
       `Hair/makeup change only: ${userText.trim()}`,
       'Do not change clothes, shoes, bag, jewellery, pose, or background.',
-      'NEVER show styling-avatar base clothes.',
+      'NEVER show virtual-likeness base clothes.',
     ].join(' ');
   }
   if (outfitContext) {
@@ -431,15 +431,15 @@ function buildFinishingLookPrompt(userText: string, outfitContext: string | null
       outfitContext,
       `Finishing request: ${userText.trim()}`,
       'Every listed garment must stay visible. Shoes/sneakers must be worn on both feet.',
-      'NEVER show the styling-avatar base outfit (light-grey tee, charcoal trousers, or plain neutral loungewear).',
-      'Replace any avatar base-layer clothes from reference photos with this outfit.',
+      'NEVER show the virtual-likeness base outfit (light-grey tee, charcoal trousers, or plain neutral loungewear).',
+      'Replace any virtual-likeness base-layer clothes from reference photos with this outfit.',
     ].join(' ');
   }
   return [
-    `Keep the same full-body STYLED outfit already shown (never avatar grey tee / charcoal trousers).`,
+    `Keep the same full-body STYLED outfit already shown (never virtual-likeness grey tee / charcoal trousers).`,
     `Only change: ${userText.trim()}.`,
     'Place any shoes on both feet.',
-    'If the previous image still shows avatar base clothes, replace them with a complete real outfit first.',
+    'If the previous image still shows virtual-likeness base clothes, replace them with a complete real outfit first.',
   ].join(' ');
 }
 

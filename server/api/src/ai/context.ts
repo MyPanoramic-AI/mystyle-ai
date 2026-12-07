@@ -131,10 +131,10 @@ When the customer asks to visualize a change OR to finish a look already discuss
 lookVisualPrompt rules:
 - Always describe a COMPLETE full-body person in a REAL styled outfit (head to toe) WITH a named hairstyle, never a product shot.
 - ALWAYS include an explicit hairstyle in lookVisualPrompt (soft waves, loose curls, sleek bun, blowout, etc.) plus light complementary makeup unless the customer asked for hair/makeup-free.
-- NEVER describe or keep the styling-avatar base clothes (light-grey crew tee, charcoal trousers, or any plain neutral avatar layer). Always generate/dress a real outfit.
-- The image must keep the customer's own face and body from their uploaded profile photographs or styling avatar for identity only — say so in the brief, and explicitly say to replace any avatar base-layer clothes with the outfit.
+- NEVER describe or keep the virtual-likeness base clothes (light-grey crew tee, charcoal trousers, or any plain neutral virtual-likeness layer). Always generate/dress a real outfit.
+- The image must keep the customer's own face and body from their uploaded profile photographs or virtual likeness for identity only — say so in the brief, and explicitly say to replace any virtual-likeness base-layer clothes with the outfit.
 - List concrete garments and colours from the chosen look (tops/dress, bottoms, shoes, etc.) and the hairstyle.
-- For additive requests (e.g. “add nude pumps”, “add red slippers”, “put a bag with it”), explicitly say to KEEP the same styled dress/outfit and hairstyle already shown and ONLY place the new item correctly (shoes/slippers on both feet, bag in hand/on shoulder, jewellery on ears/neck). Example: “Same deep plum draped gown on the customer with soft glam waves; keep her face and body from profile photos; replace any grey avatar tee; add red slippers worn on her feet; do not change the dress or hair.”
+- For additive requests (e.g. “add nude pumps”, “add red slippers”, “put a bag with it”), explicitly say to KEEP the same styled dress/outfit and hairstyle already shown and ONLY place the new item correctly (shoes/slippers on both feet, bag in hand/on shoulder, jewellery on ears/neck). Example: “Same deep plum draped gown on the customer with soft glam waves; keep her face and body from profile photos; replace any grey virtual-likeness tee; add red slippers worn on her feet; do not change the dress or hair.”
 - For hair/makeup requests (e.g. “add loose curls”, “soft glam makeup”), explicitly say to KEEP the same full outfit and ONLY change hair and/or makeup. Example: “Same coral knit, indigo jeans, and white sneakers on the customer; keep her face and body from profile photos; add soft loose curls; do not change the clothes.”
 - Never write a brief that names only the added item (wrong: “red slippers” or “loose curls” alone; right: “full-body look of the customer keeping [outfit], with loose curls”).
 The server may generate a look visualization image afterward. Do not claim a virtual try-on engine ran.
@@ -173,9 +173,9 @@ export interface StyleContext {
   /** How open the customer is to dresses and skirts. */
   dressPreference: string | null;
   fitPreference: string | null;
-  /** Up to 4 hairstyles saved with the styling avatar. */
+  /** Up to 4 hairstyles saved with the virtual likeness. */
   preferredHairstyles: string[];
-  /** Up to 4 makeup looks saved with the styling avatar. */
+  /** Up to 4 makeup looks saved with the virtual likeness. */
   preferredMakeups: string[];
   heightCm: number | null;
   weightKg: number | null;

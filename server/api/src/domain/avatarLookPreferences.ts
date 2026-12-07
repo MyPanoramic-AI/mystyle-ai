@@ -4,7 +4,7 @@ import { assertExactlyFourMakeups, saveAvatarMakeups } from './avatarMakeups.js'
 import { readProfilePhotoSlots, type ProfilePhotoSlotIds } from './profilePhotos.js';
 import { ApiError } from '../errors.js';
 
-/** Persist hair and/or makeup picks without regenerating the avatar image. */
+/** Persist hair and/or makeup picks without regenerating the virtual likeness image. */
 export function saveAvatarLookPreferences(options: {
   db: Sql;
   userId: string;

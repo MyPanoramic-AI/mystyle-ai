@@ -3,7 +3,7 @@ import type { Sql } from '../db.js';
 
 export type HairLengthBand = 'short' | 'medium' | 'long';
 
-/** Curated hairstyles customers can save with their styling avatar (pick exactly 4). */
+/** Curated hairstyles customers can save with their virtual likeness (pick exactly 4). */
 export const AVATAR_HAIRSTYLE_PRESETS = [
   'Soft polished waves',
   'Loose beach curls',
@@ -61,7 +61,7 @@ export function assertExactlyFourHairstyles(value: unknown): string[] {
   if (chosen.length !== AVATAR_HAIRSTYLE_PICK_COUNT) {
     throw new ApiError(
       'avatar_hairstyles_required',
-      `Choose exactly ${AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles for your styling avatar.`,
+      `Choose exactly ${AVATAR_HAIRSTYLE_PICK_COUNT} hairstyles for your virtual likeness.`,
       400,
     );
   }

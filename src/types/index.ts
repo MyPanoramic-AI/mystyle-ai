@@ -219,9 +219,9 @@ export interface TemporaryPhotos {
   fullBodyBackMediaId?: string;
   fullBodyAdditionalMediaId?: string;
   styleAvatarMediaId?: string;
-  /** Exactly 4 hairstyles saved with the styling avatar. */
+  /** Exactly 4 hairstyles saved with the virtual likeness. */
   styleAvatarHairstyles?: string[];
-  /** Exactly 4 makeup looks saved with the styling avatar. */
+  /** Exactly 4 makeup looks saved with the virtual likeness. */
   styleAvatarMakeups?: string[];
 }
 

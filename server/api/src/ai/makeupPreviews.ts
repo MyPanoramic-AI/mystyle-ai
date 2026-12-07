@@ -1,5 +1,5 @@
 /**
- * Face-matched makeup preview grid for the styling avatar picker.
+ * Face-matched makeup preview grid for the virtual likeness picker.
  */
 
 import { randomUUID } from 'node:crypto';

@@ -461,7 +461,7 @@ export async function createVoiceLookVisual(opts: {
     && Boolean(outfitInput?.components.length)
     && garmentImages.length > 0
     && (piecesNeedingPhotos === 0 || garmentImages.length < Math.max(piecesNeedingPhotos, outfitInput!.components.length));
-  // Always prefer portrait-first identity (concept mode) so a clothed avatar cannot replace the face.
+  // Always prefer portrait-first identity (concept mode) so a clothed virtual likeness cannot replace the face.
   const profileImages = loadProfileReferenceImages(
     opts.db,
     opts.mediaDir,

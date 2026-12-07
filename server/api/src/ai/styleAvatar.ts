@@ -1,5 +1,5 @@
 /**
- * Bake a reusable styling avatar from private profile photographs.
+ * Bake a reusable virtual likeness from private profile photographs.
  * Look visualizations and Fitting Room prefer this identity asset over raw slots.
  */
 
@@ -31,7 +31,7 @@ const STYLE_AVATAR_PROMPT_BASE = [
   'Dress them in a simple neutral base layer only: fitted plain light-grey crew-neck tee and plain charcoal trousers, barefoot or plain white sneakers.',
   'Plain soft light-grey studio backdrop, even soft lighting, head-to-toe framing, arms relaxed at sides, facing camera.',
   'No jewellery, no logos, no retailer watermarks, no text overlays, no fashion editorial styling, no outfit recommendation.',
-  'This image is a reusable styling avatar for later outfit try-ons — keep the figure clear and uncluttered.',
+  'This image is a reusable virtual likeness for later outfit try-ons — keep the figure clear and uncluttered.',
 ].join(' ');
 
 export function canBakeStyleAvatar(slots: ProfilePhotoSlotIds): boolean {
@@ -58,7 +58,7 @@ export function styleAvatarSourceIds(slots: ProfilePhotoSlotIds): string[] {
   return unique;
 }
 
-/** Avatar bake always uses high quality for maximum likeness to uploaded photos. */
+/** Virtual likeness bake always uses high quality for maximum likeness to uploaded photos. */
 export function styleAvatarImageQuality(
   _configQuality?: AiConfig['lookImageQuality'],
 ): 'high' {
@@ -169,14 +169,14 @@ export async function bakeStyleAvatar(options: {
   const primaryMakeup = makeups[0]!;
 
   if (!config.lookImageAllowLive || config.provider !== 'openai' || !config.apiKey) {
-    throw new ApiError('look_image_disabled', 'Style avatar generation is not enabled on this server.', 503);
+    throw new ApiError('look_image_disabled', 'Virtual likeness generation is not enabled on this server.', 503);
   }
 
   const slots = readProfilePhotoSlots(db, userId);
   if (!canBakeStyleAvatar(slots)) {
     throw new ApiError(
       'style_avatar_photos_required',
-      'Upload a portrait and a full-body front photograph before creating your styling avatar.',
+      'Upload a portrait and a full-body front photograph before creating your virtual likeness.',
       400,
     );
   }
@@ -233,7 +233,7 @@ export async function bakeStyleAvatar(options: {
       try {
         deleteOwnedMedia(db, mediaDir, userId, previousMediaId, now);
       } catch {
-        // Best-effort cleanup of the previous avatar.
+        // Best-effort cleanup of the previous virtual likeness.
       }
     }
 
@@ -276,6 +276,6 @@ export async function bakeStyleAvatar(options: {
       costStatus: 'unpriced',
     }, now);
     if (error instanceof ApiError) throw error;
-    throw new ApiError('style_avatar_failed', 'Could not create your styling avatar. Try again shortly.', 502);
+    throw new ApiError('style_avatar_failed', 'Could not create your virtual likeness. Try again shortly.', 502);
   }
 }

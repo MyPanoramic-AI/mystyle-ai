@@ -146,7 +146,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           </button>
         </nav>
 
-        {/* Zone 3: Primary Action / User Avatar Affordance */}
+        {/* Zone 3: Primary Action / User virtual likeness affordance */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0">
           <button
             onClick={() => onNavigate('stylist')}
@@ -171,7 +171,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </span>
           </button>
 
-          {/* User profile avatar trigger */}
+          {/* User profile virtual likeness trigger */}
           <button
             onClick={() => onNavigate('profile')}
             className="flex items-center gap-2 p-1 min-h-11 min-w-11 rounded-full hover:bg-[#E5CDBE]/30 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C6A61]"

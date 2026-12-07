@@ -14,7 +14,7 @@ The application does not put the current tab in the URL. Refresh restores the se
 
 The signed-in home shell was resized in Chrome to 320, 375, 390, 768, 1024, and 1440 pixels wide, at 800 pixels tall. The test fails when `document.documentElement.scrollWidth` is greater than the viewport width.
 
-Before the correction, 768px overflowed. The header row used `md:flex` for the desktop links, so the logo, five links, credits, and avatar were laid out in one row as soon as the width reached 768. The bottom navigation was hidden at the same breakpoint. The overflowing elements were the sticky header and the `max-w-6xl` row with `gap-8`.
+Before the correction, 768px overflowed. The header row used `md:flex` for the desktop links, so the logo, five links, credits, and virtual likeness were laid out in one row as soon as the width reached 768. The bottom navigation was hidden at the same breakpoint. The overflowing elements were the sticky header and the `max-w-6xl` row with `gap-8`.
 
 The desktop links now use `hidden lg:flex`. The bottom navigation uses `lg:hidden`. Main content keeps `pb-28` until the `lg` breakpoint, so the fixed bottom bar does not cover the last content at 768px. The same six widths then passed.
 
